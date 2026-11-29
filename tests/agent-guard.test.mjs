@@ -57,3 +57,65 @@ test("output is withheld when gitleaks cannot scan it", () => {
     rmSync(bin, { force: true, recursive: true });
   }
 });
+
+const source = fileURLToPath(new URL("..", import.meta.url));
+for (const [agent, path, matcher] of [
+  ["codex", "home/private_dot_codex/modify_private_hooks.json", "Bash"],
+  ["claude", "home/dot_claude/modify_private_settings.json", "Bash|Read|Grep"],
+]) {
+  test(`${agent} manages only its guard commands in hook groups`, () => {
+    const render = (input) =>
+      execFileSync(
+        "chezmoi",
+        [
+          "--source",
+          source,
+          "--config",
+          "/dev/null",
+          "--config-format",
+          "toml",
+          "execute-template",
+          "--with-stdin",
+          "--file",
+          path,
+        ],
+        { input, encoding: "utf8" },
+      );
+    const command = (value) => ({ type: "command", command: value });
+    const pre = command("$HOME/.agents/hooks/agent-guard pre");
+    const post = command(`$HOME/.agents/hooks/agent-guard post ${agent}`);
+    const separate = {
+      matcher: "Bash",
+      hooks: [command("$HOME/.agents/hooks/agent-guard-metrics")],
+    };
+    const mixed = {
+      matcher: "Read",
+      hooks: [
+        command("echo before"),
+        pre,
+        { type: "prompt", prompt: "Check the result" },
+        command("echo after"),
+      ],
+    };
+    const stop = [{ hooks: [command("$HOME/.agents/hooks/cleanup")] }];
+    const output = render(
+      JSON.stringify({
+        hooks: {
+          PreToolUse: [separate, mixed, { matcher, hooks: [pre] }],
+          PostToolUse: [{ matcher: "Bash", hooks: [post] }],
+          Stop: stop,
+        },
+      }),
+    );
+    assert.deepEqual(JSON.parse(output).hooks, {
+      PreToolUse: [
+        { matcher, hooks: [pre] },
+        separate,
+        { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook !== pre) },
+      ],
+      PostToolUse: [{ matcher: "Bash", hooks: [post] }],
+      Stop: stop,
+    });
+    assert.equal(render(output), output);
+  });
+}
