@@ -5,8 +5,6 @@
 # content here.
 set -eu
 
-skills="orca-cli orchestration"
-
 # Use the host's installed Orca. Session variables (ORCA_CLI_COMMAND and
 # ORCA_DEV_REPO_ROOT) are skipped on purpose: they name the Orca that launched this
 # shell, which is often a version the app is about to replace, and honouring them
@@ -35,16 +33,4 @@ if ! cli=$(resolve orca-ide "$HOME/.local/bin/orca" orca); then
   exit 0
 fi
 
-# Leftovers from when Chezmoi pinned these skills itself.
-for skill in $skills; do
-  rm -f "$HOME/.agents/skills/$skill/LICENSE"
-done
-
-# --force replaces a copy Chezmoi wrote, which Orca reports as edited outside
-# Orca; Orca backs up anything it overwrites. --agent universal writes only the
-# shared folder, leaving this repository's agent links alone.
-set -- skills install --agent universal --force
-for skill in $skills; do
-  set -- "$@" --skill "$skill"
-done
-"$cli" "$@"
+"$cli" skills install --agent universal --skill orca-cli --skill orchestration
