@@ -7,12 +7,14 @@ hiddenProviders = ["deepseek", "opencode-go", "opencode-zen", "openrouter", "xia
 
 [mcp]
 actual_budget = "/mcp/actual-budget"
+firecrawl = "/mcp/firecrawl"
 home_assistant = "/mcp/home-assistant"
 immich = "/mcp/immich"
 karakeep = "/mcp/karakeep"
 kubernetes = "/mcp/kubernetes"
 larapaper = "/mcp/larapaper"
 reactive_resume = "/mcp/reactive-resume"
+tavily = "/mcp/tavily"
 unifi_network = "/mcp/unifi-network"
 
 [services.agent-browser]
