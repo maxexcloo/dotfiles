@@ -1,2 +1,4 @@
 [secrets]
 BIFROST_DSH_KEY = { provider = "automation", value = "Bifrost Agents/virtual-key-dsh" }
+# Copy of the Bifrost item's key for dsh's built-in web search, which Bifrost cannot proxy; update both together.
+DEEPSEEK_API_KEY = { provider = "automation", value = "Bifrost Agents/provider-deepseek-api-key" }
