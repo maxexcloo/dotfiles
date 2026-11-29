@@ -12,3 +12,15 @@
               supportsDeveloperRole: false
               thinkingFormat: deepseek
           - id: local/auto
+# Hosted web search, scrape and crawl through Bifrost's MCP gateway.
+- insert:
+{{- range list "firecrawl" "tavily" }}
+    - id: mcp-{{ . }}
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: {{ . }}
+        transport: streamable-http
+        url: {{ $.bifrost.origin }}/mcp/{{ . }}
+        headers:
+          Authorization: !!js '`Bearer ${process.env.BIFROST_DSH_KEY}`'
+{{- end }}
