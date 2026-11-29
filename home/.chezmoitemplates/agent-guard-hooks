@@ -1,0 +1,24 @@
+{{- $hooks := get .config "hooks" | default dict -}}
+{{- $guard := "$HOME/.agents/hooks/agent-guard" -}}
+{{- $entries := dict
+  "PreToolUse" (dict "matcher" .preMatcher "command" (printf "%s pre" $guard))
+  "PostToolUse" (dict "matcher" "Bash" "command" (printf "%s post %s" $guard .agent)) -}}
+{{- range $event, $entry := $entries -}}
+{{- $managed := dict "type" "command" "command" $entry.command -}}
+{{- $groups := list (dict "matcher" $entry.matcher "hooks" (list $managed)) -}}
+{{- range $group := get $hooks $event | default list -}}
+{{- $existing := get $group "hooks" | default list -}}
+{{- $kept := list -}}
+{{- range $existing -}}
+{{- if ne (get . "command") $entry.command -}}{{- $kept = append $kept . -}}{{- end -}}
+{{- end -}}
+{{- if eq (len $kept) (len $existing) -}}
+{{- $groups = append $groups $group -}}
+{{- else if $kept -}}
+{{- $_ := set $group "hooks" $kept -}}
+{{- $groups = append $groups $group -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $hooks $event $groups -}}
+{{- end -}}
+{{- $_ := set .config "hooks" $hooks -}}
