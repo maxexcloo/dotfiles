@@ -36,8 +36,10 @@ reload systemd and start `onepassword-connect-api` and `onepassword-connect-sync
 
 Run `mise exec -- ./chezmoi.sh apply` from this checkout to finish setup and apply
 future updates. Use the same wrapper for commands such as `diff` and `status` on
-Linux so all templates see the same Homelab inventory. On macOS, run
-`mise bootstrap packages upgrade` to update workstation packages.
+Linux so all templates see the same Homelab inventory. A full apply starts the
+available `sync:ssh` and `sync:clusters` tasks from a sibling Homelab checkout in
+the background. On macOS, run `mise bootstrap packages upgrade` to update
+workstation packages.
 
 When migrating an existing Mac, use a shell outside `/opt/homebrew` during
 the cutover if Fish is your login shell. Mise leaves
