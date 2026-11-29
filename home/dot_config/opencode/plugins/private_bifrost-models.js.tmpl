@@ -34,7 +34,7 @@ const load = async () => {
       const model = Model.Info.default(providerID, Model.ID.make(entry.id));
       return {
         ...model,
-        name: entry.name ?? entry.id,
+        name: entry.name ?? entry.normalized_name ?? entry.id,
         cost: cost(entry),
         limit: {
           ...model.limit,
