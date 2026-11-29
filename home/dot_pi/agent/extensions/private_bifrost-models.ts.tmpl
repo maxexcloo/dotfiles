@@ -4,6 +4,7 @@ const hidden = /^({{ join "|" .bifrost.hiddenProviders }})\//;
 type CatalogueModel = {
   id: string;
   name?: string;
+  normalized_name?: string;
   context_length?: number;
   max_output_tokens?: number;
   pricing?: Record<string, string>;
@@ -31,7 +32,7 @@ const load = async (signal: AbortSignal) => {
     .map((entry) => ({
       type: "chat" as const,
       id: entry.id,
-      name: entry.name ?? entry.id,
+      name: entry.name ?? entry.normalized_name ?? entry.id,
       reasoning: true,
       input: ["text", "image"] as ("text" | "image")[],
       cost: cost(entry),
