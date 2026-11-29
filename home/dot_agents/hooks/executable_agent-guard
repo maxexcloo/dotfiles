@@ -1,6 +1,6 @@
 #!/bin/bash
 # Agent hook that blocks secret-revealing tool calls and redacts secrets from output.
-#   pre           PreToolUse JSON on stdin; exit 2 blocks the call
+#   pre [antigravity]  PreToolUse JSON on stdin; deny JSON for Antigravity, exit 2 otherwise
 #   post claude   Claude Code PostToolUse JSON on stdin; replaces output that held a secret
 #   post codex    Codex PostToolUse JSON on stdin; replaces output that held a secret
 #   redact        plain text on stdin; prints it with secrets replaced
@@ -28,10 +28,19 @@ redact() {
 input=$(cat)
 case "${1:-}" in
   pre)
-    target=$(jq -r '.tool_input | .command // .file_path // .filePath // .path // empty' <<<"$input" | sed 's/\.env\.example//g')
+    target=$(jq -r '(.tool_input | .command // .file_path // .filePath // .path) //
+      (.toolCall.args | .CommandLine // .AbsolutePath // .SearchPath) // empty' <<<"$input" | sed 's/\.env\.example//g')
     if grep -qE "$blocked" <<<"$target"; then
-      echo "Blocked by agent-guard: this would expose a secret. Use fnox exec, or ask the user to run it." >&2
+      reason="Blocked by agent-guard: this would expose a secret. Use fnox exec, or ask the user to run it."
+      if [ "${2:-}" = antigravity ]; then
+        jq -cn --arg reason "$reason" '{decision: "deny", $reason}'
+        exit 0
+      fi
+      printf '%s\n' "$reason" >&2
       exit 2
+    fi
+    if [ "${2:-}" = antigravity ]; then
+      printf '%s\n' '{"decision":"allow"}'
     fi
     ;;
   post)

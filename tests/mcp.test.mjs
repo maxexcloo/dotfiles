@@ -18,6 +18,7 @@ const convert = (input, expression) =>
   execute(["execute-template", "--with-stdin", expression], input);
 
 for (const [client, path, section, credential] of [
+  ["Antigravity", "home/dot_gemini/config/modify_private_mcp_config.json", "mcpServers", "headers"],
   ["Claude", "home/modify_private_dot_claude.json", "mcpServers", "headers"],
   ["Codex", "home/private_dot_codex/modify_private_config.toml", "mcp_servers", "http_headers"],
   ["OpenCode", "home/dot_config/opencode/modify_private_opencode.json", "mcp.servers", "headers"],
@@ -52,6 +53,7 @@ for (const [client, path, section, credential] of [
               same_url: sameUrl,
               home_assistant: {
                 url: "https://obsolete.example/mcp",
+                ...(client === "Antigravity" ? { serverUrl: "https://obsolete.example/sse" } : {}),
                 timeout: 12,
                 headers: { Authorization: "stale-fixture" },
               },
@@ -68,6 +70,7 @@ for (const [client, path, section, credential] of [
       }
       assert.equal([servers.atuin.command].flat()[0], "atuin");
       if (existing) {
+        if (client === "Antigravity") assert.equal(servers.home_assistant.serverUrl, undefined);
         assert.equal(result.unrelated, true);
         assert.equal(servers.home_assistant.timeout, client === "Pi" ? 15 : 12);
         assert.deepEqual(servers.foreign, foreign);

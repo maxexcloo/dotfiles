@@ -13,6 +13,7 @@ trusted_config_paths = ["~/.local/share/orca/workspaces", "~/Projects"]
 prune_after = "0s"
 
 [tools]
+antigravity-cli = "latest"
 atuin = "latest"
 bat = "latest"
 btop = { version = "latest", os = ["linux"] }
