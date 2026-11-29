@@ -1,7 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
-{{- $key := includeTemplate "bifrost-key" "codex" -}}
+{{- $key := includeTemplate "bifrost-key" "antigravity" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcpServers" $name "url") (printf "%s%s" $.bifrost.origin $path) $config -}}
 {{- $server := index $config "mcpServers" $name -}}

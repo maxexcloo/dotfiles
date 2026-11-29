@@ -30,6 +30,7 @@ token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
 
 [secrets]
 # Bifrost virtual keys for the agents' MCP access; copies of 1Password "Bifrost" (Kubelab SYD), update both together.
+BIFROST_ANTIGRAVITY_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-antigravity" }
 BIFROST_CLAUDE_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-claude" }
 BIFROST_CODEX_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-codex" }
 BIFROST_OPENCODE_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-opencode" }
