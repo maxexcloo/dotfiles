@@ -9,7 +9,7 @@
 {{- range $service.hostnames -}}
 {{- $rules = append $rules (printf "Host(`%s`)" .) -}}
 {{- end -}}
-{{- $_ := set $routers $name (dict "entryPoints" (list "websecure") "rule" (join " || " $rules) "service" $name "tls" (dict "certResolver" "cloudflare")) -}}
+{{- $_ := set $routers $name (dict "entryPoints" (list "websecure") "rule" (join " || " $rules) "service" $name) -}}
 {{- $backend := dict "servers" (list (dict "url" (printf "%s://127.0.0.1:%v" $runtime.scheme $runtime.port))) -}}
 {{- if and (hasKey $runtime "selfSigned") $runtime.selfSigned -}}
 {{- $_ := set $transports $name (dict "insecureSkipVerify" true) -}}

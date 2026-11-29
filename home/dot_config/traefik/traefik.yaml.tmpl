@@ -7,6 +7,9 @@ certificatesResolvers:
 entryPoints:
   websecure:
     address: 127.0.0.1:{{ .services.traefik.port }}
+    http:
+      tls:
+        certResolver: cloudflare
 log:
   format: json
 providers:
