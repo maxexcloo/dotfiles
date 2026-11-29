@@ -1,4 +1,4 @@
-{{- $hooks := get .config "hooks" | default dict -}}
+{{- $hooks := .hooks | default dict -}}
 {{- $guard := "$HOME/.agents/hooks/agent-guard" -}}
 {{- $entries := dict
   "PreToolUse" (dict "matcher" .preMatcher "command" (printf "%s pre" $guard))
@@ -21,4 +21,4 @@
 {{- end -}}
 {{- $_ := set $hooks $event $groups -}}
 {{- end -}}
-{{- $_ := set .config "hooks" $hooks -}}
+{{- $hooks | toJson -}}

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { env } from "node:process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -60,27 +60,37 @@ test("output is withheld when gitleaks cannot scan it", () => {
 
 const source = fileURLToPath(new URL("..", import.meta.url));
 for (const [agent, path, matcher] of [
-  ["codex", "home/private_dot_codex/modify_private_hooks.json", "Bash"],
-  ["claude", "home/dot_claude/modify_private_settings.json", "Bash|Read|Grep"],
+  ["codex", ".codex/hooks.json", "Bash"],
+  ["claude", ".claude/settings.json", "Bash|Read|Grep"],
 ]) {
-  test(`${agent} manages only its guard commands in hook groups`, () => {
-    const render = (input) =>
-      execFileSync(
-        "chezmoi",
-        [
-          "--source",
-          source,
-          "--config",
-          "/dev/null",
-          "--config-format",
-          "toml",
-          "execute-template",
-          "--with-stdin",
-          "--file",
-          path,
-        ],
-        { input, encoding: "utf8" },
-      );
+  test(`${agent} manages only its guard commands in hook groups`, (t) => {
+    const destination = mkdtempSync(join(tmpdir(), "agent-guard-apply-"));
+    t.after(() => rmSync(destination, { force: true, recursive: true }));
+    const target = join(destination, path);
+    mkdirSync(dirname(target));
+    const apply = () => {
+      execFileSync("chezmoi", [
+        "--source",
+        source,
+        "--destination",
+        destination,
+        "--config",
+        "/dev/null",
+        "--config-format",
+        "toml",
+        "--cache",
+        join(destination, "cache"),
+        "--persistent-state",
+        join(destination, "state.boltdb"),
+        "--override-data",
+        JSON.stringify({ chezmoi: { os: "darwin" } }),
+        "apply",
+        "--exclude",
+        "externals",
+        target,
+      ]);
+      return readFileSync(target, "utf8");
+    };
     const command = (value) => ({ type: "command", command: value });
     const pre = command("$HOME/.agents/hooks/agent-guard pre");
     const post = command(`$HOME/.agents/hooks/agent-guard post ${agent}`);
@@ -98,7 +108,8 @@ for (const [agent, path, matcher] of [
       ],
     };
     const stop = [{ hooks: [command("$HOME/.agents/hooks/cleanup")] }];
-    const output = render(
+    writeFileSync(
+      target,
       JSON.stringify({
         hooks: {
           PreToolUse: [separate, mixed, { matcher, hooks: [pre] }],
@@ -107,6 +118,7 @@ for (const [agent, path, matcher] of [
         },
       }),
     );
+    const output = apply();
     assert.deepEqual(JSON.parse(output).hooks, {
       PreToolUse: [
         { matcher, hooks: [pre] },
@@ -116,6 +128,6 @@ for (const [agent, path, matcher] of [
       PostToolUse: [{ matcher: "Bash", hooks: [post] }],
       Stop: stop,
     });
-    assert.equal(render(output), output);
+    assert.equal(apply(), output);
   });
 }
