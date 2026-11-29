@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -33,22 +33,32 @@ test("Service configuration can bootstrap into a fresh home before credential te
     for (const platform of ["linux", "darwin"]) {
       const destination = join(temp, platform);
       mkdirSync(join(destination, ".config"), { recursive: true });
+      const dataFile = join(temp, `${platform}.json`);
+      writeFileSync(dataFile, JSON.stringify({ chezmoi: { os: platform } }));
       execFileSync(
-        "chezmoi",
+        join(root, "chezmoi.sh"),
         [
-          ...base,
+          "--config",
+          join(temp, `${platform}.toml`),
           "--destination",
           destination,
           "--persistent-state",
           join(destination, "state.boltdb"),
           "--cache",
           join(temp, "cache"),
-          "--override-data",
-          JSON.stringify({ chezmoi: { os: platform } }),
+          "--override-data-file",
+          dataFile,
           "apply",
+          "--init",
           join(destination, ".config/services"),
         ],
-        { env: { ...process.env, PATH: `${root}tests/bin:${process.env.PATH}` } },
+        {
+          env: {
+            ...process.env,
+            PATH: `${root}tests/bin:${process.env.PATH}`,
+            HOMELAB_TEST_UNAME: platform === "linux" ? "Linux" : "Darwin",
+          },
+        },
       );
       const connect = join(destination, ".config/services/onepassword-connect");
       assert.equal(existsSync(join(connect, "compose.yaml")), platform === "darwin");

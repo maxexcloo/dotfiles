@@ -1,4 +1,4 @@
-{{- $inventory := output "curl" "-fsSL" "https://raw.githubusercontent.com/maxexcloo/homelab/main/inventory.json" | mustFromJson -}}
+{{- $inventory := .homelabInventory -}}
 {{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
 {{- $services := dict -}}
 {{- if hasKey $inventory.machines $host -}}
