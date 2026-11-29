@@ -1,0 +1,20 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $config := deepCopy $original -}}
+{{- $entries := get $config "entries" | default list -}}
+{{- $paths := dict -}}
+{{- range $entries -}}
+{{- $_ := set $paths .path true -}}
+{{- end -}}
+{{- $shared := joinPath .chezmoi.homeDir ".agents" "skills" -}}
+{{- range list $shared (joinPath $shared "personal") -}}
+{{- if not (hasKey $paths .) -}}
+{{- $entries = append $entries (dict "path" .) -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $config "entries" $entries -}}
+{{- if deepEqual $original $config -}}
+{{ .chezmoi.stdin -}}
+{{- else -}}
+{{ $config | toPrettyJson -}}
+{{- end -}}

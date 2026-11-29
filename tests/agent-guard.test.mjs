@@ -28,6 +28,15 @@ test("pre blocks dotenv files but not code that reads the environment", () => {
     assert.equal(pre(command), "", command);
 });
 
+test("Antigravity receives a decision for shell, read and search tools", () => {
+  const pre = (name, args) =>
+    JSON.parse(run(["pre", "antigravity"], JSON.stringify({ toolCall: { name, args } })));
+  assert.equal(pre("run_command", { CommandLine: "cat .env" }).decision, "deny");
+  assert.equal(pre("view_file", { AbsolutePath: "/project/.env" }).decision, "deny");
+  assert.equal(pre("grep_search", { SearchPath: "/project/.env" }).decision, "deny");
+  assert.equal(pre("run_command", { CommandLine: "git status" }).decision, "allow");
+});
+
 test("post redacts secrets and passes clean output through", () => {
   const redacted = JSON.parse(post(`token=${token}`));
   assert.equal(redacted.hookSpecificOutput.updatedToolOutput.stdout, "token=[REDACTED]\n");
