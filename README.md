@@ -23,10 +23,10 @@ Fnox configuration before rendering agent settings that use it.
 
 ```sh
 mkdir -p "$HOME/.config"
-mise exec chezmoi@latest -- chezmoi --source "$PWD" apply "$HOME/.config/mise"
+mise exec chezmoi@latest -- ./chezmoi.sh apply "$HOME/.config/mise"
 mise install
 mise bootstrap packages apply
-mise exec -- chezmoi --source "$PWD" apply --init "$HOME/.config/fnox" "$HOME/.config/services"
+mise exec -- ./chezmoi.sh apply --init "$HOME/.config/fnox" "$HOME/.config/services"
 ```
 
 On macOS, run `docker compose up -d` in `browserless` and `onepassword-connect`
@@ -34,8 +34,10 @@ under `~/.config/services`. On Mercury, install the rendered Connect Quadlets
 from `~/.config/services/onepassword-connect` into `/etc/containers/systemd`,
 reload systemd and start `onepassword-connect-api` and `onepassword-connect-sync`.
 
-Run `mise exec -- chezmoi apply` to finish setup and apply future updates. On
-macOS, run `mise bootstrap packages upgrade` to update workstation packages.
+Run `mise exec -- ./chezmoi.sh apply` from this checkout to finish setup and apply
+future updates. Use the same wrapper for commands such as `diff` and `status` on
+Linux so all templates see the same Homelab inventory. On macOS, run
+`mise bootstrap packages upgrade` to update workstation packages.
 
 When migrating an existing Mac, use a shell outside `/opt/homebrew` during
 the cutover if Fish is your login shell. Mise leaves
@@ -47,8 +49,8 @@ applying their pins. Remove the old `~/.Brewfile` after the cutover.
 
 ## Shared Agent Guidance
 
-Clone the Agents repository beside this checkout; `chezmoi apply` links it into
-each agent.
+Clone the Agents repository beside this checkout. The apply command links it
+into each agent.
 
 ## Shared Tools & Tasks
 

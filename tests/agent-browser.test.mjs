@@ -83,12 +83,26 @@ test("native user applications follow Homelab endpoints and host membership", ()
         }),
       };
       writeFileSync(target, JSON.stringify(existing));
-      const apply = (services) =>
+      const dataFile = join(temp, `${hostname}.json`);
+      const fetchLog = join(temp, `${hostname}.fetches`);
+      writeFileSync(
+        dataFile,
+        JSON.stringify({
+          chezmoi: { os: platform, hostname },
+          services: {
+            "agent-browser": { port: 14848 },
+            browserless: { port: 19222 },
+            dsh: { port: 13080 },
+            syncthing: { port: 18384 },
+            traefik: { port: 18443 },
+          },
+        }),
+      );
+      const apply = (services) => {
+        writeFileSync(fetchLog, "");
         execFileSync(
-          "chezmoi",
+          join(root, "chezmoi.sh"),
           [
-            "--source",
-            root,
             "--config",
             "/dev/null",
             "--config-format",
@@ -99,17 +113,8 @@ test("native user applications follow Homelab endpoints and host membership", ()
             join(destination, "state.boltdb"),
             "--cache",
             join(temp, "cache"),
-            "--override-data",
-            JSON.stringify({
-              chezmoi: { os: platform, hostname },
-              services: {
-                "agent-browser": { port: 14848 },
-                browserless: { port: 19222 },
-                dsh: { port: 13080 },
-                syncthing: { port: 18384 },
-                traefik: { port: 18443 },
-              },
-            }),
+            "--override-data-file",
+            dataFile,
             "apply",
             directory,
             ...(runsDsh && services["mercury/dsh"] ? [join(destination, ".config/dsh")] : []),
@@ -127,10 +132,14 @@ test("native user applications follow Homelab endpoints and host membership", ()
             env: {
               ...process.env,
               PATH: `${root}tests/bin:${process.env.PATH}`,
+              HOMELAB_TEST_FETCH_LOG: fetchLog,
               HOMELAB_TEST_INVENTORY: JSON.stringify({ ...inventory, services }),
+              HOMELAB_TEST_UNAME: platform === "linux" ? "Linux" : "Darwin",
             },
           },
         );
+        assert.equal(readFileSync(fetchLog, "utf8"), platform === "linux" ? "fetch\n" : "");
+      };
       apply(inventory.services);
       const actual = JSON.parse(readFileSync(target, "utf8"));
       const browserlessCompose = join(destination, ".config/services/browserless/compose.yaml");

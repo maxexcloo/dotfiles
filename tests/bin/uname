@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ -n "${HOMELAB_TEST_UNAME:-}" ]; then
+  printf '%s\n' "$HOMELAB_TEST_UNAME"
+else
+  exec /usr/bin/uname "$@"
+fi
