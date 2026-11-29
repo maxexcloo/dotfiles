@@ -1,0 +1,19 @@
+const hidden = /^({{ join "|" .bifrost.hiddenProviders }})\//;
+// Bifrost prices in USD per token. The clients use USD per million tokens.
+const perMillion = (value = "0") => Number(value) * 1_000_000;
+const normaliseCatalogue = (data{{ if .typed }}: CatalogueModel[]{{ end }}) =>
+  data
+    .filter((entry) => !hidden.test(entry.id))
+    .map((entry) => ({
+      id: entry.id,
+      name: entry.name ?? entry.normalized_name ?? entry.id,
+      contextWindow: entry.context_length ?? (entry.id.startsWith("local/") ? {{ .bifrost.localContext }} : {{ .bifrost.defaultContext }}),
+      maxOutputTokens: entry.max_output_tokens,
+      hasPricing: Boolean(entry.pricing),
+      cost: {
+        input: perMillion(entry.pricing?.prompt),
+        output: perMillion(entry.pricing?.completion),
+        cacheRead: perMillion(entry.pricing?.input_cache_read),
+        cacheWrite: perMillion(entry.pricing?.input_cache_write),
+      },
+    }));

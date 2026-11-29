@@ -195,12 +195,14 @@ test("native user applications follow Homelab endpoints and host membership", ()
         assert.match(readFileSync(agents, "utf8"), /Wants=agent-browser.service dsh.service/);
         const routes = yaml(join(destination, ".config/traefik/routes.yaml")).http;
         assert.deepEqual(Object.keys(routes.routers), ["agent-browser", "dsh", "syncthing"]);
+        for (const router of Object.values(routes.routers)) {
+          assert.deepEqual(router.entryPoints, ["websecure"]);
+        }
         assert.equal(
           routes.routers.dsh.rule,
           "Host(`dsh.example.test`) || Host(`code.example.test`)",
         );
         assert.equal(routes.routers["agent-browser"].rule, "Host(`browser.example.test`)");
-        assert.equal(routes.routers.dsh.tls.certResolver, "cloudflare");
         assert.equal(routes.services.dsh.loadBalancer.servers[0].url, "http://127.0.0.1:13080");
         assert.equal(
           routes.services["agent-browser"].loadBalancer.servers[0].url,
@@ -211,9 +213,12 @@ test("native user applications follow Homelab endpoints and host membership", ()
           "http://127.0.0.1:18384",
         );
         assert.equal(routes.services.syncthing.loadBalancer.passHostHeader, false);
-        assert.equal(
-          yaml(join(destination, ".config/traefik/traefik.yaml")).entryPoints.websecure.address,
-          "127.0.0.1:18443",
+        assert.deepEqual(
+          yaml(join(destination, ".config/traefik/traefik.yaml")).entryPoints.websecure,
+          {
+            address: "127.0.0.1:18443",
+            http: { tls: { certResolver: "cloudflare" } },
+          },
         );
         assert.match(
           readFileSync(join(destination, ".config/containers/systemd/traefik.container"), "utf8"),
@@ -231,7 +236,6 @@ test("native user applications follow Homelab endpoints and host membership", ()
           const routes = yaml(join(destination, ".config/traefik/routes.yaml")).http;
           assert.deepEqual(Object.keys(routes.routers), ["polaris"]);
           assert.equal(routes.routers.polaris.rule, "Host(`polaris.mars.example.test`)");
-          assert.equal(routes.routers.polaris.tls.certResolver, "cloudflare");
           assert.deepEqual(routes.services.polaris.loadBalancer, {
             servers: [{ url: "https://127.0.0.1:47990" }],
             serversTransport: "polaris",

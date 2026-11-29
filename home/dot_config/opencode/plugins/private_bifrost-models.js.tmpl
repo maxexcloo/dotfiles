@@ -3,24 +3,7 @@ import { Model, Plugin, Provider } from "@opencode/plugin";
 const apiKey = {{ includeTemplate "bifrost-key" "opencode" | toJson }};
 const baseURL = {{ printf "%s%s" .bifrost.origin .bifrost.inferencePath | toJson }};
 const providerID = Provider.ID.make("bifrost");
-const hidden = /^({{ join "|" .bifrost.hiddenProviders }})\//;
-const context = (entry) =>
-  entry.context_length ?? (entry.id.startsWith("local/") ? {{ .bifrost.localContext }} : {{ .bifrost.defaultContext }});
-// Bifrost prices in USD per token; OpenCode prices in USD per million tokens.
-const perMillion = (value) => Number(value) * 1_000_000;
-const cost = (entry) =>
-  entry.pricing
-    ? [
-        {
-          input: perMillion(entry.pricing.prompt ?? 0),
-          output: perMillion(entry.pricing.completion ?? 0),
-          cache: {
-            read: perMillion(entry.pricing.input_cache_read ?? 0),
-            write: perMillion(entry.pricing.input_cache_write ?? 0),
-          },
-        },
-      ]
-    : [];
+{{ includeTemplate "bifrost-catalogue" (dict "bifrost" .bifrost "typed" false) -}}
 
 const load = async () => {
   const response = await fetch(`${baseURL}/models`, {
@@ -28,21 +11,22 @@ const load = async () => {
   });
   if (!response.ok) throw new Error(`bifrost models: ${response.status}`);
   const { data } = await response.json();
-  return data
-    .filter((entry) => !hidden.test(entry.id))
-    .map((entry) => {
-      const model = Model.Info.default(providerID, Model.ID.make(entry.id));
-      return {
-        ...model,
-        name: entry.name ?? entry.normalized_name ?? entry.id,
-        cost: cost(entry),
-        limit: {
-          ...model.limit,
-          context: context(entry),
-          output: entry.max_output_tokens ?? model.limit.output,
-        },
-      };
-    });
+  return normaliseCatalogue(data).map((entry) => {
+    const model = Model.Info.default(providerID, Model.ID.make(entry.id));
+    const { input, output, cacheRead, cacheWrite } = entry.cost;
+    return {
+      ...model,
+      name: entry.name,
+      cost: entry.hasPricing
+        ? [{ input, output, cache: { read: cacheRead, write: cacheWrite } }]
+        : [],
+      limit: {
+        ...model.limit,
+        context: entry.contextWindow,
+        output: entry.maxOutputTokens ?? model.limit.output,
+      },
+    };
+  });
 };
 
 export default Plugin.define({
