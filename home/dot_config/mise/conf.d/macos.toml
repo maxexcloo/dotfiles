@@ -55,7 +55,7 @@ autohide-time-modifier = 0.0
 contents-immutable = true
 tilesize = 48
 
-[tasks.mac-update]
+[tasks.update-mac]
 description = "Update Mise, Workstation Packages & macOS"
 dir = "{{env.HOME}}"
 run = [
