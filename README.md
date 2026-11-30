@@ -53,6 +53,11 @@ then retire Homebrew before applying the Mise packages to the shared prefix.
 Move any existing direct-download app bundles out of `/Applications` before
 applying their pins. Remove the old `~/.Brewfile` after the cutover.
 
+On Linux, run `mise run linux-update` to update global tools. On rpm-ostree
+hosts it also stages the OS image, which includes Mise. Reboot when ready to
+activate the staged image. On other Linux hosts, use the distribution's OS
+updater.
+
 ## Shared Agent Guidance
 
 Clone the Agents repository beside this checkout. The apply command links it
