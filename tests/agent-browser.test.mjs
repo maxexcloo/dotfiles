@@ -117,7 +117,7 @@ test("native user applications follow Homelab endpoints and host membership", ()
             dataFile,
             "apply",
             directory,
-            ...(runsDsh && services["mercury/dsh"] ? [join(destination, ".config/dsh")] : []),
+            ...(platform === "linux" ? [join(destination, ".config/dsh")] : []),
             join(destination, ".config/mise/conf.d"),
             join(destination, ".config/services"),
             ...(platform === "darwin"
@@ -226,8 +226,28 @@ test("native user applications follow Homelab endpoints and host membership", ()
         );
         apply({ "mercury/dsh": inventory.services["mercury/dsh"] });
         assert.match(readFileSync(agents, "utf8"), /^Wants=dsh\.service$/m);
+        assert.equal(existsSync(browserlessQuadlet), false);
+        assert.equal(
+          existsSync(join(destination, ".config/systemd/user/agent-browser.service")),
+          false,
+        );
+        assert.deepEqual(JSON.parse(readFileSync(target, "utf8")), { timeout: 5000 });
+        const routesPath = join(destination, ".config/traefik/routes.yaml");
+        assert.deepEqual(Object.keys(yaml(routesPath).http.routers), ["dsh"]);
+        assert.equal(existsSync(proxy), true);
         apply({});
-        assert.equal(existsSync(agents), false);
+        for (const path of [
+          agents,
+          dsh,
+          join(destination, ".config/dsh/bifrost.yaml"),
+          join(destination, ".config/dsh/fnox.toml"),
+          join(destination, ".config/mise/conf.d/dsh.toml"),
+          proxy,
+          routesPath,
+          join(destination, ".config/traefik/traefik.yaml"),
+        ]) {
+          assert.equal(existsSync(path), false, path);
+        }
       } else {
         assert.deepEqual(actual, existing);
         assert.equal(existsSync(dsh), false);

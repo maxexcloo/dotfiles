@@ -1,4 +1,5 @@
 {{- $service := index (includeTemplate "homelab-services" . | fromJson) "dsh" -}}
+{{- if $service -}}
 [Unit]
 Description=DeepSeek Harness
 
@@ -10,3 +11,4 @@ StandardOutput=truncate:%t/dsh-launch-output
 StandardError=inherit
 UMask=0077
 WorkingDirectory=%h
+{{ end -}}

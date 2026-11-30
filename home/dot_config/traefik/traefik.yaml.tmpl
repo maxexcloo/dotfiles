@@ -1,3 +1,5 @@
+{{- $hosted := includeTemplate "homelab-services" . | fromJson -}}
+{{- if includeTemplate "homelab-https-services" (dict "runtimes" .services "hosted" $hosted) | fromJson -}}
 certificatesResolvers:
   cloudflare:
     acme:
@@ -16,3 +18,4 @@ providers:
   file:
     filename: /etc/traefik/routes.yaml
     watch: true
+{{ end -}}

@@ -1,5 +1,6 @@
 {{- $hosted := includeTemplate "homelab-services" . | fromJson -}}
 {{- $services := includeTemplate "homelab-https-services" (dict "runtimes" .services "hosted" $hosted) | fromJson -}}
+{{- if $services -}}
 {{- $routers := dict -}}
 {{- $backends := dict -}}
 {{- $transports := dict -}}
@@ -25,3 +26,4 @@
 {{- $_ := set $http "serversTransports" $transports -}}
 {{- end -}}
 {{ dict "http" $http | toYaml -}}
+{{ end -}}

@@ -1,3 +1,4 @@
+{{- if hasKey (includeTemplate "homelab-services" . | fromJson) "dsh" -}}
 - id: llm-pi-ai
   config:
     providers:
@@ -24,3 +25,4 @@
         headers:
           Authorization: !!js '`Bearer ${process.env.BIFROST_DSH_KEY}`'
 {{- end }}
+{{ end -}}
