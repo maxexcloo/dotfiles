@@ -1,4 +1,8 @@
 {{- if ne .chezmoi.os "darwin" }}
+{{- $host := .chezmoi.hostname | splitList "." | first | lower }}
+{{- if not (and (eq $host "mars") (hasKey .homelabInventory.machines $host)) }}
+.config/containers/systemd/romm-streaming.container
+{{- end }}
 .config/mise/conf.d/macos.toml
 .config/services/browserless
 .config/services/onepassword-connect/compose.yaml

@@ -152,6 +152,8 @@ test("native user applications follow Homelab endpoints and host membership", ()
       assert.equal(existsSync(join(destination, ".config/dsh/fnox.toml")), runsDsh);
       assert.equal(existsSync(join(destination, ".config/mise/conf.d/dsh.toml")), runsDsh);
       const proxy = join(destination, ".config/containers/systemd/traefik.container");
+      const streaming = join(destination, ".config/containers/systemd/romm-streaming.container");
+      assert.equal(existsSync(streaming), platform === "linux" && hostname === "mars");
       const yaml = (path) =>
         JSON.parse(
           execFileSync(
