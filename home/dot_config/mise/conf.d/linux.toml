@@ -1,0 +1,12 @@
+[tasks.linux-update]
+description = "Update Global Tools & Stage Linux Image Updates"
+dir = "{{env.HOME}}"
+run = '''
+set -e
+mise upgrade --global
+if [ -e /run/ostree-booted ] && command -v rpm-ostree >/dev/null; then
+  sudo rpm-ostree upgrade
+else
+  printf '%s\n' 'Use the distribution updater for OS updates.'
+fi
+'''
