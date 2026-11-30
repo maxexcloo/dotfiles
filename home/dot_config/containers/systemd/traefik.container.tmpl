@@ -1,3 +1,5 @@
+{{- $hosted := includeTemplate "homelab-services" . | fromJson -}}
+{{- if includeTemplate "homelab-https-services" (dict "runtimes" .services "hosted" $hosted) | fromJson -}}
 [Unit]
 Description=Private HTTPS Proxy
 
@@ -15,3 +17,4 @@ Restart=on-failure
 
 [Install]
 WantedBy=default.target
+{{ end -}}

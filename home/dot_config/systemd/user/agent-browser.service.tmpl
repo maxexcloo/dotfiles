@@ -1,4 +1,5 @@
 {{- $service := index (includeTemplate "homelab-services" . | fromJson) "agent-browser" -}}
+{{- if $service -}}
 [Unit]
 Description=Agent Browser Console
 
@@ -10,3 +11,4 @@ ExecStart=%h/.local/share/mise/shims/agent-browser dashboard start --port {{ ind
 ExecStop=%h/.local/share/mise/shims/agent-browser dashboard stop
 Restart=on-failure
 UMask=0077
+{{ end -}}

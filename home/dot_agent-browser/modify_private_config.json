@@ -1,5 +1,12 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $cdp := printf "ws://%s:%v/chromium" .services.browserless.environment.HOST .services.browserless.port -}}
+{{- if or (eq .chezmoi.os "darwin") (hasKey (includeTemplate "homelab-services" . | fromJson) "agent-browser") -}}
 {{- $config = omit $config "cdpHeaders" "executablePath" -}}
-{{- $_ := set $config "cdp" (printf "ws://%s:%v/chromium" .services.browserless.environment.HOST .services.browserless.port) -}}
+{{- $_ := set $config "cdp" $cdp -}}
 {{- $config | toPrettyJson -}}
+{{- else if and (kindIs "map" $config) (deepEqual (index $config "cdp") $cdp) -}}
+{{- omit $config "cdp" | toPrettyJson -}}
+{{- else -}}
+{{- .chezmoi.stdin -}}
+{{- end -}}
