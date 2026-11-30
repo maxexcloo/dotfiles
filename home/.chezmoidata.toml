@@ -8,7 +8,6 @@ origin = "https://bifrost.excloo.com"
 hiddenProviders = ["deepseek", "opencode-go", "opencode-zen", "openrouter", "xiaomi"]
 
 [mcp]
-actual_budget = "/mcp/actual-budget"
 firecrawl = "/mcp/firecrawl"
 home_assistant = "/mcp/home-assistant"
 immich = "/mcp/immich"
