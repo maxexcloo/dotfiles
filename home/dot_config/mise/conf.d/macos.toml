@@ -36,9 +36,9 @@ version = "1.6.8"
 [bootstrap.packages."macos-app:orca"]
 artifact = "Orca.app"
 os = "macos/arm64"
-sha256 = "bc0a832c04f5f844ba4a79623df2bd80aa0a64f8d704054aa6c640755693a563"
+sha256 = "ecf5bde6a0bf45feae9d907bfc4d3dfb90859bc138cc9c15069d6fa430f3bbeb"
 url = "https://github.com/stablyai/orca/releases/download/v{{version}}/orca-macos-arm64.dmg"
-version = "1.4.283"
+version = "1.4.284"
 
 [bootstrap.packages."macos-app:twilight"]
 artifact = "Twilight.app"
