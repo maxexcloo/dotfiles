@@ -1,4 +1,4 @@
-[tasks.linux-update]
+[tasks.update-linux]
 description = "Update Global Tools & Stage Linux Image Updates"
 dir = "{{env.HOME}}"
 run = '''
