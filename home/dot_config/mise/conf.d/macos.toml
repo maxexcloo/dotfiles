@@ -46,3 +46,21 @@ os = "macos/arm64"
 sha256 = "e8b78b0c3198d3cb0f546a7fd8fe8ddd06cff915cddef4aded6798c75e66399f"
 url = "https://github.com/Neguete10/twilight/releases/download/v{{version}}/Twilight-{{version}}.dmg"
 version = "7.2.0"
+
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DontWriteNetworkStores = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+autohide-time-modifier = 0.0
+contents-immutable = true
+tilesize = 48
+
+[tasks.mac-update]
+description = "Update Mise, Workstation Packages & macOS"
+dir = "{{env.HOME}}"
+run = [
+  "mise self-update",
+  "mise upgrade --global",
+  "mise bootstrap packages upgrade",
+  "softwareupdate --install --all",
+]

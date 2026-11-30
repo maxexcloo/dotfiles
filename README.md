@@ -38,8 +38,12 @@ Run `mise exec -- ./chezmoi.sh apply` from this checkout to finish setup and app
 future updates. Use the same wrapper for commands such as `diff` and `status` on
 Linux so all templates see the same Homelab inventory. A full apply starts the
 available `sync:ssh` and `sync:clusters` tasks from a sibling Homelab checkout in
-the background. On macOS, run `mise bootstrap packages upgrade` to update
-workstation packages.
+the background.
+
+On macOS, apply preferences with `mise bootstrap macos defaults apply` and
+restart the Dock with `killall Dock` if its settings changed. Run
+`mise run mac-update` to update Mise, global tools, workstation packages and
+macOS.
 
 When migrating an existing Mac, use a shell outside `/opt/homebrew` during
 the cutover if Fish is your login shell. Mise leaves
