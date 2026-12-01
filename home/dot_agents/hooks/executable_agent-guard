@@ -7,14 +7,15 @@
 # Output that gitleaks cannot scan is withheld rather than passed through.
 set -euo pipefail
 
-blocked='\bop (read|inject)\b|\bop item get\b.*--(reveal|fields)|\bfnox get\b|(^|[;&|[:space:]])printenv\b|(^|[;&|][[:space:]]*)env[[:space:]]*($|[;&|>])|security find-(generic|internet)-password.*-w|(^|[/[:space:]"'"'"'=])\.env(\.[[:alnum:]_-]+)*($|[^.[:alnum:]_-])|[[:alnum:]_-]\.env($|[^.[:alnum:]_-])|(^|[/[:space:]"'"'"'=])secrets\.yaml|auth\.json|\.config/op/|rclone\.conf|\.kube/config|\.talos/config'
+blocked='\bop (read|inject)\b|\bop item get\b.*--(reveal|fields)|\bfnox get\b|(^|[;&|[:space:]])printenv\b|(^|[;&|][[:space:]]*)env[[:space:]]*($|[;&|>])|security find-(generic|internet)-password.*-w|(^|[/[:space:]"'"'"'=])\.env(\.[[:alnum:]_-]+)*($|[^.[:alnum:]_-])|[[:alnum:]_-]\.env($|[^.[:alnum:]_-])|(^|[/[:space:]"'"'"'=])secrets\.yaml|auth\.json|\.config/op/|rclone\.conf|\.kube/config|\.talos/config|\.codex/config\.toml|\.claude\.json|opencode/opencode\.json'
 
+config="${0%/*}/gitleaks.toml"
 withheld="[agent-guard withheld this output because it could not be scanned for secrets]"
 
 redact() {
   local text secrets
   text=$(cat)
-  if ! secrets=$(gitleaks stdin --no-banner --log-level error --exit-code 0 --report-format json --report-path - <<<"$text" 2>/dev/null | jq -c '[.[].Secret] | unique'); then
+  if ! secrets=$(gitleaks stdin --config "$config" --no-banner --log-level error --exit-code 0 --report-format json --report-path - <<<"$text" 2>/dev/null | jq -c '[.[].Secret] | unique'); then
     printf '%s' "$withheld"
     return 2
   fi

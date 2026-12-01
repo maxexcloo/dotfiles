@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "bifrost-virtual-key"
+description = "Bifrost virtual key"
+regex = '''\bsk-bf-[A-Za-z0-9_-]{16,}'''
