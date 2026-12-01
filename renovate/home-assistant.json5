@@ -17,13 +17,10 @@
   packageRules: [
     {
       groupName: "Home Assistant",
-      matchDepNames: ["homeassistant", "pytest-homeassistant-custom-component"],
+      matchDepNames: ["homeassistant", "pytest-homeassistant"],
+      // Wait for the test harness alongside the HACS and README pins.
+      minimumGroupSize: 3,
       separateMajorMinor: false,
-    },
-    {
-      matchDepNames: ["homeassistant"],
-      // Wait for a fixture update alongside the requirements, HACS and README pins.
-      minimumGroupSize: 4,
     },
   ],
 }
