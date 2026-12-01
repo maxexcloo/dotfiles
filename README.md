@@ -42,6 +42,24 @@ Use the wrapper for `diff` and `status` on Linux too.
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
 
+### iPhone & iPad App Review
+
+After **Update All**, unlock the Xcode-paired device and run
+`mise run ios:review iPhone` or `mise run ios:review iPad` on the Mac. Append
+`--reboot` to get a restart prompt after the review.
+
+Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
+from the app's usual opening screen for a local text check. Omit it for apps you
+want to inspect directly without capturing their screens.
+
+```json
+{
+  "iPhone": [
+    { "name": "Pocket Casts", "bundle": "au.com.shiftyjelly.podcasts", "normalText": ["Podcasts"] }
+  ]
+}
+```
+
 ## Shared Agent Guidance
 
 Clone the [Agents repository](https://github.com/maxexcloo/agents) beside this

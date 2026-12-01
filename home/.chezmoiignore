@@ -5,6 +5,7 @@
 .config/systemd/user/syncthingy.service
 {{- end }}
 .config/mise/conf.d/macos.toml
+.config/mise/ios-review.swift
 .config/services/browserless
 .config/services/onepassword-connect/compose.yaml
 .local/bin/orca
