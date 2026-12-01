@@ -46,8 +46,9 @@ Linux hosts, use the distribution's updater for OS updates.
 
 ### iOS & iPadOS
 
-Unlock the Xcode-paired device and run the task. It opens App Store updates,
-every listed app and Software Update in turn, then restarts the device.
+Unlock the Xcode-paired device and run the task. It waits on Software Update
+and then App Store updates until each is done, opens every listed app, then
+restarts the device.
 
 Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
 from the app's usual opening screen, or `sync` to keep the app open until you

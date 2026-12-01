@@ -148,7 +148,7 @@ func requireUnlocked(_ device: String) throws {
     }
 }
 
-func reviewScreen(on device: String, normalText: [String]) throws -> String? {
+func screenText(on device: String) throws -> [String] {
     try requireUnlocked(device)
     let files = FileManager.default
     let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -160,7 +160,34 @@ func reviewScreen(on device: String, normalText: [String]) throws -> String? {
 
     let request = VNRecognizeTextRequest()
     try VNImageRequestHandler(url: image).perform([request])
-    let screen = normalised(request.results?.compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ") ?? "")
+    return request.results?.compactMap { $0.topCandidates(1).first.map { normalised($0.string) } } ?? []
+}
+
+func waitUntilReady(_ name: String, hint: String, url: String, on device: String, isReady: ([String]) -> Bool) -> Character? {
+    status("\(name) — opening…")
+    var opened = false
+    while true {
+        do {
+            if !opened { try deviceControl(["device", "process", "openURL", "--device", device, url]) }
+            opened = true
+            if isReady(try screenText(on: device)) {
+                status("\(name) — ready\n")
+                return nil
+            }
+            status("\(name) — \(hint) · Return skip · Q quit")
+        } catch {
+            opened = false
+            status("\(name) — waiting for the device to reconnect and unlock · Return skip · Q quit")
+        }
+        if let key = readKey(timeout: 3000), ["\n", " ", "q"].contains(key) {
+            status("\(name) — \(key == "q" ? "quit" : "skipped")\n")
+            return key
+        }
+    }
+}
+
+func reviewScreen(on device: String, normalText: [String]) throws -> String? {
+    let screen = try screenText(on: device).joined(separator: " ")
     let prompts = [
         "what's new", "update required", "please update", "sign in to continue",
         "welcome to", "would like to", "would you like to", "allow access",
@@ -200,6 +227,17 @@ func run() throws {
     }
     try requireUnlocked(device)
 
+    let systemKey = waitUntilReady(
+        "Software Update", hint: "install any update shown; this waits through the restart",
+        url: "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK", on: device
+    ) { $0.joined(separator: " ").contains("is up to date") }
+    if systemKey == "q" { return }
+    let appsKey = waitUntilReady(
+        "App Store", hint: "tap Update All; this waits for the updates to finish",
+        url: "itms-apps://apps.apple.com/updates", on: device
+    ) { $0.contains("app updates") && !$0.contains("update all") && !$0.contains("update") && !$0.joined(separator: " ").contains("upcoming automatic updates") }
+    if appsKey == "q" { return }
+
     let installed = try JSONDecoder().decode(
         InstalledApps.self,
         from: deviceControl(["device", "info", "apps", "--device", device, "--include-all-apps"])
@@ -211,12 +249,6 @@ func run() throws {
     if !missing.isEmpty { print("Not installed: \(missing.joined(separator: ", ")).") }
     if !unlisted.isEmpty { print("Not in the list: \(unlisted.joined(separator: ", ")).") }
 
-    try deviceControl(["device", "process", "openURL", "--device", device, "itms-apps://apps.apple.com/updates"])
-    guard choose("App Store — tap Update All and wait for it to finish · Return when done · Q quit", from: ["\n", " ", "q"]) != "q" else {
-        print()
-        return
-    }
-    print("\n")
     print("Keys: Return next · Space pause or continue · S save or clear a pause here · Q quit")
     let keys: Set<Character> = ["\n", " ", "s", "q"]
     var failed: [String] = []
@@ -267,8 +299,7 @@ func run() throws {
     }
 
     if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
-    try deviceControl(["device", "process", "openURL", "--device", device, "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK"])
-    let restart = choose("Software Update — install any update shown, which restarts the \(deviceType) · R restart now · Q quit", from: ["r", "q"])
+    let restart = choose("R restart the \(deviceType), closing every app · Q quit", from: ["r", "q"])
     print()
     guard restart == "r" else { return }
     try deviceControl(["device", "reboot", "--device", device])
