@@ -76,26 +76,54 @@ func deviceControl(_ arguments: [String]) throws -> Data {
     return data
 }
 
-@discardableResult
-func waitForReturn(_ message: String) -> String {
-    print(message)
-    guard let line = readLine() else {
-        FileHandle.standardError.write(Data("Review requires an interactive terminal.\n".utf8))
-        exit(1)
-    }
-    return line
+var terminal = termios()
+
+func restoreTerminal() {
+    tcsetattr(STDIN_FILENO, TCSAFLUSH, &terminal)
 }
 
-func keyPressed(within seconds: Int32) -> Bool {
-    var original = termios()
-    tcgetattr(STDIN_FILENO, &original)
-    var raw = original
+func readSingleKeys() throws {
+    guard tcgetattr(STDIN_FILENO, &terminal) == 0 else {
+        throw ReviewError(message: "Review requires an interactive terminal.")
+    }
+    var raw = terminal
     raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
     tcsetattr(STDIN_FILENO, TCSANOW, &raw)
-    tcflush(STDIN_FILENO, TCIFLUSH)
-    defer { tcsetattr(STDIN_FILENO, TCSAFLUSH, &original) }
+    atexit { restoreTerminal() }
+    signal(SIGINT) { _ in
+        restoreTerminal()
+        exit(130)
+    }
+}
+
+func readKey(timeout milliseconds: Int32 = -1) -> Character? {
     var input = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN), revents: 0)
-    return poll(&input, 1, seconds * 1000) > 0
+    guard poll(&input, 1, milliseconds) > 0 else { return nil }
+    var byte: UInt8 = 0
+    guard read(STDIN_FILENO, &byte, 1) == 1 else { exit(1) }
+    return byte == 13 ? "\n" : Character(UnicodeScalar(byte)).lowercased().first
+}
+
+func choose(_ prompt: String, from keys: Set<Character>) -> Character {
+    print(prompt)
+    tcflush(STDIN_FILENO, TCIFLUSH)
+    while true {
+        if let key = readKey(), keys.contains(key) { return key }
+    }
+}
+
+func countdown(_ message: String, seconds: Int, keys: Set<Character>) -> Character? {
+    tcflush(STDIN_FILENO, TCIFLUSH)
+    defer { print() }
+    for remaining in stride(from: seconds, to: 0, by: -1) {
+        print("\r\u{1B}[K\(message) \(remaining)…", terminator: "")
+        let deadline = Date().addingTimeInterval(1)
+        while Date() < deadline {
+            let left = Int32(deadline.timeIntervalSinceNow * 1000)
+            if let key = readKey(timeout: max(left, 0)), keys.contains(key) { return key }
+        }
+    }
+    return nil
 }
 
 func normalised(_ text: String) -> String {
@@ -141,6 +169,7 @@ func run() throws {
     guard arguments.count == 2, let deviceType = deviceTypes[arguments[1]] else {
         throw ReviewError(message: "Usage: ios-review.swift <apps.json> <iOS|iPadOS>")
     }
+    try readSingleKeys()
     let config = URL(fileURLWithPath: arguments[0])
     let system = arguments[1]
     var lists = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))
@@ -174,46 +203,44 @@ func run() throws {
     if !missing.isEmpty { print("Not installed: \(missing.joined(separator: ", ")).") }
     if !unlisted.isEmpty { print("Not in the list: \(unlisted.joined(separator: ", ")).") }
 
+    print("Keys: Return next · Space pause or continue · S save or clear a pause here · Q quit")
+    let keys: Set<Character> = ["\n", " ", "s", "q"]
     var failed: [String] = []
     for index in apps.indices where installedBundles.contains(apps[index].bundle) {
         let app = apps[index]
+        var key: Character?
         do {
-            print("Opening \(app.name)…")
+            print("\nOpening \(app.name)…")
             try deviceControl(["device", "process", "launch", "--device", device, app.bundle])
             if let sync = app.sync {
-                waitForReturn("\(app.name) — \(sync). Press Return when done.")
-                continue
-            }
-            var reason: String?
-            for _ in 1...2 {
-                Thread.sleep(forTimeInterval: 3)
-                reason = try reviewScreen(on: device, normalText: app.normalText ?? [])
-                if reason == nil { break }
-            }
-            if let reason {
-                waitForReturn("\(app.name) — \(reason). Press Return when checked.")
-            } else if app.pause == true {
-                let answer = waitForReturn("\(app.name) — Looks normal. Press Return to continue, or type a and Return to stop pausing here.")
-                if answer.lowercased() == "a" {
-                    apps[index].pause = nil
-                    try save()
-                }
+                key = choose("\(app.name) — \(sync). Return when done.", from: ["\n", " ", "q"])
             } else {
-                print("\(app.name) — Looks normal. Press any key within 5 seconds to pause.")
-                if keyPressed(within: 5) {
-                    apps[index].pause = true
-                    try save()
-                    waitForReturn("Paused on \(app.name), and it will pause from now on. Press Return to continue.")
+                var reason: String?
+                for _ in 1...2 {
+                    Thread.sleep(forTimeInterval: 3)
+                    reason = try reviewScreen(on: device, normalText: app.normalText ?? [])
+                    if reason == nil { break }
                 }
+                if reason == nil, app.pause != true {
+                    key = countdown("\(app.name) — Looks normal. Next in", seconds: 5, keys: keys)
+                }
+                if key == "s" { apps[index].pause = true }
+                if key == nil ? reason != nil || app.pause == true : key == " " || key == "s" {
+                    let saved = apps[index].pause == true
+                    key = choose("\(app.name) — \(reason ?? "Paused")\(saved ? " · always pauses here" : "").", from: keys)
+                    if key == "s" { apps[index].pause = saved ? nil : true }
+                }
+                if apps[index].pause != app.pause { try save() }
             }
         } catch {
             failed.append(app.name)
             print("\(app.name) — Not checked. \(error.localizedDescription)")
         }
+        if key == "q" { return }
     }
 
-    if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
-    waitForReturn("Press Return to restart the \(deviceType), which closes every app, or Control-C to skip.")
+    if !failed.isEmpty { print("\nNot checked: \(failed.joined(separator: ", ")).") }
+    guard choose("\nR restart the \(deviceType), closing every app · Q quit", from: ["r", "q"]) == "r" else { return }
     try deviceControl(["device", "reboot", "--device", device])
     print("Restart requested for the \(deviceType).")
 }
