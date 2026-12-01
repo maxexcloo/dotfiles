@@ -55,7 +55,7 @@ confirm the step.
 
 ```json
 {
-  "iPhone": [
+  "iOS": [
     { "name": "Calculator", "bundle": "com.apple.calculator", "normalText": ["AC"] },
     {
       "name": "Pocket Casts",
