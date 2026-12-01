@@ -4,6 +4,12 @@
 {{- range glob (joinPath .chezmoi.homeDir "Projects/*/.git") -}}
 {{- $config = setValueAtPath (list "projects" (dir .) "hasTrustDialogAccepted") true $config -}}
 {{- end -}}
+{{- $servers := get $config "mcpServers" | default dict -}}
+{{- range $name, $server := $servers -}}
+{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- $_ := unset $servers $name -}}
+{{- end -}}
+{{- end -}}
 {{- $key := includeTemplate "bifrost-key" "claude" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcpServers" $name "url") (printf "%s%s" $.bifrost.origin $path) $config -}}

@@ -35,14 +35,14 @@ for (const [client, path, section, credential] of [
   const render = (input) =>
     execute([...override, "execute-template", "--with-stdin", "--file", path], input);
 
-  test(`${client} provisions fresh inventory and preserves unrelated entries`, () => {
+  test(`${client} provisions fresh inventory, prunes stale Bifrost servers and preserves unrelated entries`, () => {
     for (const existing of [false, true]) {
       const foreign = {
         url: "https://foreign.example/bifrost.excloo.com/mcp",
         headers: { Authorization: "fixture" },
       };
-      const sameUrl = {
-        url: origin + inventory.home_assistant,
+      const stale = {
+        url: `${origin}/mcp/retired`,
         headers: { Authorization: "other-fixture" },
       };
       const config = existing
@@ -50,7 +50,7 @@ for (const [client, path, section, credential] of [
             unrelated: true,
             ...nest(section, {
               foreign,
-              same_url: sameUrl,
+              stale,
               home_assistant: {
                 url: "https://obsolete.example/mcp",
                 ...(client === "Antigravity" ? { serverUrl: "https://obsolete.example/sse" } : {}),
@@ -74,7 +74,7 @@ for (const [client, path, section, credential] of [
         assert.equal(result.unrelated, true);
         assert.equal(servers.home_assistant.timeout, client === "Pi" ? 15 : 12);
         assert.deepEqual(servers.foreign, foreign);
-        assert.deepEqual(servers.same_url, sameUrl);
+        assert.equal(servers.stale, undefined);
       }
       assert.equal(render(output), output);
     }

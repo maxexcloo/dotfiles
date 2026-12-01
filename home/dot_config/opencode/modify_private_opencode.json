@@ -9,6 +9,12 @@
 {{- if not (has .action (list "external_directory" "shell")) -}}{{- $kept = append $kept . -}}{{- end -}}
 {{- end -}}
 {{- $_ := set $config "permissions" (concat $kept $permissions) -}}
+{{- $servers := dig "mcp" "servers" dict $config -}}
+{{- range $name, $server := $servers -}}
+{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- $_ := unset $servers $name -}}
+{{- end -}}
+{{- end -}}
 {{- $key := includeTemplate "bifrost-key" "opencode" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcp" "servers" $name "oauth") false $config -}}
