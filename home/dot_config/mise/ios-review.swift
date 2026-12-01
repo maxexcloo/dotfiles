@@ -166,17 +166,23 @@ func screenText(on device: String) throws -> [String] {
 func waitUntilReady(_ name: String, hint: String, url: String, on device: String, isReady: ([String]) -> Bool) -> Character? {
     status("\(name) — opening…")
     var opened = false
+    var readyChecks = 0
     while true {
         do {
-            if !opened { try deviceControl(["device", "process", "openURL", "--device", device, url]) }
+            if !opened {
+                try deviceControl(["device", "process", "openURL", "--device", device, url])
+                Thread.sleep(forTimeInterval: 2)
+            }
             opened = true
-            if isReady(try screenText(on: device)) {
+            readyChecks = isReady(try screenText(on: device)) ? readyChecks + 1 : 0
+            if readyChecks == 2 {
                 status("\(name) — ready\n")
                 return nil
             }
-            status("\(name) — \(hint) · Return skip · Q quit")
+            status("\(name) — \(readyChecks == 1 ? "confirming" : hint) · Return skip · Q quit")
         } catch {
             opened = false
+            readyChecks = 0
             status("\(name) — waiting for the device to reconnect and unlock · Return skip · Q quit")
         }
         if let key = readKey(timeout: 3000), ["\n", " ", "q"].contains(key) {
