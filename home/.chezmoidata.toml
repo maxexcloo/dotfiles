@@ -15,6 +15,7 @@ karakeep = "/mcp/karakeep"
 kubernetes = "/mcp/kubernetes"
 larapaper = "/mcp/larapaper"
 reactive_resume = "/mcp/reactive-resume"
+sure = "/mcp/sure"
 tavily = "/mcp/tavily"
 unifi_network = "/mcp/unifi-network"
 
