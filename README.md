@@ -34,28 +34,34 @@ Finish setup with `mise exec -- ./chezmoi.sh apply`. On macOS, run
 Run `mise exec -- ./chezmoi.sh apply` from this checkout after pulling dotfiles.
 Use the wrapper for `diff` and `status` on Linux too.
 
-| Platform | Command                 |
-| -------- | ----------------------- |
-| macOS    | `mise run update-mac`   |
-| Linux    | `mise run update-linux` |
+| Platform | Command                  |
+| -------- | ------------------------ |
+| macOS    | `mise run update-mac`    |
+| Linux    | `mise run update-linux`  |
+| iOS      | `mise run update-ios`    |
+| iPadOS   | `mise run update-ipados` |
 
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
 
-### iPhone & iPad App Review
+### iOS & iPadOS
 
-After **Update All**, unlock the Xcode-paired device and run
-`mise run ios:review iPhone` or `mise run ios:review iPad` on the Mac. Append
-`--reboot` to get a restart prompt after the review.
+Update apps and the OS on the device first, then unlock it. The task opens every
+listed app over the Xcode pairing, then restarts the device.
 
 Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
-from the app's usual opening screen for a local text check. Omit it for apps you
-want to inspect directly without capturing their screens.
+from the app's usual opening screen, or `sync` to keep the app open until you
+confirm the step.
 
 ```json
 {
   "iPhone": [
-    { "name": "Pocket Casts", "bundle": "au.com.shiftyjelly.podcasts", "normalText": ["Podcasts"] }
+    { "name": "Calculator", "bundle": "com.apple.calculator", "normalText": ["AC"] },
+    {
+      "name": "Pocket Casts",
+      "bundle": "au.com.shiftyjelly.podcasts",
+      "sync": "Let it sync and check downloads"
+    }
   ]
 }
 ```
