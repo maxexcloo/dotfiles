@@ -220,10 +220,10 @@ func run() throws {
 
     let devices = try JSONDecoder().decode(Devices.self, from: deviceControl(["list", "devices"]))
     let matches = devices.result.devices.filter {
-        $0.hardwareProperties.deviceType == deviceType && $0.connectionProperties.tunnelState == "connected"
+        $0.hardwareProperties.deviceType == deviceType && $0.connectionProperties.tunnelState != "unavailable"
     }
     guard matches.count == 1, let device = matches.first?.identifier else {
-        throw ReviewError(message: "Expected one connected \(deviceType). Found \(matches.count).")
+        throw ReviewError(message: "Expected one reachable \(deviceType). Found \(matches.count).")
     }
     try requireUnlocked(device)
 
