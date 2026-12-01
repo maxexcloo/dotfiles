@@ -122,21 +122,22 @@ func reviewScreen(on device: String, normalText: [String]) throws -> String? {
 
 func run() throws {
     let arguments = Array(CommandLine.arguments.dropFirst())
-    guard arguments.count == 2, ["iPhone", "iPad"].contains(arguments[1]) else {
-        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <iPhone|iPad>")
+    let deviceTypes = ["iOS": "iPhone", "iPadOS": "iPad"]
+    guard arguments.count == 2, let deviceType = deviceTypes[arguments[1]] else {
+        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <iOS|iPadOS>")
     }
     let config = URL(fileURLWithPath: arguments[0])
-    let kind = arguments[1]
-    guard let apps = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))[kind] else {
-        throw ReviewError(message: "No \(kind) apps configured in \(config.path).")
+    let system = arguments[1]
+    guard let apps = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))[system] else {
+        throw ReviewError(message: "No \(system) apps configured in \(config.path).")
     }
 
     let devices = try JSONDecoder().decode(Devices.self, from: deviceControl(["list", "devices"]))
     let matches = devices.result.devices.filter {
-        $0.hardwareProperties.deviceType == kind && $0.connectionProperties.tunnelState == "connected"
+        $0.hardwareProperties.deviceType == deviceType && $0.connectionProperties.tunnelState == "connected"
     }
     guard matches.count == 1, let device = matches.first?.identifier else {
-        throw ReviewError(message: "Expected one connected \(kind). Found \(matches.count).")
+        throw ReviewError(message: "Expected one connected \(deviceType). Found \(matches.count).")
     }
     try requireUnlocked(device)
 
@@ -173,10 +174,10 @@ func run() throws {
         }
     }
 
-    if !failed.isEmpty { print("Not checked on \(kind): \(failed.joined(separator: ", ")).") }
-    waitForReturn("Press Return to restart \(kind), which closes every app, or Control-C to skip.")
+    if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
+    waitForReturn("Press Return to restart the \(deviceType), which closes every app, or Control-C to skip.")
     try deviceControl(["device", "reboot", "--device", device])
-    print("Restart requested for \(kind).")
+    print("Restart requested for the \(deviceType).")
 }
 
 setbuf(stdout, nil)
