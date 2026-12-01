@@ -30,24 +30,15 @@
     { "name": "Spotify", "bundle": "com.spotify.client", "sync": "Let downloads sync" },
     { "name": "StopTheMadness Pro", "bundle": "com.underpassapp.StopTheMadnessPro" },
     { "name": "Streaks", "bundle": "com.streaksapp.streak" },
-    {
-      "name": "SwitchBot",
-      "bundle": "com.wohand.wohand",
-      "sync": "Check for device firmware updates"
-    },
+    { "name": "SwitchBot", "bundle": "com.wohand.wohand" },
     { "name": "Tailscale", "bundle": "io.tailscale.ipn.ios" },
-    { "name": "Tapo", "bundle": "com.tplink.tapo", "sync": "Check for device firmware updates" },
+    { "name": "Tapo", "bundle": "com.tplink.tapo" },
     { "name": "TripView", "bundle": "com.grofsoft.TripView" },
     { "name": "uBlock Origin Lite", "bundle": "net.raymondhill.uBlock-Origin-Lite" },
     { "name": "UniFi", "bundle": "com.ubnt.unifiac" },
     { "name": "Up", "bundle": "au.com.up.money" },
     { "name": "WhatsApp", "bundle": "net.whatsapp.WhatsApp" },
     { "name": "Withings", "bundle": "com.withings.wiScaleNG", "sync": "Let it sync" },
-    {
-      "name": "Xiaomi Home",
-      "bundle": "com.xiaomi.mihome",
-      "sync": "Check for device firmware updates"
-    },
     { "name": "YouTube", "bundle": "com.google.ios.youtube" },
     { "name": "App Store", "bundle": "com.apple.AppStore" },
     { "name": "Calculator", "bundle": "com.apple.calculator" },
