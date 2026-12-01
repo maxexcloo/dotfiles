@@ -104,26 +104,34 @@ func readKey(timeout milliseconds: Int32 = -1) -> Character? {
     return byte == 13 ? "\n" : Character(UnicodeScalar(byte)).lowercased().first
 }
 
+func status(_ text: String) {
+    print("\r\u{1B}[K\(text)", terminator: "")
+}
+
 func choose(_ prompt: String, from keys: Set<Character>) -> Character {
-    print(prompt)
-    tcflush(STDIN_FILENO, TCIFLUSH)
+    status(prompt)
     while true {
         if let key = readKey(), keys.contains(key) { return key }
     }
 }
 
-func countdown(_ message: String, seconds: Int, keys: Set<Character>) -> Character? {
-    tcflush(STDIN_FILENO, TCIFLUSH)
-    defer { print() }
-    for remaining in stride(from: seconds, to: 0, by: -1) {
-        print("\r\u{1B}[K\(message) \(remaining)…", terminator: "")
-        let deadline = Date().addingTimeInterval(1)
-        while Date() < deadline {
-            let left = Int32(deadline.timeIntervalSinceNow * 1000)
-            if let key = readKey(timeout: max(left, 0)), keys.contains(key) { return key }
+final class ScreenCheck: @unchecked Sendable {
+    private let lock = NSLock()
+    private var outcome: Result<String?, Error>?
+
+    init(device: String, normalText: [String]) {
+        DispatchQueue.global().async { [self] in
+            var result: Result<String?, Error> = .success(nil)
+            for delay in [2.0, 1.5] {
+                Thread.sleep(forTimeInterval: delay)
+                result = Result { try reviewScreen(on: device, normalText: normalText) }
+                if case .success(nil) = result { break }
+            }
+            lock.withLock { outcome = result }
         }
     }
-    return nil
+
+    var result: Result<String?, Error>? { lock.withLock { outcome } }
 }
 
 func normalised(_ text: String) -> String {
@@ -209,38 +217,52 @@ func run() throws {
     for index in apps.indices where installedBundles.contains(apps[index].bundle) {
         let app = apps[index]
         var key: Character?
+        var reason: String?
+        var outcome = "looks normal"
+        tcflush(STDIN_FILENO, TCIFLUSH)
         do {
-            print("\nOpening \(app.name)…")
+            status("\(app.name) — opening…")
             try deviceControl(["device", "process", "launch", "--device", device, app.bundle])
             if let sync = app.sync {
-                key = choose("\(app.name) — \(sync). Return when done.", from: ["\n", " ", "q"])
+                key = choose("\(app.name) — \(sync) · Return when done", from: ["\n", " ", "q"])
+                outcome = "done"
             } else {
-                var reason: String?
-                for _ in 1...2 {
-                    Thread.sleep(forTimeInterval: 3)
-                    reason = try reviewScreen(on: device, normalText: app.normalText ?? [])
-                    if reason == nil { break }
-                }
-                if reason == nil, app.pause != true {
-                    key = countdown("\(app.name) — Looks normal. Next in", seconds: 5, keys: keys)
+                if app.pause != true {
+                    let check = ScreenCheck(device: device, normalText: app.normalText ?? [])
+                    let deadline = Date().addingTimeInterval(5)
+                    while true {
+                        let result = check.result
+                        if case let .success(flag?)? = result { reason = flag; break }
+                        if case let .failure(error)? = result { throw error }
+                        let remaining = deadline.timeIntervalSinceNow
+                        if remaining <= 0, result != nil { break }
+                        outcome = result == nil ? "moved on before the check" : "looks normal"
+                        let state = result == nil ? "checking screen" : "looks normal"
+                        status(remaining > 0 ? "\(app.name) — \(state) · next in \(Int(remaining.rounded(.up)))" : "\(app.name) — checking screen…")
+                        if let pressed = readKey(timeout: 100), keys.contains(pressed) { key = pressed; break }
+                    }
                 }
                 if key == "s" { apps[index].pause = true }
                 if key == nil ? reason != nil || app.pause == true : key == " " || key == "s" {
+                    outcome = reason.map { "\($0), reviewed" } ?? "reviewed"
                     let saved = apps[index].pause == true
-                    key = choose("\(app.name) — \(reason ?? "Paused")\(saved ? " · always pauses here" : "").", from: keys)
+                    let prompt = "\(app.name) — \(reason ?? "paused")\(saved ? " · always pauses here" : "")"
+                    key = choose("\(prompt) · Return or Space continue · S \(saved ? "stop pausing" : "always pause") · Q quit", from: keys)
                     if key == "s" { apps[index].pause = saved ? nil : true }
                 }
                 if apps[index].pause != app.pause { try save() }
             }
+            status("\(app.name) — \(outcome)\(apps[index].pause == true ? " · always pauses here" : "")\n")
         } catch {
             failed.append(app.name)
-            print("\(app.name) — Not checked. \(error.localizedDescription)")
+            status("\(app.name) — not checked: \(error.localizedDescription)\n")
         }
         if key == "q" { return }
     }
 
-    if !failed.isEmpty { print("\nNot checked: \(failed.joined(separator: ", ")).") }
-    guard choose("\nR restart the \(deviceType), closing every app · Q quit", from: ["r", "q"]) == "r" else { return }
+    if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
+    guard choose("R restart the \(deviceType), closing every app · Q quit", from: ["r", "q"]) == "r" else { return }
+    print()
     try deviceControl(["device", "reboot", "--device", device])
     print("Restart requested for the \(deviceType).")
 }
