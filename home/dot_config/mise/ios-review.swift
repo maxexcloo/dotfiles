@@ -5,6 +5,7 @@ struct App: Decodable {
     let name: String
     let bundle: String
     let normalText: [String]?
+    let sync: String?
 }
 
 struct Devices: Decodable {
@@ -29,9 +30,18 @@ struct Devices: Decodable {
     let result: Result
 }
 
-struct ReviewError: LocalizedError {
-    let message: String
-    var errorDescription: String? { message }
+struct InstalledApps: Decodable {
+    struct InstalledApp: Decodable {
+        let bundleIdentifier: String
+        let name: String
+        let removable: Bool
+    }
+
+    struct Result: Decodable {
+        let apps: [InstalledApp]
+    }
+
+    let result: Result
 }
 
 struct LockState: Decodable {
@@ -40,6 +50,11 @@ struct LockState: Decodable {
     }
 
     let result: Result
+}
+
+struct ReviewError: LocalizedError {
+    let message: String
+    var errorDescription: String? { message }
 }
 
 @discardableResult
@@ -58,6 +73,14 @@ func deviceControl(_ arguments: [String]) throws -> Data {
         throw ReviewError(message: "Xcode’s \(action) failed (exit \(process.terminationStatus)).")
     }
     return data
+}
+
+func waitForReturn(_ message: String) {
+    print(message)
+    if readLine() == nil {
+        FileHandle.standardError.write(Data("Review requires an interactive terminal.\n".utf8))
+        exit(1)
+    }
 }
 
 func normalised(_ text: String) -> String {
@@ -93,28 +116,18 @@ func reviewScreen(on device: String, normalText: [String]) throws -> String? {
     ]
     if screen.isEmpty { return "No readable text" }
     if prompts.contains(where: { screen.contains($0) }) { return "Possible prompt" }
-    if normalText.map(normalised).allSatisfy({ !$0.isEmpty && screen.contains($0) }) { return nil }
+    if normalText.map(normalised).allSatisfy({ screen.contains($0) }) { return nil }
     return "Expected text missing"
 }
 
 func run() throws {
     let arguments = Array(CommandLine.arguments.dropFirst())
-    guard let kind = arguments.first, ["iPhone", "iPad"].contains(kind),
-          arguments.count == 1 || Array(arguments.dropFirst()) == ["--reboot"]
-    else {
-        throw ReviewError(message: "Usage: mise run ios:review <iPhone|iPad> [--reboot]")
+    guard arguments.count == 2, ["iPhone", "iPad"].contains(arguments[1]) else {
+        throw ReviewError(message: "Usage: mise run ios:review <iPhone|iPad>")
     }
-
-    let files = FileManager.default
-    let configDirectory = ProcessInfo.processInfo.environment["XDG_CONFIG_HOME"].map { URL(fileURLWithPath: $0) }
-        ?? files.homeDirectoryForCurrentUser.appendingPathComponent(".config")
-    let config = configDirectory.appendingPathComponent("ios-review/apps.json")
-    guard files.fileExists(atPath: config.path) else {
-        throw ReviewError(message: "Create \(config.path) with the apps to review.")
-    }
-    guard let apps = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))[kind],
-          !apps.isEmpty
-    else {
+    let config = URL(fileURLWithPath: arguments[0])
+    let kind = arguments[1]
+    guard let apps = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))[kind] else {
         throw ReviewError(message: "No \(kind) apps configured in \(config.path).")
     }
 
@@ -127,42 +140,43 @@ func run() throws {
     }
     try requireUnlocked(device)
 
-    var needsReview: [String] = []
-    var failed = false
-    for app in apps {
+    let installed = try JSONDecoder().decode(
+        InstalledApps.self,
+        from: deviceControl(["device", "info", "apps", "--device", device, "--include-all-apps"])
+    ).result.apps
+    let installedBundles = Set(installed.map(\.bundleIdentifier))
+    let configuredBundles = Set(apps.map(\.bundle))
+    let missing = apps.filter { !installedBundles.contains($0.bundle) }.map(\.name)
+    let unlisted = installed.filter { $0.removable && !configuredBundles.contains($0.bundleIdentifier) }.map(\.name).sorted()
+    if !missing.isEmpty { print("Not installed: \(missing.joined(separator: ", ")).") }
+    if !unlisted.isEmpty { print("Not in the list: \(unlisted.joined(separator: ", ")).") }
+
+    var failed: [String] = []
+    for app in apps where installedBundles.contains(app.bundle) {
         do {
             print("Opening \(app.name)…")
             try deviceControl(["device", "process", "launch", "--device", device, app.bundle])
-            guard let normalText = app.normalText, !normalText.isEmpty else {
-                print("\(app.name) — Opened for manual review. Press Return when checked.")
-                guard readLine() != nil else {
-                    throw ReviewError(message: "Manual review requires an interactive terminal.")
-                }
+            if let sync = app.sync {
+                waitForReturn("\(app.name) — \(sync). Press Return when done.")
                 continue
             }
-            Thread.sleep(forTimeInterval: 3)
-            if let reason = try reviewScreen(on: device, normalText: normalText) {
-                needsReview.append(app.name)
-                print("\(app.name) — \(reason)")
-            } else {
-                print("\(app.name) — Expected text found")
+            var reason: String?
+            for _ in 1...2 {
+                Thread.sleep(forTimeInterval: 3)
+                reason = try reviewScreen(on: device, normalText: app.normalText ?? [])
+                if reason == nil { break }
             }
+            if let reason { waitForReturn("\(app.name) — \(reason). Press Return when checked.") }
         } catch {
-            failed = true
-            needsReview.append(app.name)
-            print("\(app.name) — Review incomplete. \(error.localizedDescription)")
+            failed.append(app.name)
+            print("\(app.name) — Not checked. \(error.localizedDescription)")
         }
     }
 
-    if !needsReview.isEmpty { print("Review on \(kind): \(needsReview.joined(separator: ", ")).") }
-    if arguments.last == "--reboot" {
-        print("After checking the results, restart \(kind)? [y/N]")
-        if readLine()?.lowercased() == "y" {
-            try deviceControl(["device", "reboot", "--device", device])
-            print("Restart requested for \(kind).")
-        }
-    }
-    if failed { throw ReviewError(message: "One or more apps could not be checked.") }
+    if !failed.isEmpty { print("Not checked on \(kind): \(failed.joined(separator: ", ")).") }
+    waitForReturn("Press Return to restart \(kind), which closes every app, or Control-C to skip.")
+    try deviceControl(["device", "reboot", "--device", device])
+    print("Restart requested for \(kind).")
 }
 
 setbuf(stdout, nil)

@@ -59,8 +59,8 @@ tilesize = 48
 minimum_release_age = "0s"
 
 [tasks."ios:review"]
-description = "Review iPhone or iPad Apps After Updating"
-run = 'swift "{{xdg_config_home}}/mise/ios-review.swift"'
+description = "Review iOS or iPadOS Apps After Updating"
+run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/ios-review/apps.json"'
 
 [tasks.update-mac]
 description = "Update Mise, Workstation Packages & macOS"

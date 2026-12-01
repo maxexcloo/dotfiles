@@ -42,20 +42,25 @@ Use the wrapper for `diff` and `status` on Linux too.
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
 
-### iPhone & iPad App Review
+### iOS & iPadOS App Review
 
-After **Update All**, unlock the Xcode-paired device and run
-`mise run ios:review iPhone` or `mise run ios:review iPad` on the Mac. Append
-`--reboot` to get a restart prompt after the review.
+After updating apps and iOS or iPadOS, unlock the Xcode-paired device and run
+`mise run ios:review iPhone` or `mise run ios:review iPad` on the Mac. It opens
+every listed app, then restarts the device.
 
 Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
-from the app's usual opening screen for a local text check. Omit it for apps you
-want to inspect directly without capturing their screens.
+from the app's usual opening screen, or `sync` to keep the app open until you
+confirm the step.
 
 ```json
 {
   "iPhone": [
-    { "name": "Pocket Casts", "bundle": "au.com.shiftyjelly.podcasts", "normalText": ["Podcasts"] }
+    { "name": "Calculator", "bundle": "com.apple.calculator", "normalText": ["AC"] },
+    {
+      "name": "Pocket Casts",
+      "bundle": "au.com.shiftyjelly.podcasts",
+      "sync": "Let it sync and check downloads"
+    }
   ]
 }
 ```
