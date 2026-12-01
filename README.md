@@ -51,7 +51,8 @@ listed app over the Xcode pairing, then restarts the device.
 
 Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
 from the app's usual opening screen, or `sync` to keep the app open until you
-confirm the step.
+confirm the step. Apps advance after five seconds unless you press a key,
+which sets `pause` so they wait for you on later runs.
 
 ```json
 {
