@@ -50,24 +50,10 @@ Unlock the Xcode-paired device and run the task. It waits on Software Update
 and then App Store updates until each is done, opens every listed app, then
 restarts the device.
 
-Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
-from the app's usual opening screen, or `sync` to keep the app open until you
-confirm the step. Apps advance after a five-second countdown. Press S to save
-`pause` so an app waits for you on later runs; the task lists the other keys
+The apps live in `home/dot_config/mise/ios-review.json`. Set `sync` to keep an
+app open until you confirm the step. Apps advance after a five-second countdown.
+Press S to make an app wait for you on later runs; the task lists the other keys
 when it starts.
-
-```json
-{
-  "iOS": [
-    { "name": "Calculator", "bundle": "com.apple.calculator", "normalText": ["AC"] },
-    {
-      "name": "Pocket Casts",
-      "bundle": "au.com.shiftyjelly.podcasts",
-      "sync": "Let it sync and check downloads"
-    }
-  ]
-}
-```
 
 ## Shared Agent Guidance
 
