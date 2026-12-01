@@ -1,11 +1,9 @@
 import Foundation
 import Vision
 
-struct App: Codable {
+struct App: Decodable {
     let name: String
     let bundle: String
-    let normalText: [String]?
-    var pause: Bool?
     let sync: String?
 }
 
@@ -119,12 +117,12 @@ final class ScreenCheck: @unchecked Sendable {
     private let lock = NSLock()
     private var outcome: Result<String?, Error>?
 
-    init(device: String, normalText: [String]) {
+    init(device: String) {
         DispatchQueue.global().async { [self] in
             var result: Result<String?, Error> = .success(nil)
             for delay in [2.0, 1.5] {
                 Thread.sleep(forTimeInterval: delay)
-                result = Result { try reviewScreen(on: device, normalText: normalText) }
+                result = Result { try reviewScreen(on: device) }
                 if case .success(nil) = result { break }
             }
             lock.withLock { outcome = result }
@@ -148,7 +146,7 @@ func requireUnlocked(_ device: String) throws {
     }
 }
 
-func reviewScreen(on device: String, normalText: [String]) throws -> String? {
+func screenText(on device: String) throws -> [String] {
     try requireUnlocked(device)
     let files = FileManager.default
     let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -160,45 +158,92 @@ func reviewScreen(on device: String, normalText: [String]) throws -> String? {
 
     let request = VNRecognizeTextRequest()
     try VNImageRequestHandler(url: image).perform([request])
-    let screen = normalised(request.results?.compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ") ?? "")
+    return request.results?.compactMap { $0.topCandidates(1).first.map { normalised($0.string) } } ?? []
+}
+
+func waitUntilReady(_ name: String, hint: String, url: String, on device: String, isReady: ([String]) -> Bool) -> Character? {
+    status("\(name) — opening…")
+    var opened = false
+    var readyChecks = 0
+    while true {
+        do {
+            if !opened {
+                try deviceControl(["device", "process", "openURL", "--device", device, url])
+                Thread.sleep(forTimeInterval: 2)
+            }
+            opened = true
+            readyChecks = isReady(try screenText(on: device)) ? readyChecks + 1 : 0
+            if readyChecks == 2 {
+                status("\(name) — ready\n")
+                return nil
+            }
+            status("\(name) — \(readyChecks == 1 ? "confirming" : hint) · Return skip · Q quit")
+        } catch {
+            opened = false
+            readyChecks = 0
+            status("\(name) — waiting for the device to reconnect and unlock · Return skip · Q quit")
+        }
+        if let key = readKey(timeout: 3000), ["\n", " ", "q"].contains(key) {
+            status("\(name) — \(key == "q" ? "quit" : "skipped")\n")
+            return key
+        }
+    }
+}
+
+func reviewScreen(on device: String) throws -> String? {
+    let screen = try screenText(on: device).joined(separator: " ")
     let prompts = [
         "what's new", "update required", "please update", "sign in to continue",
         "welcome to", "would like to", "would you like to", "allow access",
     ]
     if screen.isEmpty { return "No readable text" }
     if prompts.contains(where: { screen.contains($0) }) { return "Possible prompt" }
-    if normalText.map(normalised).allSatisfy({ screen.contains($0) }) { return nil }
-    return "Expected text missing"
+    return nil
 }
 
 func run() throws {
     let arguments = Array(CommandLine.arguments.dropFirst())
     let deviceTypes = ["iOS": "iPhone", "iPadOS": "iPad"]
-    guard arguments.count == 2, let deviceType = deviceTypes[arguments[1]] else {
-        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <iOS|iPadOS>")
+    guard arguments.count == 3, let deviceType = deviceTypes[arguments[2]] else {
+        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <pauses.json> <iOS|iPadOS>")
     }
     try readSingleKeys()
     let config = URL(fileURLWithPath: arguments[0])
-    let system = arguments[1]
-    var lists = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))
-    guard var apps = lists[system] else {
+    let pausesFile = URL(fileURLWithPath: arguments[1])
+    let system = arguments[2]
+    guard let apps = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))[system] else {
         throw ReviewError(message: "No \(system) apps configured in \(config.path).")
     }
-    func save() throws {
-        lists[system] = apps
+    var pauses = FileManager.default.fileExists(atPath: pausesFile.path)
+        ? try JSONDecoder().decode([String: Set<String>].self, from: Data(contentsOf: pausesFile))
+        : [:]
+    func setPause(_ bundle: String, _ enabled: Bool) throws {
+        if enabled { pauses[system, default: []].insert(bundle) } else { pauses[system]?.remove(bundle) }
+        try FileManager.default.createDirectory(at: pausesFile.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        try encoder.encode(lists).write(to: config, options: .atomic)
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(pauses).write(to: pausesFile, options: .atomic)
     }
 
     let devices = try JSONDecoder().decode(Devices.self, from: deviceControl(["list", "devices"]))
     let matches = devices.result.devices.filter {
-        $0.hardwareProperties.deviceType == deviceType && $0.connectionProperties.tunnelState == "connected"
+        $0.hardwareProperties.deviceType == deviceType && $0.connectionProperties.tunnelState != "unavailable"
     }
     guard matches.count == 1, let device = matches.first?.identifier else {
-        throw ReviewError(message: "Expected one connected \(deviceType). Found \(matches.count).")
+        throw ReviewError(message: "Expected one reachable \(deviceType). Found \(matches.count).")
     }
     try requireUnlocked(device)
+
+    let systemKey = waitUntilReady(
+        "Software Update", hint: "install any update shown; this waits through the restart",
+        url: "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK", on: device
+    ) { $0.joined(separator: " ").contains("is up to date") }
+    if systemKey == "q" { return }
+    let appsKey = waitUntilReady(
+        "App Store", hint: "tap Update All; this waits for the updates to finish",
+        url: "itms-apps://apps.apple.com/updates", on: device
+    ) { $0.contains("app updates") && !$0.contains("update all") && !$0.contains("update") && !$0.joined(separator: " ").contains("upcoming automatic updates") }
+    if appsKey == "q" { return }
 
     let installed = try JSONDecoder().decode(
         InstalledApps.self,
@@ -211,17 +256,14 @@ func run() throws {
     if !missing.isEmpty { print("Not installed: \(missing.joined(separator: ", ")).") }
     if !unlisted.isEmpty { print("Not in the list: \(unlisted.joined(separator: ", ")).") }
 
-    try deviceControl(["device", "process", "openURL", "--device", device, "itms-apps://apps.apple.com/updates"])
-    guard choose("App Store — tap Update All and wait for it to finish · Return when done · Q quit", from: ["\n", " ", "q"]) != "q" else {
-        print()
-        return
-    }
-    print("\n")
-    print("Keys: Return next · Space pause or continue · S save or clear a pause here · Q quit")
-    let keys: Set<Character> = ["\n", " ", "s", "q"]
+    print("Keys: Return next · P previous · Space pause or continue · S save or clear a pause here · Q quit")
+    let keys: Set<Character> = ["\n", " ", "p", "s", "q"]
     var failed: [String] = []
-    for index in apps.indices where installedBundles.contains(apps[index].bundle) {
-        let app = apps[index]
+    let queue = apps.filter { installedBundles.contains($0.bundle) }
+    var position = 0
+    while position < queue.count {
+        let app = queue[position]
+        let wasPaused = pauses[system]?.contains(app.bundle) == true
         var key: Character?
         var reason: String?
         var outcome = "looks normal"
@@ -230,11 +272,11 @@ func run() throws {
             status("\(app.name) — opening…")
             try deviceControl(["device", "process", "launch", "--device", device, app.bundle])
             if let sync = app.sync {
-                key = choose("\(app.name) — \(sync) · Return when done", from: ["\n", " ", "q"])
+                key = choose("\(app.name) — \(sync) · Return when done", from: ["\n", " ", "p", "q"])
                 outcome = "done"
             } else {
-                if app.pause != true {
-                    let check = ScreenCheck(device: device, normalText: app.normalText ?? [])
+                if !wasPaused {
+                    let check = ScreenCheck(device: device)
                     let deadline = Date().addingTimeInterval(5)
                     while true {
                         let result = check.result
@@ -248,27 +290,27 @@ func run() throws {
                         if let pressed = readKey(timeout: 100), keys.contains(pressed) { key = pressed; break }
                     }
                 }
-                if key == "s" { apps[index].pause = true }
-                if key == nil ? reason != nil || app.pause == true : key == " " || key == "s" {
+                if key == "s" { try setPause(app.bundle, true) }
+                if key == nil ? reason != nil || wasPaused : key == " " || key == "s" {
                     outcome = reason.map { "\($0), reviewed" } ?? "reviewed"
-                    let saved = apps[index].pause == true
+                    let saved = pauses[system]?.contains(app.bundle) == true
                     let prompt = "\(app.name) — \(reason ?? "paused")\(saved ? " · always pauses here" : "")"
                     key = choose("\(prompt) · Return or Space continue · S \(saved ? "stop pausing" : "always pause") · Q quit", from: keys)
-                    if key == "s" { apps[index].pause = saved ? nil : true }
+                    if key == "s" { try setPause(app.bundle, !saved) }
                 }
-                if apps[index].pause != app.pause { try save() }
             }
-            status("\(app.name) — \(outcome)\(apps[index].pause == true ? " · always pauses here" : "")\n")
+            status("\(app.name) — \(outcome)\(pauses[system]?.contains(app.bundle) == true ? " · always pauses here" : "")\n")
+            failed.removeAll { $0 == app.name }
         } catch {
-            failed.append(app.name)
+            if !failed.contains(app.name) { failed.append(app.name) }
             status("\(app.name) — not checked: \(error.localizedDescription)\n")
         }
         if key == "q" { return }
+        position = key == "p" ? max(position - 1, 0) : position + 1
     }
 
     if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
-    try deviceControl(["device", "process", "openURL", "--device", device, "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK"])
-    let restart = choose("Software Update — install any update shown, which restarts the \(deviceType) · R restart now · Q quit", from: ["r", "q"])
+    let restart = choose("R restart the \(deviceType), closing every app · Q quit", from: ["r", "q"])
     print()
     guard restart == "r" else { return }
     try deviceControl(["device", "reboot", "--device", device])
