@@ -1,10 +1,11 @@
 import Foundation
 import Vision
 
-struct App: Decodable {
+struct App: Codable {
     let name: String
     let bundle: String
     let normalText: [String]?
+    var pause: Bool?
     let sync: String?
 }
 
@@ -75,12 +76,14 @@ func deviceControl(_ arguments: [String]) throws -> Data {
     return data
 }
 
-func waitForReturn(_ message: String) {
+@discardableResult
+func waitForReturn(_ message: String) -> String {
     print(message)
-    if readLine() == nil {
+    guard let line = readLine() else {
         FileHandle.standardError.write(Data("Review requires an interactive terminal.\n".utf8))
         exit(1)
     }
+    return line
 }
 
 func keyPressed(within seconds: Int32) -> Bool {
@@ -140,8 +143,15 @@ func run() throws {
     }
     let config = URL(fileURLWithPath: arguments[0])
     let system = arguments[1]
-    guard let apps = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))[system] else {
+    var lists = try JSONDecoder().decode([String: [App]].self, from: Data(contentsOf: config))
+    guard var apps = lists[system] else {
         throw ReviewError(message: "No \(system) apps configured in \(config.path).")
+    }
+    func save() throws {
+        lists[system] = apps
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try encoder.encode(lists).write(to: config, options: .atomic)
     }
 
     let devices = try JSONDecoder().decode(Devices.self, from: deviceControl(["list", "devices"]))
@@ -165,7 +175,8 @@ func run() throws {
     if !unlisted.isEmpty { print("Not in the list: \(unlisted.joined(separator: ", ")).") }
 
     var failed: [String] = []
-    for app in apps where installedBundles.contains(app.bundle) {
+    for index in apps.indices where installedBundles.contains(apps[index].bundle) {
+        let app = apps[index]
         do {
             print("Opening \(app.name)…")
             try deviceControl(["device", "process", "launch", "--device", device, app.bundle])
@@ -181,9 +192,19 @@ func run() throws {
             }
             if let reason {
                 waitForReturn("\(app.name) — \(reason). Press Return when checked.")
+            } else if app.pause == true {
+                let answer = waitForReturn("\(app.name) — Looks normal. Press Return to continue, or type a and Return to stop pausing here.")
+                if answer.lowercased() == "a" {
+                    apps[index].pause = nil
+                    try save()
+                }
             } else {
                 print("\(app.name) — Looks normal. Press any key within 5 seconds to pause.")
-                if keyPressed(within: 5) { waitForReturn("Paused on \(app.name). Press Return to continue.") }
+                if keyPressed(within: 5) {
+                    apps[index].pause = true
+                    try save()
+                    waitForReturn("Paused on \(app.name), and it will pause from now on. Press Return to continue.")
+                }
             }
         } catch {
             failed.append(app.name)
