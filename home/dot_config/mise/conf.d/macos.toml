@@ -58,9 +58,13 @@ tilesize = 48
 [settings.self_update]
 minimum_release_age = "0s"
 
-[tasks."ios:review"]
-description = "Review iOS or iPadOS Apps After Updating"
-run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/ios-review/apps.json"'
+[tasks.update-ios]
+description = "Review iOS Apps & Restart After Updating"
+run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/ios-review/apps.json" iPhone'
+
+[tasks.update-ipados]
+description = "Review iPadOS Apps & Restart After Updating"
+run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/ios-review/apps.json" iPad'
 
 [tasks.update-mac]
 description = "Update Mise, Workstation Packages & macOS"

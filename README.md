@@ -34,19 +34,20 @@ Finish setup with `mise exec -- ./chezmoi.sh apply`. On macOS, run
 Run `mise exec -- ./chezmoi.sh apply` from this checkout after pulling dotfiles.
 Use the wrapper for `diff` and `status` on Linux too.
 
-| Platform | Command                 |
-| -------- | ----------------------- |
-| macOS    | `mise run update-mac`   |
-| Linux    | `mise run update-linux` |
+| Platform | Command                  |
+| -------- | ------------------------ |
+| macOS    | `mise run update-mac`    |
+| Linux    | `mise run update-linux`  |
+| iOS      | `mise run update-ios`    |
+| iPadOS   | `mise run update-ipados` |
 
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
 
-### iOS & iPadOS App Review
+### iOS & iPadOS
 
-After updating apps and iOS or iPadOS, unlock the Xcode-paired device and run
-`mise run ios:review iPhone` or `mise run ios:review iPad` on the Mac. It opens
-every listed app, then restarts the device.
+Update apps and the OS on the device first, then unlock it. The task opens every
+listed app over the Xcode pairing, then restarts the device.
 
 Keep the app list in `~/.config/ios-review/apps.json`. Set `normalText` to text
 from the app's usual opening screen, or `sync` to keep the app open until you

@@ -123,7 +123,7 @@ func reviewScreen(on device: String, normalText: [String]) throws -> String? {
 func run() throws {
     let arguments = Array(CommandLine.arguments.dropFirst())
     guard arguments.count == 2, ["iPhone", "iPad"].contains(arguments[1]) else {
-        throw ReviewError(message: "Usage: mise run ios:review <iPhone|iPad>")
+        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <iPhone|iPad>")
     }
     let config = URL(fileURLWithPath: arguments[0])
     let kind = arguments[1]
