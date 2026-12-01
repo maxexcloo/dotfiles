@@ -83,6 +83,18 @@ func waitForReturn(_ message: String) {
     }
 }
 
+func keyPressed(within seconds: Int32) -> Bool {
+    var original = termios()
+    tcgetattr(STDIN_FILENO, &original)
+    var raw = original
+    raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw)
+    tcflush(STDIN_FILENO, TCIFLUSH)
+    defer { tcsetattr(STDIN_FILENO, TCSAFLUSH, &original) }
+    var input = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN), revents: 0)
+    return poll(&input, 1, seconds * 1000) > 0
+}
+
 func normalised(_ text: String) -> String {
     text.replacingOccurrences(of: "’", with: "'")
         .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_AU"))
@@ -167,7 +179,12 @@ func run() throws {
                 reason = try reviewScreen(on: device, normalText: app.normalText ?? [])
                 if reason == nil { break }
             }
-            if let reason { waitForReturn("\(app.name) — \(reason). Press Return when checked.") }
+            if let reason {
+                waitForReturn("\(app.name) — \(reason). Press Return when checked.")
+            } else {
+                print("\(app.name) — Looks normal. Press any key within 5 seconds to pause.")
+                if keyPressed(within: 5) { waitForReturn("Paused on \(app.name). Press Return to continue.") }
+            }
         } catch {
             failed.append(app.name)
             print("\(app.name) — Not checked. \(error.localizedDescription)")
