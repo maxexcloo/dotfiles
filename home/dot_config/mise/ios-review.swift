@@ -211,6 +211,12 @@ func run() throws {
     if !missing.isEmpty { print("Not installed: \(missing.joined(separator: ", ")).") }
     if !unlisted.isEmpty { print("Not in the list: \(unlisted.joined(separator: ", ")).") }
 
+    try deviceControl(["device", "process", "openURL", "--device", device, "itms-apps://apps.apple.com/updates"])
+    guard choose("App Store — tap Update All and wait for it to finish · Return when done · Q quit", from: ["\n", " ", "q"]) != "q" else {
+        print()
+        return
+    }
+    print("\n")
     print("Keys: Return next · Space pause or continue · S save or clear a pause here · Q quit")
     let keys: Set<Character> = ["\n", " ", "s", "q"]
     var failed: [String] = []
@@ -261,8 +267,10 @@ func run() throws {
     }
 
     if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
-    guard choose("R restart the \(deviceType), closing every app · Q quit", from: ["r", "q"]) == "r" else { return }
+    try deviceControl(["device", "process", "openURL", "--device", device, "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK"])
+    let restart = choose("Software Update — install any update shown, which restarts the \(deviceType) · R restart now · Q quit", from: ["r", "q"])
     print()
+    guard restart == "r" else { return }
     try deviceControl(["device", "reboot", "--device", device])
     print("Restart requested for the \(deviceType).")
 }
