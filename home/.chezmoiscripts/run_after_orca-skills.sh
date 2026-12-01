@@ -1,19 +1,10 @@
 #!/bin/sh
-# Orca owns its own skills: each release ships a stub that loads the guide out of
-# the running binary, and Orca only refreshes a copy it wrote itself. Install them
-# with the CLI this host has so the stubs match it, rather than pinning their
-# content here.
+# Install Orca's skills with this host's Orca so they match its binary.
 set -eu
 
-# Use the host's installed Orca. Session variables (ORCA_CLI_COMMAND and
-# ORCA_DEV_REPO_ROOT) are skipped on purpose: they name the Orca that launched this
-# shell, which is often a version the app is about to replace, and honouring them
-# would make an apply depend on where it ran.
-#   orca-ide       the Linux server build from mise
-#   ~/.local/bin   the macOS app bundle's CLI
-#   orca           last resort; excluded when it is GNOME's screen reader
-#                  (/usr/bin/orca) or Orca's launcher for the running version
-#                  (~/.orca/cli/bin/orca), which goes stale until a restart.
+# Prefer the installed CLI over the session's ORCA_CLI_COMMAND, which can name a
+# version about to be replaced. Skip GNOME's screen reader (/usr/bin/orca) and the
+# running version's launcher (~/.orca/cli/bin/orca), which goes stale until a restart.
 resolve() {
   for candidate in "$@"; do
     [ -n "$candidate" ] || continue

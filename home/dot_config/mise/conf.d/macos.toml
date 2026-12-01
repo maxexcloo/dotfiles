@@ -61,9 +61,9 @@ minimum_release_age = "0s"
 [tasks.update-mac]
 description = "Update Mise, Workstation Packages & macOS"
 dir = "{{env.HOME}}"
-run = [
-  "mise self-update",
-  "mise upgrade --global",
-  "mise bootstrap packages upgrade",
-  "softwareupdate --install --all",
-]
+run = '''
+mise self-update
+mise upgrade --global
+mise bootstrap packages upgrade
+softwareupdate --install --all
+'''
