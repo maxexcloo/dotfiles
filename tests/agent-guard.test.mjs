@@ -12,6 +12,7 @@ const guard = fileURLToPath(
 );
 // A synthetic token in GitHub's personal access token format.
 const token = `ghp_${"a1B2c3D4e5F6g7H8i9J0".repeat(2).slice(0, 36)}`;
+const bifrostKey = `sk-bf-${"a1B2c3D4".repeat(4)}`;
 const which = (tool) =>
   execFileSync("bash", ["-c", `command -v ${tool}`], { encoding: "utf8" }).trim();
 const bash = which("bash");
@@ -28,6 +29,21 @@ test("pre blocks dotenv files but not code that reads the environment", () => {
     assert.equal(pre(command), "", command);
 });
 
+test("pre blocks agent configs that hold credentials but not their chezmoi sources", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    "chezmoi cat ~/.codex/config.toml | grep -A2 actual_budget",
+    "grep -n mcp ~/.config/opencode/opencode.json",
+    "jq .mcpServers ~/.claude.json",
+  ])
+    assert.throws(() => pre(command), { status: 2 }, command);
+  for (const command of [
+    "cat home/private_dot_codex/modify_private_config.toml",
+    "jq .hooks ~/.claude/settings.json",
+  ])
+    assert.equal(pre(command), "", command);
+});
+
 test("Antigravity receives a decision for shell, read and search tools", () => {
   const pre = (name, args) =>
     JSON.parse(run(["pre", "antigravity"], JSON.stringify({ toolCall: { name, args } })));
@@ -40,6 +56,11 @@ test("Antigravity receives a decision for shell, read and search tools", () => {
 test("post redacts secrets and passes clean output through", () => {
   const redacted = JSON.parse(post(`token=${token}`));
   assert.equal(redacted.hookSpecificOutput.updatedToolOutput.stdout, "token=[REDACTED]\n");
+  const bearer = JSON.parse(post(`Authorization = "Bearer ${bifrostKey}"`));
+  assert.equal(
+    bearer.hookSpecificOutput.updatedToolOutput.stdout,
+    'Authorization = "Bearer [REDACTED]"\n',
+  );
   assert.equal(post("nothing to see"), "");
 });
 
