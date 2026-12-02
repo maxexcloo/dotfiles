@@ -22,12 +22,12 @@ test("native user applications follow Homelab endpoints and host membership", ()
     const inventory = {
       machines: { mercury: {}, mars: {} },
       services: {
-        "mars/polaris": {
+        "mars/punktfunk": {
           machine: "mars",
-          hostnames: ["polaris.mars.example.test"],
+          hostnames: ["punktfunk.mars.example.test"],
           port: 443,
           scheme: "https",
-          url: "https://polaris.mars.example.test",
+          url: "https://punktfunk.mars.example.test",
         },
         "mars/syncthing": {
           machine: "mars",
@@ -256,13 +256,13 @@ test("native user applications follow Homelab endpoints and host membership", ()
         assert.equal(existsSync(proxy), hostname === "mars");
         if (hostname === "mars") {
           const routes = yaml(join(destination, ".config/traefik/routes.yaml")).http;
-          assert.deepEqual(Object.keys(routes.routers), ["polaris"]);
-          assert.equal(routes.routers.polaris.rule, "Host(`polaris.mars.example.test`)");
-          assert.deepEqual(routes.services.polaris.loadBalancer, {
-            servers: [{ url: "https://127.0.0.1:47990" }],
-            serversTransport: "polaris",
+          assert.deepEqual(Object.keys(routes.routers), ["punktfunk"]);
+          assert.equal(routes.routers.punktfunk.rule, "Host(`punktfunk.mars.example.test`)");
+          assert.deepEqual(routes.services.punktfunk.loadBalancer, {
+            servers: [{ url: "https://127.0.0.1:47992" }],
+            serversTransport: "punktfunk",
           });
-          assert.deepEqual(routes.serversTransports, { polaris: { insecureSkipVerify: true } });
+          assert.deepEqual(routes.serversTransports, { punktfunk: { insecureSkipVerify: true } });
         }
       }
     }
