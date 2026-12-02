@@ -15,16 +15,16 @@
 "brew-cask:openusage" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:rectangle" = "latest"
-"brew-cask:se7enbrc/glimmer/glimmer" = "latest"
 "brew-cask:syncthing-app" = "latest"
 "brew-cask:tailscale-app" = "latest"
 "brew-cask:thaw@beta" = "latest"
 "brew-cask:utm" = "latest"
 "brew-cask:visual-studio-code" = "latest"
-"mas:1037126344" = "latest"                     # Apple Configurator
-"mas:1491684442" = "latest"                     # KeyPad
-"mas:497799835" = "latest"                      # Xcode
-"mas:6759682551" = "latest"                     # HomeClaw
+"mas:1037126344" = "latest"                # Apple Configurator
+"mas:1491684442" = "latest"                # KeyPad
+"mas:497799835" = "latest"                 # Xcode
+"mas:6759682551" = "latest"                # HomeClaw
+"mas:6779991756" = "latest"                # Punktfunk
 
 [bootstrap.packages."macos-app:keka"]
 adopt = true
