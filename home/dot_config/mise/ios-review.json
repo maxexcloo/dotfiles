@@ -76,10 +76,10 @@
     { "name": "ABC iView", "bundle": "au.net.abc.ABCiView" },
     { "name": "Djay", "bundle": "com.algoriddim.djay-iphone-free" },
     { "name": "Drive", "bundle": "com.google.Drive" },
+    { "name": "Glimmer", "bundle": "io.ugfugl.Glimmer.iOS" },
     { "name": "Google Maps", "bundle": "com.google.Maps" },
     { "name": "Home Assistant", "bundle": "io.robbie.HomeAssistant" },
     { "name": "Mixcloud", "bundle": "com.mixcloud.iphone" },
-    { "name": "Moonlight", "bundle": "com.moonlight-stream.Moonlight" },
     { "name": "NTS Radio", "bundle": "com.ntslive.ntsradio" },
     { "name": "Orca", "bundle": "com.stably.orca.mobile" },
     {
