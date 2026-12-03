@@ -20,8 +20,7 @@ mise bootstrap packages apply
 mise exec -- ./chezmoi.sh apply --init "$HOME/.config/fnox" "$HOME/.config/services"
 ```
 
-- **macOS** — Run `docker compose up -d` in `browserless` and
-  `onepassword-connect` under `~/.config/services`.
+- **macOS** — Start OrbStack, then run `mise bootstrap compose apply`.
 - **Mercury** — Install the Connect Quadlets from
   `~/.config/services/onepassword-connect` into `/etc/containers/systemd`, reload
   systemd, and start `onepassword-connect-api` and `onepassword-connect-sync`.
