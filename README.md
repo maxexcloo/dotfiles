@@ -10,15 +10,9 @@ add `~/.local/bin` to `PATH`, sign in to the App Store and enable 1Password's SS
 agent. Linux hosts get Mise from their image. On Linux, set Fnox's
 `OP_SERVICE_ACCOUNT_TOKEN` in `~/.config/fnox/service-account.toml`.
 
-From this checkout, install tools and render the service configuration.
-
-```sh
-mkdir -p "$HOME/.config"
-mise exec chezmoi@latest -- ./chezmoi.sh apply "$HOME/.config/mise"
-mise install
-mise bootstrap packages apply
-mise exec -- ./chezmoi.sh apply --init "$HOME/.config/fnox" "$HOME/.config/services"
-```
+From this checkout, run `mise trust`, then `mise run setup` to clone the sibling
+[Agents repository](https://github.com/maxexcloo/agents), install tools and render
+the service configuration.
 
 - **macOS** — Run `docker compose up -d` in `browserless` and
   `onepassword-connect` under `~/.config/services`.
@@ -26,8 +20,8 @@ mise exec -- ./chezmoi.sh apply --init "$HOME/.config/fnox" "$HOME/.config/servi
   `~/.config/services/onepassword-connect` into `/etc/containers/systemd`, reload
   systemd, and start `onepassword-connect-api` and `onepassword-connect-sync`.
 
-Finish setup with `mise exec -- ./chezmoi.sh apply`. On macOS, run
-`mise bootstrap macos defaults apply`. If Dock settings changed, run `killall Dock`.
+Run `mise run setup:finish` after starting the services. On macOS this also sets
+Fish as the login shell. If Dock settings changed, run `killall Dock`.
 
 ## Updates
 
@@ -55,14 +49,10 @@ app open until you confirm the step. Apps advance after a five-second countdown.
 Press S to make an app wait for you on later runs; the task lists the other keys
 when it starts.
 
-## Shared Agent Guidance
-
-Clone the [Agents repository](https://github.com/maxexcloo/agents) beside this
-checkout before applying dotfiles.
-
 ## Shared Tools & Tasks
 
-Apply `~/.config/mise` and run `mise install` as shown in Setup.
+To install only the shared Mise tools, apply `~/.config/mise` with chezmoi and run
+`mise install`.
 In GitHub Actions, use `maxexcloo/dotfiles/.github/actions/mise@main` with
 `with.tools`. Set `project-tools: true` to also install project tools.
 

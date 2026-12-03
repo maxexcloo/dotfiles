@@ -49,6 +49,9 @@ autohide-time-modifier = 0.0
 contents-immutable = true
 tilesize = 48
 
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish"
+
 [settings.self_update]
 minimum_release_age = "0s"
 
