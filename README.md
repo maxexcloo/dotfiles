@@ -49,6 +49,11 @@ app open until you confirm the step. Apps advance after a five-second countdown.
 Press S to make an app wait for you on later runs; the task lists the other keys
 when it starts.
 
+## Shared Agent Guidance
+
+Run `mise run setup` as described in [Setup](#setup) to clone the Agents
+repository beside this checkout.
+
 ## Shared Tools & Tasks
 
 To install only the shared Mise tools, apply `~/.config/mise` with chezmoi and run
