@@ -1,3 +1,11 @@
+[bootstrap.compose.browserless]
+project_dir = "{{ xdg_config_home }}/services/browserless"
+remove_orphans = false
+
+[bootstrap.compose.onepassword-connect]
+project_dir = "{{ xdg_config_home }}/services/onepassword-connect"
+remove_orphans = false
+
 [bootstrap.packages]
 "brew:btop" = "latest"
 "brew:eza" = "latest"

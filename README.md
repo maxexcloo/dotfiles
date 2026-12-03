@@ -14,8 +14,7 @@ From this checkout, run `mise trust`, then `mise run setup` to clone the sibling
 [Agents repository](https://github.com/maxexcloo/agents), install tools and render
 the service configuration.
 
-- **macOS** — Run `docker compose up -d` in `browserless` and
-  `onepassword-connect` under `~/.config/services`.
+- **macOS** — Start OrbStack, then run `mise bootstrap compose apply`.
 - **Mercury** — Install the Connect Quadlets from
   `~/.config/services/onepassword-connect` into `/etc/containers/systemd`, reload
   systemd, and start `onepassword-connect-api` and `onepassword-connect-sync`.
