@@ -1,3 +1,31 @@
+[bootstrap.repos]
+"{{ config_root }}/../agents" = { url = "https://github.com/maxexcloo/agents.git" }
+
+[tasks.setup]
+description = "Prepare the Workstation"
+run = '''
+set -eu
+if [ "$(uname -s)" = Darwin ]; then
+  mise bootstrap macos command-line-tools apply
+fi
+mise bootstrap repos apply --skip-dirty
+mkdir -p "$HOME/.config"
+mise exec chezmoi@latest -- ./chezmoi.sh apply "$HOME/.config/mise"
+mise install
+mise bootstrap packages apply
+mise exec -- ./chezmoi.sh apply --init "$HOME/.config/fnox" "$HOME/.config/services"
+'''
+
+[tasks."setup:finish"]
+description = "Apply Workstation Preferences"
+run = '''
+set -eu
+mise exec -- ./chezmoi.sh apply
+if [ "$(uname -s)" = Darwin ]; then
+  mise bootstrap --only macos-defaults,user
+fi
+'''
+
 [tasks.check]
 depends = [
   "check:actions",
