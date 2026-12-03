@@ -43,6 +43,7 @@ url = "https://github.com/aonez/Keka/releases/download/v{{version}}/Keka-{{versi
 version = "1.6.8"
 
 [bootstrap.packages."macos-app:orca"]
+adopt = true
 artifact = "Orca.app"
 os = "macos/arm64"
 sha256 = "928392d1a1b30e46bf116d240ee4fa1e0312988c7b3657fa3bdabdc8a77fccaa"
