@@ -46,3 +46,9 @@ OP_CONNECT_TOKEN = { provider = "homelab", value = "7ulpapdlecoyo4giire5kaddkq/c
 # "Connect Token: macbook-pro.mbk.excloo.net"
 OP_CONNECT_TOKEN = { provider = "homelab", value = "zkkyb66yspbl563pwdlaem4mky/credential" }
 {{- end }}
+
+{{- if and $linux (eq (.chezmoi.hostname | splitList "." | first | lower) "mercury") }}
+
+[profiles.studio-ci.secrets]
+STUDIO_CI_RUNNER_TOKEN = { env = "exec", provider = "kubelab-syd", value = "Studio/runner-administration-token" }
+{{- end }}

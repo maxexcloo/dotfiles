@@ -1,0 +1,8 @@
+FROM ghcr.io/actions/actions-runner:2.338.2 AS runner
+FROM mcr.microsoft.com/playwright:v1.65.2-noble
+RUN apt-get update && apt-get install -y --no-install-recommends libicu74 && rm -rf /var/lib/apt/lists/*
+COPY --from=runner --chown=pwuser:pwuser /home/runner/ /home/pwuser/runner/
+ENV HOME=/home/pwuser
+USER pwuser
+WORKDIR /home/pwuser/runner
+ENTRYPOINT ["/home/pwuser/runner/bin/Runner.Listener", "run"]

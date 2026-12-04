@@ -1,0 +1,24 @@
+[Unit]
+Description=Studio Chromium Runner
+
+[Container]
+Image=studio-ci-runner.build
+DropCapability=ALL
+Environment=npm_config_cache=/var/cache/npm
+NoNewPrivileges=true
+RunInit=true
+Secret=studio-ci-jit,type=env,target=ACTIONS_RUNNER_INPUT_JITCONFIG
+ShmSize=512m
+Volume=studio-ci-browsers.volume:/ms-playwright:U
+Volume=studio-ci-npm.volume:/var/cache/npm:U
+
+[Service]
+CPUQuota=800%
+MemoryMax=10G
+ExecStartPre=/usr/bin/mise exec -- fnox --non-interactive --profile studio-ci exec --only STUDIO_CI_RUNNER_TOKEN -- /usr/bin/python3 %h/.config/services/studio-ci-runner/register.py
+ExecStopPost=-/usr/bin/podman secret rm studio-ci-jit
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target
