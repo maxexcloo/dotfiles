@@ -46,9 +46,9 @@ version = "1.6.8"
 adopt = true
 artifact = "Orca.app"
 os = "macos/arm64"
-sha256 = "b0cd755b7d6d3903302b21d13df095c150a7fda1c67ed45948cf6f5d6ff934d1"
+sha256 = "0331a6ce1f3626b99ab18979071a03fa3fe8d5831666e2383c00bcc1c96d89b7"
 url = "https://github.com/stablyai/orca/releases/download/v{{version}}/orca-macos-arm64.dmg"
-version = "1.4.288"
+version = "1.4.290"
 
 [bootstrap.settings.macos.defaults."com.apple.desktopservices"]
 DontWriteNetworkStores = true
