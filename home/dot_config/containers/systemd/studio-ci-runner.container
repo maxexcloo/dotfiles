@@ -1,5 +1,7 @@
 [Unit]
 Description=Studio Chromium Runner
+StartLimitBurst=3
+StartLimitIntervalSec=5min
 
 [Container]
 Image=studio-ci-runner.build
@@ -15,9 +17,9 @@ Volume=studio-ci-npm.volume:/var/cache/npm:U
 [Service]
 CPUQuota=800%
 MemoryMax=10G
-ExecStartPre=/usr/bin/mise exec -- fnox --non-interactive --profile studio-ci exec --only STUDIO_CI_RUNNER_TOKEN -- /usr/bin/python3 %h/.config/services/studio-ci-runner/register.py
+ExecStartPre=/usr/bin/mise exec -- fnox --non-interactive --no-daemon --profile studio-ci exec --only STUDIO_CI_RUNNER_TOKEN -- /usr/bin/python3 %h/.config/services/studio-ci-runner/register.py
 ExecStopPost=-/usr/bin/podman secret rm studio-ci-jit
-Restart=always
+Restart=on-success
 RestartSec=15
 
 [Install]

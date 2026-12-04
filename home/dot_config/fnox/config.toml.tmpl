@@ -50,5 +50,5 @@ OP_CONNECT_TOKEN = { provider = "homelab", value = "zkkyb66yspbl563pwdlaem4mky/c
 {{- if and $linux (eq (.chezmoi.hostname | splitList "." | first | lower) "mercury") }}
 
 [profiles.studio-ci.secrets]
-STUDIO_CI_RUNNER_TOKEN = { env = "exec", provider = "kubelab-syd", value = "Studio/runner-administration-token" }
+STUDIO_CI_RUNNER_TOKEN = { env = "exec", if_missing = "error", provider = "automation", value = "Studio CI/runner-administration-token" }
 {{- end }}
