@@ -1,0 +1,104 @@
+def protected_path:
+  (type == "string") and
+  (endswith("/.env.example") or . == ".env.example" | not) and
+  test("(^|/)(\\.env(\\.[[:alnum:]_-]+)*|[^/]+\\.env|secrets\\.yaml|auth\\.json|rclone\\.conf|\\.claude\\.json|\\.kube/config|\\.talos/config|\\.codex/config\\.toml|opencode/opencode\\.json)$|(^|/)\\.config/op(/|$)");
+
+def word($quoted):
+  [.Parts[]? | if .Type == "DblQuoted" then word(true)
+    elif .Type == "Lit" then
+      .Value | gsub(if $quoted then "\\\\(?<char>[\\\\`\"$])" else "\\\\(?<char>.)" end; .char)
+    elif .Type == "SglQuoted" then .Value
+    else "$" end] | join("");
+
+def argv:
+  [.Args[]? | word(false)];
+
+def environment_name:
+  test("(^|_)(APIKEY|AUTH|CREDENTIALS?|KEY|PASS(WD|WORD)?|SECRET|TOKEN)($|_)"; "i");
+
+# Skip options whose next words are names or literal data, retaining file operands.
+def file_operands($tool; $pattern):
+  .[0] as $head |
+  if length == 0 then []
+  elif $head == "--" then .[if $pattern then 2 else 1 end:]
+  elif $tool == "jq" and ($head == "--arg" or $head == "--argjson") then
+    .[3:] | file_operands($tool; $pattern)
+  elif $tool == "jq" and ($head == "--rawfile" or $head == "--slurpfile") then
+    [.[2]] + (.[3:] | file_operands($tool; $pattern))
+  elif $head == "-f" or $head == "--file" or $head == "--from-file" then
+    [.[1]] + (.[2:] | file_operands($tool; false))
+  elif $head | test("^(-f.|--(file|from-file)=)") then
+    [$head | sub("^(-f|--(file|from-file)=)"; "")] +
+    (.[1:] | file_operands($tool; false))
+  elif $tool != "jq" and ($head == "-e" or $head == "--regexp") then
+    .[2:] | file_operands($tool; false)
+  elif $head | startswith("-") then
+    .[1:] | file_operands($tool; $pattern)
+  elif $pattern then .[1:]
+  else . end;
+
+def env_command:
+  .[0] as $head |
+  if length == 0 then []
+  elif $head == "--" then .[1:] | env_command
+  elif $head == "-u" or $head == "--unset" or $head == "-C" or $head == "--chdir" then
+    .[2:] | env_command
+  elif $head | test("^(-|[a-zA-Z_][a-zA-Z_0-9]*=)") then
+    .[1:] | env_command
+  else . end;
+
+def tool:
+  .[0] // "" | split("/") | last;
+
+def unwrap:
+  tool as $tool |
+  if $tool == "command" and (.[1] == "-v" or .[1] == "-V") then .
+  elif ["command", "builtin", "exec", "sudo"] | index($tool) != null then
+    .[1:] | .[(map(startswith("-")) | index(false) // length):] | unwrap
+  elif $tool == "env" then
+    .[1:] | env_command | if length == 0 then ["env"] else unwrap end
+  else . end;
+
+def shell_script:
+  select(tool | test("^(bash|sh|dash|ksh|zsh)$")) |
+  (map(test("^-[a-zA-Z]*c[a-zA-Z]*$")) | index(true)) as $flag |
+  select($flag != null) | .[$flag + 1] | strings;
+
+def blocked_call:
+  tool as $tool |
+  .[1:] as $args |
+  if $tool == "command" and ($args[0] == "-v" or $args[0] == "-V") then false
+  elif $tool == "env" then true
+  elif $tool == "printenv" then
+    ($args | map(select(. != "-0" and . != "--null" and . != "--")) |
+      length == 0 or any(.[]; environment_name or contains("$")))
+  elif $tool == "op" then
+    $args[0] == "read" or $args[0] == "inject" or
+    ($args[:2] == ["item", "get"] and any($args[]; test("^--(reveal|fields)(=|$)")))
+  elif $tool == "fnox" then $args[0] == "get"
+  elif $tool == "security" then
+    ($args[0] == "find-generic-password" or $args[0] == "find-internet-password") and
+    any($args[]; test("^-[aglsw]*[gw][aglsw]*$"))
+  elif (["echo", "printf", "ls", "stat", "test", "["] | index($tool) != null)
+    or ([shell_script] | length > 0) then false
+  elif ["jq", "grep", "rg"] | index($tool) != null then
+    $args | file_operands($tool; true) | any(.[]; protected_path)
+  else
+    any($args[]; sub("^--?[^=]+="; "") | protected_path)
+  end;
+
+if .Type == "File" then
+  walk(if type == "object" and .Type == "BinaryCmd" and .Op == "|" and
+    (.X.Redirs | length == 0) and (.Y.Redirs | length == 0) and
+    (.X.Cmd | argv | length == 1 and tool == "env") and
+    (.Y.Cmd | argv | .[0] |= (split("/") | last) | . == ["cut", "-d=", "-f1"])
+    then del(.X) else . end) |
+  if any(.. | objects;
+    (.Type == "CallExpr" and (argv | unwrap | blocked_call)) or
+    (any(.Redirs[]?; (.Op == "<" or .Op == "<>") and (.Word | word(false) | protected_path)))) then true
+  else .. | objects | select(.Type == "CallExpr") | argv | unwrap | shell_script end
+else
+  (.tool_input | .file_path // .filePath // .path) //
+  (.toolCall.args | .AbsolutePath // .SearchPath) |
+  protected_path
+end

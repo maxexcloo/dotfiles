@@ -35,13 +35,54 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "chezmoi cat ~/.codex/config.toml | grep -A2 actual_budget",
     "grep -n mcp ~/.config/opencode/opencode.json",
     "jq .mcpServers ~/.claude.json",
+    'cat < "$HOME/.codex/config.toml"',
+    'echo "$(cat ~/.claude.json)"',
+    "bash -lc 'cat ~/.claude.json'",
+    "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
+    "git status && cat ~/.claude.json",
   ])
     assert.throws(() => pre(command), { status: 2 }, command);
   for (const command of [
     "cat home/private_dot_codex/modify_private_config.toml",
     "jq .hooks ~/.claude/settings.json",
+    "ls -l ~/.codex/config.toml",
+    "cat <<'EOF'\ncat ~/.codex/config.toml\nprintenv\nEOF",
+    "bash -lc 'ls ~/.codex/config.toml'",
+    "jq 'select(.path == \"~/.codex/config.toml\")' /tmp/example.json",
+    "jq '.env' /tmp/example.json",
+    "rg -n -F '~/.claude.json' home",
+    "cat .env.example",
   ])
     assert.equal(pre(command), "", command);
+});
+
+test("pre checks environment and credential commands", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    "printenv HOME ORCA_CLI_COMMAND ORCA_DEV_REPO_ROOT",
+    "git status && env | cut -d= -f1",
+    "env DEBUG=1 git status",
+    "op item get Example",
+    "printf '%s\\n' 'fnox get EXAMPLE'",
+  ])
+    assert.equal(pre(command), "", command);
+  for (const command of [
+    "env",
+    "env | sort",
+    "env | cut -d= -f2",
+    "env > /tmp/example | cut -d= -f1",
+    "env --null",
+    "printenv",
+    "printenv --null",
+    "printenv HOME ORCA_AGENT_HOOK_TOKEN",
+    "env DEBUG=1 fnox get EXAMPLE",
+    "op read placeholder",
+    "op inject -i template",
+    "command op item get Example --reveal",
+    "op item get Example --fields=value",
+    "security find-generic-password -s Example -w",
+  ])
+    assert.throws(() => pre(command), { status: 2 }, command);
 });
 
 test("Antigravity receives a decision for shell, read and search tools", () => {
