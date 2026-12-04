@@ -45,7 +45,11 @@ case "${1:-}" in
     command=$(jq -r '.tool_input.command // .toolCall.args.CommandLine // empty' <<<"$input")
     status=0
     if [ -n "$command" ]; then
-      check_shell <<<"$command" || status=$?
+      if command -v shfmt >/dev/null; then
+        check_shell <<<"$command" || status=$?
+      else
+        jq -Re -s -f "$directory/agent-guard-pre.jq" <<<"$command" >/dev/null || status=$?
+      fi
     else
       jq -e -f "$directory/agent-guard-pre.jq" <<<"$input" >/dev/null || status=$?
     fi
@@ -53,7 +57,7 @@ case "${1:-}" in
       if [ "$status" -eq 0 ]; then
         reason="Blocked by agent-guard: this would expose a secret. Use fnox exec, or ask the user to run it."
       else
-        reason="Blocked by agent-guard: the pre-tool check failed. Ensure shfmt is installed and shell commands use Bash syntax."
+        reason="Blocked by agent-guard: the pre-tool check failed. Ensure shell commands use Bash syntax."
       fi
       if [ "${2:-}" = antigravity ]; then
         jq -cn --arg reason "$reason" '{decision: "deny", $reason}'

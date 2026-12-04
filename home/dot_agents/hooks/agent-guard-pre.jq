@@ -1,7 +1,19 @@
+def protected_names:
+  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.kube/config|\\.talos/config|\\.codex/config\\.toml|opencode/opencode\\.json";
+
 def protected_path:
   (type == "string") and
-  (endswith("/.env.example") or . == ".env.example" | not) and
-  test("(^|/)(\\.env(\\.[[:alnum:]_-]+)*|[^/]+\\.env|secrets\\.yaml|auth\\.json|rclone\\.conf|\\.claude\\.json|\\.kube/config|\\.talos/config|\\.codex/config\\.toml|opencode/opencode\\.json)$|(^|/)\\.config/op(/|$)");
+  any(., sub("[*?\\[].*$"; "");
+    (endswith("/.env.example") or . == ".env.example" | not) and
+    test("(^|/)(\\.env(\\.[[:alnum:]_-]+)*|[^/]+\\.env|secrets\\.yaml|" + protected_names + ")$|(^|/)\\.config/op(/|$)"));
+
+def protected_text:
+  gsub("\\.env\\.example"; "") |
+  test("(^|[/[:space:]\"'=])(secrets\\.yaml|\\.env(\\.[[:alnum:]_-]+)*($|[^.[:alnum:]_-]))|[[:alnum:]_-]\\.env($|[^.[:alnum:]_-])|\\.config/op/|" + protected_names);
+
+def legacy_block:
+  any(split("\n")[]; protected_text or
+    test("\\bop (read|inject)\\b|\\bop item get\\b.*--(reveal|fields)|\\bfnox get\\b|(^|[;&|[:space:]])printenv\\b|(^|[;&|][[:space:]]*)env[[:space:]]*($|[;&|>])|security find-(generic|internet)-password.*-w"));
 
 def word($quoted):
   [.Parts[]? | if .Type == "DblQuoted" then word(true)
@@ -64,6 +76,19 @@ def shell_script:
   (map(test("^-[a-zA-Z]*c[a-zA-Z]*$")) | index(true)) as $flag |
   select($flag != null) | .[$flag + 1] | strings;
 
+def interpreter_code:
+  . as $args | to_entries[] |
+  if .value == "eval" then
+    first($args[.key + 1:][] | select(startswith("-") | not))
+  elif .value | test("^(--(eval|print)|-[[:alpha:]]*[ceEp])$") then $args[.key + 1]
+  elif .value | test("^--(eval|print)=|^-[ceEp].") then .value | sub("^--(eval|print)=|^-[ceEp]"; "")
+  else empty end | strings;
+
+def find_exec_args:
+  . as $args | to_entries[] |
+  select(.value | test("^-(exec|ok)(dir)?$")) |
+  $args[.key + 1:] | .[:([index(";"), index("+")] | map(select(. != null)) | min)];
+
 def blocked_call:
   tool as $tool |
   .[1:] as $args |
@@ -83,11 +108,19 @@ def blocked_call:
     or ([shell_script] | length > 0) then false
   elif ["jq", "grep", "rg"] | index($tool) != null then
     $args | file_operands($tool; true) | any(.[]; protected_path)
+  elif $tool == "find" then
+    any($args | find_exec_args | .[]; protected_text)
   else
-    any($args[]; sub("^--?[^=]+="; "") | protected_path)
+    any($args[]; sub("^--?[^=]+="; "") | protected_path) or
+    (if $tool | test("^(python[0-9.]*|node|deno|bun|ruby|perl)$") then
+      any($args | interpreter_code; protected_text)
+    elif $tool | test("^(awk|gawk|mawk|nawk|sed|gsed|xargs)$") then
+      any($args[]; protected_text)
+    else false end)
   end;
 
-if .Type == "File" then
+if type == "string" then legacy_block
+elif .Type == "File" then
   walk(if type == "object" and .Type == "BinaryCmd" and .Op == "|" and
     (.X.Redirs | length == 0) and (.Y.Redirs | length == 0) and
     (.X.Cmd | argv | length == 1 and tool == "env") and
