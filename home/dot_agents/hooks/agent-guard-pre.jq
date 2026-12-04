@@ -25,6 +25,14 @@ def word($quoted):
 def argv:
   [.Args[]? | word(false)];
 
+def assignment_argument:
+  select(test("^[[:alpha:]_][[:alnum:]_]*\\+?=")) | sub("^[^=]*="; "");
+
+def assignment_values:
+  (.Assigns[]?, (select(.Type == "DeclClause") | .Args[]?)) |
+  if .Naked then .Value | word(false) | assignment_argument
+  else .Value | word(false) end;
+
 def environment_name:
   test("(^|_)(APIKEY|AUTH|CREDENTIALS?|KEY|PASS(WD|WORD)?|SECRET|TOKEN)($|_)"; "i");
 
@@ -60,7 +68,7 @@ def env_command:
   else . end;
 
 def tool:
-  .[0] // "" | split("/") | last;
+  .[0] // "" | split("/") | last // "";
 
 def unwrap:
   tool as $tool |
@@ -104,6 +112,8 @@ def blocked_call:
   elif $tool == "security" then
     ($args[0] == "find-generic-password" or $args[0] == "find-internet-password") and
     any($args[]; test("^-[aglsw]*[gw][aglsw]*$"))
+  elif ["declare", "export", "local", "readonly", "typeset"] | index($tool) != null then
+    any($args[] | assignment_argument; protected_path)
   elif (["echo", "printf", "ls", "stat", "test", "["] | index($tool) != null)
     or ([shell_script] | length > 0) then false
   elif ["jq", "grep", "rg"] | index($tool) != null then
@@ -128,6 +138,10 @@ elif .Type == "File" then
     then del(.X) else . end) |
   if any(.. | objects;
     (.Type == "CallExpr" and (argv | unwrap | blocked_call)) or
+    any(assignment_values; protected_path) or
+    ((.Type == "CmdSubst" or .Type == "ProcSubst") and
+      any(.. | objects | select(.Type == "CallExpr") | argv | unwrap;
+        (tool == "echo" or tool == "printf") and any(.[1:][]; protected_path))) or
     (any(.Redirs[]?; (.Op == "<" or .Op == "<>") and (.Word | word(false) | protected_path)))) then true
   else .. | objects | select(.Type == "CallExpr") | argv | unwrap | shell_script end
 else

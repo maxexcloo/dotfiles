@@ -119,6 +119,37 @@ test("pre blocks globs whose literal stems name protected files", () => {
   assert.equal(pre("cat config*.toml"), "");
 });
 
+test("pre checks protected paths assigned to shell variables", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    'CFG="$HOME/.claude.json"; grep x "$CFG"',
+    'export CFG=~/.claude.json; grep x "$CFG"',
+    'declare "CFG=$HOME/.claude.json"; grep x "$CFG"',
+    'f() { local CFG=~/.claude.json; grep x "$CFG"; }; f',
+    'readonly CFG=~/.claude.json; grep x "$CFG"',
+    'typeset CFG=~/.claude.json; grep x "$CFG"',
+    'builtin export CFG=~/.claude.json; grep x "$CFG"',
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
+  assert.equal(pre('CFG=example.json; grep x "$CFG"'), "");
+});
+
+test("pre checks paths printed inside shell substitutions", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    'cat "$(echo ~/.claude.json)"',
+    'cat "$(printf %s "$HOME/.claude.json")"',
+    "xargs cat < <(printf '%s\\n' ~/.claude.json)",
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
+  for (const command of [
+    "echo ~/.claude.json",
+    "printf %s ~/.claude.json",
+    'cat "$(echo example)"',
+  ])
+    assert.equal(pre(command), "", command);
+});
+
 test("pre uses the legacy checks when shfmt is unavailable", (t) => {
   const bin = mkdtempSync(join(tmpdir(), "agent-guard-"));
   t.after(() => rmSync(bin, { force: true, recursive: true }));
