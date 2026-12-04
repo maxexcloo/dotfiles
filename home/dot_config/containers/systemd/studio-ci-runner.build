@@ -1,7 +1,0 @@
-[Build]
-File=%h/.config/services/studio-ci-runner/Containerfile
-ImageTag=localhost/studio-ci-runner:mercury
-SetWorkingDirectory=file
-
-[Service]
-TimeoutStartSec=900
