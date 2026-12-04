@@ -35,13 +35,130 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "chezmoi cat ~/.codex/config.toml | grep -A2 actual_budget",
     "grep -n mcp ~/.config/opencode/opencode.json",
     "jq .mcpServers ~/.claude.json",
+    'cat < "$HOME/.codex/config.toml"',
+    'echo "$(cat ~/.claude.json)"',
+    "bash -lc 'cat ~/.claude.json'",
+    "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
+    "git status && cat ~/.claude.json",
   ])
     assert.throws(() => pre(command), { status: 2 }, command);
   for (const command of [
     "cat home/private_dot_codex/modify_private_config.toml",
     "jq .hooks ~/.claude/settings.json",
+    "ls -l ~/.codex/config.toml",
+    "cat <<'EOF'\ncat ~/.codex/config.toml\nprintenv\nEOF",
+    "bash -lc 'ls ~/.codex/config.toml'",
+    "jq 'select(.path == \"~/.codex/config.toml\")' /tmp/example.json",
+    "jq '.env' /tmp/example.json",
+    "rg -n -F '~/.claude.json' home",
+    "cat .env.example",
   ])
     assert.equal(pre(command), "", command);
+});
+
+test("pre checks environment and credential commands", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    "printenv HOME ORCA_CLI_COMMAND ORCA_DEV_REPO_ROOT",
+    "git status && env | cut -d= -f1",
+    "env DEBUG=1 git status",
+    "op item get Example",
+    "printf '%s\\n' 'fnox get EXAMPLE'",
+  ])
+    assert.equal(pre(command), "", command);
+  for (const command of [
+    "env",
+    "env | sort",
+    "env | cut -d= -f2",
+    "env > /tmp/example | cut -d= -f1",
+    "env --null",
+    "printenv",
+    "printenv --null",
+    "printenv HOME ORCA_AGENT_HOOK_TOKEN",
+    "env DEBUG=1 fnox get EXAMPLE",
+    "op read placeholder",
+    "op inject -i template",
+    "command op item get Example --reveal",
+    "op item get Example --fields=value",
+    "security find-generic-password -s Example -w",
+  ])
+    assert.throws(() => pre(command), { status: 2 }, command);
+});
+
+test("pre checks inline programs and indirect command arguments", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    "python3 -c 'from pathlib import Path; print((Path.home() / \".claude.json\").read_text())'",
+    'node -e \'console.log(require("fs").readFileSync(".claude.json", "utf8"))\'',
+    'node -p \'require("fs").readFileSync(".claude.json", "utf8")\'',
+    "deno eval 'console.log(Deno.readTextFileSync(\".claude.json\"))'",
+    "bun -e 'console.log(await Bun.file(\".claude.json\").text())'",
+    "ruby -e 'puts File.read(\".claude.json\")'",
+    'perl -E \'open my $fh, "<", ".claude.json"; print <$fh>\'',
+    'perl -e \'open my $fh, "<", ".claude.json"; print <$fh>\'',
+    "deno eval --ext=ts 'console.log(Deno.readTextFileSync(\".claude.json\"))'",
+    "awk 'BEGIN { getline line < \".claude.json\"; print line }'",
+    "sed -n '1r .claude.json' /tmp/example",
+    "xargs -I {} sh -c 'cat ~/.claude.json'",
+    "find . -exec sh -c 'cat ~/.claude.json' \\;",
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
+  for (const command of ["python3 -c 'print(\"hello\")'", 'find . -name ".claude.json" -print'])
+    assert.equal(pre(command), "", command);
+});
+
+test("pre blocks globs whose literal stems name protected files", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    'cat "$HOME"/.kube/config*',
+    "head ~/.claude.json?",
+    "cat < .env[0-9]",
+    "cat */.env",
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
+  assert.equal(pre("cat config*.toml"), "");
+});
+
+test("pre checks protected paths assigned to shell variables", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    'CFG="$HOME/.claude.json"; grep x "$CFG"',
+    'export CFG=~/.claude.json; grep x "$CFG"',
+    'declare "CFG=$HOME/.claude.json"; grep x "$CFG"',
+    'f() { local CFG=~/.claude.json; grep x "$CFG"; }; f',
+    'readonly CFG=~/.claude.json; grep x "$CFG"',
+    'typeset CFG=~/.claude.json; grep x "$CFG"',
+    'builtin export CFG=~/.claude.json; grep x "$CFG"',
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
+  assert.equal(pre('CFG=example.json; grep x "$CFG"'), "");
+});
+
+test("pre checks paths printed inside shell substitutions", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    'cat "$(echo ~/.claude.json)"',
+    'cat "$(printf %s "$HOME/.claude.json")"',
+    "xargs cat < <(printf '%s\\n' ~/.claude.json)",
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
+  for (const command of [
+    "echo ~/.claude.json",
+    "printf %s ~/.claude.json",
+    'cat "$(echo example)"',
+  ])
+    assert.equal(pre(command), "", command);
+});
+
+test("pre uses the legacy checks when shfmt is unavailable", (t) => {
+  const bin = mkdtempSync(join(tmpdir(), "agent-guard-"));
+  t.after(() => rmSync(bin, { force: true, recursive: true }));
+  for (const tool of ["cat", "jq"]) symlinkSync(which(tool), join(bin, tool));
+  const pre = (command) =>
+    run(["pre"], JSON.stringify({ tool_input: { command } }), { ...env, PATH: bin });
+  assert.equal(pre("git status"), "");
+  for (const command of ["cat ~/.claude.json", "env | sort", "fnox get EXAMPLE", "printenv HOME"])
+    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
 });
 
 test("Antigravity receives a decision for shell, read and search tools", () => {

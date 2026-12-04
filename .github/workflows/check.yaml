@@ -27,6 +27,6 @@ jobs:
         uses: ./.github/actions/mise
         with:
           # Renovate requires Node 24.
-          tools: actionlint chezmoi gitleaks hk jq node node@24 npm:renovate oxfmt shellcheck
+          tools: actionlint chezmoi gitleaks hk jq node node@24 npm:renovate oxfmt shellcheck shfmt
       - name: Run Checks
         run: mise run check

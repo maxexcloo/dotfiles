@@ -7,10 +7,23 @@
 # Output that gitleaks cannot scan is withheld rather than passed through.
 set -euo pipefail
 
-blocked='\bop (read|inject)\b|\bop item get\b.*--(reveal|fields)|\bfnox get\b|(^|[;&|[:space:]])printenv\b|(^|[;&|][[:space:]]*)env[[:space:]]*($|[;&|>])|security find-(generic|internet)-password.*-w|(^|[/[:space:]"'"'"'=])\.env(\.[[:alnum:]_-]+)*($|[^.[:alnum:]_-])|[[:alnum:]_-]\.env($|[^.[:alnum:]_-])|(^|[/[:space:]"'"'"'=])secrets\.yaml|auth\.json|\.config/op/|rclone\.conf|\.kube/config|\.talos/config|\.codex/config\.toml|\.claude\.json|opencode/opencode\.json'
-
-config="${0%/*}/gitleaks.toml"
+directory="${0%/*}"
+config="$directory/gitleaks.toml"
 withheld="[agent-guard withheld this output because it could not be scanned for secrets]"
+
+check_shell() {
+  local parsed checks nested status
+  parsed=$(shfmt --language-dialect bash --to-json 2>/dev/null) || return 2
+  checks=$(jq -c -f "$directory/agent-guard-pre.jq" <<<"$parsed") || return 2
+  while IFS= read -r nested; do
+    [ -n "$nested" ] || continue
+    [ "$nested" != true ] || return 0
+    status=0
+    jq -r . <<<"$nested" | check_shell || status=$?
+    [ "$status" -eq 1 ] || return "$status"
+  done <<<"$checks"
+  return 1
+}
 
 redact() {
   local text secrets
@@ -29,10 +42,23 @@ redact() {
 input=$(cat)
 case "${1:-}" in
   pre)
-    target=$(jq -r '(.tool_input | .command // .file_path // .filePath // .path) //
-      (.toolCall.args | .CommandLine // .AbsolutePath // .SearchPath) // empty' <<<"$input" | sed 's/\.env\.example//g')
-    if grep -qE "$blocked" <<<"$target"; then
-      reason="Blocked by agent-guard: this would expose a secret. Use fnox exec, or ask the user to run it."
+    command=$(jq -r '.tool_input.command // .toolCall.args.CommandLine // empty' <<<"$input")
+    status=0
+    if [ -n "$command" ]; then
+      if command -v shfmt >/dev/null; then
+        check_shell <<<"$command" || status=$?
+      else
+        jq -Re -s -f "$directory/agent-guard-pre.jq" <<<"$command" >/dev/null || status=$?
+      fi
+    else
+      jq -e -f "$directory/agent-guard-pre.jq" <<<"$input" >/dev/null || status=$?
+    fi
+    if [ "$status" -ne 1 ]; then
+      if [ "$status" -eq 0 ]; then
+        reason="Blocked by agent-guard: this would expose a secret. Use fnox exec, or ask the user to run it."
+      else
+        reason="Blocked by agent-guard: the pre-tool check failed. Ensure shell commands use Bash syntax."
+      fi
       if [ "${2:-}" = antigravity ]; then
         jq -cn --arg reason "$reason" '{decision: "deny", $reason}'
         exit 0

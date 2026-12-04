@@ -1,0 +1,5 @@
+#!/bin/sh
+# Mise tool list: {{ include "dot_config/mise/conf.d/tools.toml" | sha256sum }}
+set -eu
+
+mise install shfmt
