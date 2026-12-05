@@ -3,7 +3,7 @@ Description=RomM Emulator Streaming
 AssertPathIsDirectory=%h/.local/share/webstation/.config
 
 [Container]
-Image=lscr.io/linuxserver/webstation:romm-v0.16.0-ls54
+Image=lscr.io/linuxserver/webstation:romm-v0.16.1-ls55
 AddDevice=/dev/dri/renderD128
 Environment=PGID=%G
 Environment=PUID=%U
