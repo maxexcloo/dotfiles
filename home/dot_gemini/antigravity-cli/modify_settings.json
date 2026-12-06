@@ -1,0 +1,37 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $config := deepCopy $original -}}
+{{- $preferences := dict "agentMode" "auto" "allowNonWorkspaceAccess" false -}}
+{{- $config = mergeOverwrite $config $preferences -}}
+{{- $permissions := get $config "permissions" | default dict -}}
+{{- $allow := get $permissions "allow" | default list -}}
+{{- $roots := list (joinPath .chezmoi.homeDir ".cache") (joinPath .chezmoi.homeDir ".local/state") -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{- $roots = append $roots (joinPath .chezmoi.homeDir "Library/Caches") -}}
+{{- end -}}
+{{- $rules := list "mcp(*)" "read_url(*)" -}}
+{{- range $roots -}}
+{{- $rules = append $rules (printf "write_file(%s)" .) -}}
+{{- end -}}
+{{- range $rules -}}
+{{- if not (has . $allow) -}}
+{{- $allow = append $allow . -}}
+{{- end -}}
+{{- end -}}
+{{- $config = setValueAtPath (list "permissions" "allow") $allow $config -}}
+{{- $trusted := get $config "trustedWorkspaces" | default list -}}
+{{- $workspaces := list .chezmoi.homeDir (joinPath .chezmoi.homeDir "Scratch") -}}
+{{- range glob (joinPath .chezmoi.homeDir "Projects/*/.git") -}}
+{{- $workspaces = append $workspaces (dir .) -}}
+{{- end -}}
+{{- range $workspaces -}}
+{{- if not (has . $trusted) -}}
+{{- $trusted = append $trusted . -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $config "trustedWorkspaces" $trusted -}}
+{{- if deepEqual $original $config -}}
+{{ .chezmoi.stdin -}}
+{{- else -}}
+{{ $config | toPrettyJson -}}
+{{- end -}}
