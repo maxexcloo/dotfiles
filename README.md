@@ -27,12 +27,7 @@ Fish as the login shell. If Dock settings changed, run `killall Dock`.
 Run `mise exec -- ./chezmoi.sh apply` from this checkout after pulling dotfiles.
 Use the wrapper for `diff` and `status` on Linux too.
 
-| Platform | Command                  |
-| -------- | ------------------------ |
-| macOS    | `mise run update-mac`    |
-| Linux    | `mise run update-linux`  |
-| iOS      | `mise run update-ios`    |
-| iPadOS   | `mise run update-ipados` |
+Run the platform's `update-*` task; `mise tasks` lists them.
 
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
