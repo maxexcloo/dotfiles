@@ -27,12 +27,7 @@ Fish as the login shell. If Dock settings changed, run `killall Dock`.
 Run `mise exec -- ./chezmoi.sh apply` from this checkout after pulling dotfiles.
 Use the wrapper for `diff` and `status` on Linux too.
 
-| Platform | Command                  |
-| -------- | ------------------------ |
-| macOS    | `mise run update-mac`    |
-| Linux    | `mise run update-linux`  |
-| iOS      | `mise run update-ios`    |
-| iPadOS   | `mise run update-ipados` |
+Run the platform's `update-*` task; `mise tasks` lists them.
 
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
@@ -47,11 +42,6 @@ The apps live in `home/dot_config/mise/ios-review.json`. Set `sync` to keep an
 app open until you confirm the step. Apps advance after a five-second countdown.
 Press S to make an app wait for you on later runs; the task lists the other keys
 when it starts.
-
-## Shared Agent Guidance
-
-Run `mise run setup` as described in [Setup](#setup) to clone the Agents
-repository beside this checkout.
 
 ## Shared Tools & Tasks
 
