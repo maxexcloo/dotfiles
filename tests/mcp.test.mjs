@@ -80,3 +80,29 @@ for (const [client, path, section, credential] of [
     }
   });
 }
+
+const cliTemplate = "home/dot_config/opencode/modify_cli.json";
+const renderCli = (input) =>
+  execute(["execute-template", "--with-stdin", "--file", cliTemplate], input);
+
+test("OpenCode turns session tabs off and preserves unrelated CLI preferences", () => {
+  for (const existing of [false, true]) {
+    const config = existing
+      ? {
+          plugins: ["file:///fixture/tui.js"],
+          tabs: { mode: "on", scope: "cwd" },
+          theme: { mode: "system", name: "fixture" },
+        }
+      : {};
+    const output = renderCli(JSON.stringify(config));
+    const result = JSON.parse(output);
+    assert.equal(result.$schema, "https://opencode.ai/v2/cli.json");
+    assert.equal(result.tabs.mode, "off");
+    if (existing) {
+      assert.equal(result.tabs.scope, "cwd");
+      assert.deepEqual(result.plugins, config.plugins);
+      assert.deepEqual(result.theme, config.theme);
+    }
+    assert.equal(renderCli(output), output);
+  }
+});
