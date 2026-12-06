@@ -3,6 +3,8 @@
 {{- $config := deepCopy $original -}}
 {{- $config = mergeOverwrite $config (dict "$schema" "https://opencode.ai/v2/cli.json") -}}
 {{- $config = setValueAtPath (list "tabs" "mode") "off" $config -}}
+{{- $config = setValueAtPath (list "session" "sidebar") "hide" $config -}}
+{{- $config = setValueAtPath (list "session" "thinking") "hide" $config -}}
 {{- if deepEqual $original $config -}}
 {{ .chezmoi.stdin -}}
 {{- else -}}

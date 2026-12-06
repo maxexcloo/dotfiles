@@ -98,6 +98,9 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
     const result = JSON.parse(output);
     assert.equal(result.$schema, "https://opencode.ai/v2/cli.json");
     assert.equal(result.tabs.mode, "off");
+    assert.equal(result.session.sidebar, "hide");
+    assert.equal(result.session.thinking, "hide");
+    assert.equal(result.session.image_preview, undefined);
     if (existing) {
       assert.equal(result.tabs.scope, "cwd");
       assert.deepEqual(result.plugins, config.plugins);
