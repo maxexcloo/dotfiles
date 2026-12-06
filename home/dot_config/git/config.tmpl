@@ -1,17 +1,30 @@
+{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
+{{- $email := get . "gitEmail" | default "" -}}
+{{- $signingKey := get . "gitSigningKey" | default "" -}}
+{{- if $personal -}}
+{{- $email = "max@excloo.com" -}}
+{{- $signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEbfQWFPKtNz/PU8KHll3IU3ahy5lZhGRcZQjr8mKdQ" -}}
+{{- end -}}
+{{- if $signingKey -}}
 [commit]
 gpgsign = true
 
+{{ end -}}
 [credential "https://github.com"]
 helper = !gh auth git-credential
 
 [fetch]
 prune = true
+{{- if $signingKey }}
 
 [gpg]
 format = ssh
+{{- if $personal }}
 
 [gpg "ssh"]
 program = {{ .chezmoi.homeDir }}/.local/bin/git-ssh-sign
+{{- end }}
+{{- end }}
 
 [hook "gitleaks"]
 command = gitleaks git --pre-commit --staged --redact --no-banner --log-level warn
@@ -27,6 +40,13 @@ autoStash = true
 enabled = true
 
 [user]
-email = max@excloo.com
+{{- if $email }}
+email = {{ $email }}
+{{- end }}
 name = Max Schaefer
-signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEbfQWFPKtNz/PU8KHll3IU3ahy5lZhGRcZQjr8mKdQ
+{{- if $signingKey }}
+signingkey = {{ $signingKey }}
+{{- end }}
+
+[include]
+path = ~/.config/git/local

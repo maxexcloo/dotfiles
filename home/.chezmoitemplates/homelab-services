@@ -1,10 +1,13 @@
-{{- $inventory := .homelabInventory -}}
-{{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
+{{- $profile := includeTemplate "profile" . -}}
 {{- $services := dict -}}
+{{- if ne $profile "work" -}}
+{{- $inventory := get . "homelabInventory" | default (dict "machines" dict "services" dict) -}}
+{{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
 {{- if hasKey $inventory.machines $host -}}
 {{- range $key, $service := $inventory.services -}}
 {{- if eq $service.machine $host -}}
 {{- $_ := set $services ($key | splitList "/" | last) $service -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}

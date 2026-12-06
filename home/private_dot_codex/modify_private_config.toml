@@ -1,4 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
+{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
 {{- $original := .chezmoi.stdin | fromToml -}}
 {{- $config := deepCopy $original -}}
 {{- $preferences := includeTemplate "codex.toml" . | fromToml -}}
@@ -15,15 +16,17 @@
 {{- $config = setValueAtPath (list "sandbox_workspace_write" "network_access") true $config -}}
 {{- $servers := get $config "mcp_servers" | default dict -}}
 {{- range $name, $server := $servers -}}
-{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- if and (or (not $personal) (not (hasKey $.mcp $name))) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
 {{- $_ := unset $servers $name -}}
 {{- end -}}
 {{- end -}}
+{{- if $personal -}}
 {{- $key := includeTemplate "bifrost-key" "codex" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcp_servers" $name "url") (printf "%s%s" $.bifrost.origin $path) $config -}}
 {{- $server := index $config "mcp_servers" $name -}}
 {{- $_ := set $server "http_headers" (dict "Authorization" (printf "Bearer %s" $key)) -}}
+{{- end -}}
 {{- end -}}
 {{- $config = setValueAtPath (list "mcp_servers" "atuin") (dict "command" "atuin" "args" (list "mcp")) $config -}}
 {{- if deepEqual $original $config -}}

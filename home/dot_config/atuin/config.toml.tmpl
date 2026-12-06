@@ -1,4 +1,4 @@
-auto_sync = true
+auto_sync = {{ ne (includeTemplate "profile" .) "work" }}
 case_sensitive = false
 filter_mode_shell_up_key_binding = "directory"
 history_filter = ['^atuin (key|store rekey)\b']

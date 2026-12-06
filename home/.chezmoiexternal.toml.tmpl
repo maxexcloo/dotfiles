@@ -1,3 +1,6 @@
+{{- $profile := includeTemplate "profile" . -}}
+{{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
+{{- if ne $profile "minimal" }}
 # renovate: datasource=github-releases depName=vercel-labs/agent-browser
 {{- $agentBrowser := "https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0" }}
 [".agents/skills/agent-browser/LICENSE"]
@@ -25,3 +28,20 @@ stripComponents = 1
 # renovate: datasource=git-refs depName=https://github.com/LukasNiessen/terrashark
 url = "https://github.com/LukasNiessen/terrashark/archive/21f2c18b912818b6a8e2b7bdbf25a275ecb894b1.tar.gz"
 include = ["*/LICENSE", "*/README.md", "*/SKILL.md", "*/references/**"]
+{{- end }}
+{{- if and (eq .chezmoi.os "linux") (eq $host "mars") (ne $profile "work") }}
+{{- $eden := "v1796513960.8caacfe80d" }}
+{{- $edenSha := $eden | splitList "." | last }}
+["AppImages/eden.appimage"]
+executable = true
+refreshPeriod = "168h"
+type = "file"
+url = "https://nightly.eden-emu.dev/{{ $eden }}/Eden-Linux-{{ $edenSha }}-amd64-clang-pgo.AppImage"
+
+{{- $eglantine := "daily-20261206" }}
+["AppImages/eglantine.appimage"]
+executable = true
+refreshPeriod = "168h"
+type = "file"
+url = "https://github.com/Eglantine-Community/Eglantine/releases/download/{{ $eglantine }}/eglantine-linux-x86_64-pgo.AppImage"
+{{- end }}

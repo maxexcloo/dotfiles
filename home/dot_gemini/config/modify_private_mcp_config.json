@@ -1,18 +1,21 @@
 {{- /* chezmoi:modify-template */ -}}
+{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
 {{- $servers := get $config "mcpServers" | default dict -}}
 {{- range $name, $server := $servers -}}
-{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- if and (or (not $personal) (not (hasKey $.mcp $name))) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
 {{- $_ := unset $servers $name -}}
 {{- end -}}
 {{- end -}}
+{{- if $personal -}}
 {{- $key := includeTemplate "bifrost-key" "antigravity" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcpServers" $name "url") (printf "%s%s" $.bifrost.origin $path) $config -}}
 {{- $server := index $config "mcpServers" $name -}}
 {{- $_ := unset $server "serverUrl" -}}
 {{- $_ := set $server "headers" (dict "x-bf-vk" $key) -}}
+{{- end -}}
 {{- end -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "command" "atuin" "args" (list "mcp")) $config -}}
 {{- if deepEqual $original $config -}}

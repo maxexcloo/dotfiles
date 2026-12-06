@@ -1,0 +1,39 @@
+[bootstrap.compose.browserless]
+project_dir = "{{ xdg_config_home }}/services/browserless"
+remove_orphans = false
+
+[bootstrap.compose.onepassword-connect]
+project_dir = "{{ xdg_config_home }}/services/onepassword-connect"
+remove_orphans = false
+
+[bootstrap.packages]
+"brew:qemu" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:blueharvest" = "latest"
+"brew-cask:brave-origin" = "latest"
+"brew-cask:openusage" = "latest"
+"brew-cask:orbstack" = "latest"
+"brew-cask:syncthing-app" = "latest"
+"brew-cask:tailscale-app" = "latest"
+"brew-cask:utm" = "latest"
+"mas:1037126344" = "latest"          # Apple Configurator
+"mas:1491684442" = "latest"          # KeyPad
+"mas:497799835" = "latest"           # Xcode
+"mas:6759682551" = "latest"          # HomeClaw
+"mas:6779991756" = "latest"          # Punktfunk
+
+[bootstrap.packages."macos-app:orca"]
+adopt = true
+artifact = "Orca.app"
+os = "macos/arm64"
+sha256 = "b5548f7956872ab88bf65814f2b281965e2ca77c6d0188b0776520f94bafb195"
+url = "https://github.com/stablyai/orca/releases/download/v{{version}}/orca-macos-arm64.dmg"
+version = "1.4.292"
+
+[tasks.update-ios]
+description = "Review iOS Apps & Restart After Updating"
+run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/mise/ios-review.json" "{{xdg_state_home}}/ios-review/pauses.json" iOS'
+
+[tasks.update-ipados]
+description = "Review iPadOS Apps & Restart After Updating"
+run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/mise/ios-review.json" "{{xdg_state_home}}/ios-review/pauses.json" iPadOS'

@@ -98,6 +98,7 @@ test("native user applications follow Homelab endpoints and host membership", ()
           },
         }),
       );
+      const isMars = platform === "linux" && hostname === "mars";
       const apply = (services) => {
         writeFileSync(fetchLog, "");
         execFileSync(
@@ -116,10 +117,9 @@ test("native user applications follow Homelab endpoints and host membership", ()
             "--override-data-file",
             dataFile,
             "apply",
-            directory,
-            ...(platform === "linux" ? [join(destination, ".config/dsh")] : []),
+            ...(isMars ? [] : [directory, join(destination, ".config/services")]),
+            ...(platform === "linux" && !isMars ? [join(destination, ".config/dsh")] : []),
             join(destination, ".config/mise/conf.d"),
-            join(destination, ".config/services"),
             ...(platform === "darwin"
               ? []
               : [

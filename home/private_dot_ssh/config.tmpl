@@ -1,9 +1,14 @@
+{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
+{{- if $personal -}}
 Include ~/.orbstack/ssh/config
 Include ~/.ssh/1Password/config
+{{- end }}
 Include ~/.ssh/config.d/*
 {{- if eq .chezmoi.os "darwin" }}
 
 Host *
+{{- if $personal }}
 	IdentityAgent "~/{{ .macosSshAgentSocket }}"
+{{- end }}
 	KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
 {{- end }}

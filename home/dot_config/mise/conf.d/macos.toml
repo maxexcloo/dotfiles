@@ -1,38 +1,16 @@
-[bootstrap.compose.browserless]
-project_dir = "{{ xdg_config_home }}/services/browserless"
-remove_orphans = false
-
-[bootstrap.compose.onepassword-connect]
-project_dir = "{{ xdg_config_home }}/services/onepassword-connect"
-remove_orphans = false
-
 [bootstrap.packages]
 "brew:btop" = "latest"
 "brew:eza" = "latest"
 "brew:fish" = "latest"
-"brew:qemu" = "latest"
-"brew-cask:1password" = "latest"
 "brew-cask:appcleaner" = "latest"
-"brew-cask:blueharvest" = "latest"
-"brew-cask:brave-origin" = "latest"
 "brew-cask:font-hack-nerd-font" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:hammerspoon" = "latest"
 "brew-cask:itsycal" = "latest"
 "brew-cask:keepingyouawake" = "latest"
-"brew-cask:openusage" = "latest"
-"brew-cask:orbstack" = "latest"
 "brew-cask:rectangle" = "latest"
-"brew-cask:syncthing-app" = "latest"
-"brew-cask:tailscale-app" = "latest"
 "brew-cask:thaw@beta" = "latest"
-"brew-cask:utm" = "latest"
 "brew-cask:visual-studio-code" = "latest"
-"mas:1037126344" = "latest"                # Apple Configurator
-"mas:1491684442" = "latest"                # KeyPad
-"mas:497799835" = "latest"                 # Xcode
-"mas:6759682551" = "latest"                # HomeClaw
-"mas:6779991756" = "latest"                # Punktfunk
 
 [bootstrap.packages."macos-app:keka"]
 adopt = true
@@ -41,14 +19,6 @@ os = "macos/arm64"
 sha256 = "9878b94156fdd1c7e83f0e1a8a8e2114e057070f628569c705637c2f800a2f28"
 url = "https://github.com/aonez/Keka/releases/download/v{{version}}/Keka-{{version}}.zip"
 version = "1.6.8"
-
-[bootstrap.packages."macos-app:orca"]
-adopt = true
-artifact = "Orca.app"
-os = "macos/arm64"
-sha256 = "b5548f7956872ab88bf65814f2b281965e2ca77c6d0188b0776520f94bafb195"
-url = "https://github.com/stablyai/orca/releases/download/v{{version}}/orca-macos-arm64.dmg"
-version = "1.4.292"
 
 [bootstrap.settings.macos.defaults."com.apple.desktopservices"]
 DontWriteNetworkStores = true
@@ -63,14 +33,6 @@ login_shell = "/opt/homebrew/bin/fish"
 
 [settings.self_update]
 minimum_release_age = "0s"
-
-[tasks.update-ios]
-description = "Review iOS Apps & Restart After Updating"
-run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/mise/ios-review.json" "{{xdg_state_home}}/ios-review/pauses.json" iOS'
-
-[tasks.update-ipados]
-description = "Review iPadOS Apps & Restart After Updating"
-run = 'swift "{{xdg_config_home}}/mise/ios-review.swift" "{{xdg_config_home}}/mise/ios-review.json" "{{xdg_state_home}}/ios-review/pauses.json" iPadOS'
 
 [tasks.update-mac]
 description = "Update Mise, Workstation Packages & macOS"

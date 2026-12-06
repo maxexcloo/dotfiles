@@ -1,4 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
+{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
 {{- $preferences := dict "$schema" "https://opencode.ai/config.json" "formatter" true "update" "disable" -}}
@@ -11,10 +12,11 @@
 {{- $_ := set $config "permissions" (concat $kept $permissions) -}}
 {{- $servers := dig "mcp" "servers" dict $config -}}
 {{- range $name, $server := $servers -}}
-{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- if and (or (not $personal) (not (hasKey $.mcp $name))) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
 {{- $_ := unset $servers $name -}}
 {{- end -}}
 {{- end -}}
+{{- if $personal -}}
 {{- $key := includeTemplate "bifrost-key" "opencode" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcp" "servers" $name "oauth") false $config -}}
@@ -26,10 +28,11 @@ its meta-tools in a second interpreter. */ -}}
 {{- $server := index $config "mcp" "servers" $name -}}
 {{- $_ := set $server "headers" (dict "Authorization" (printf "Bearer %s" $key)) -}}
 {{- end -}}
-{{- $config = setValueAtPath (list "mcp" "servers" "atuin") (dict "type" "local" "command" (list "atuin" "mcp")) $config -}}
 {{- $settings := dict "apiKey" $key "baseURL" (printf "%s%s" .bifrost.origin .bifrost.inferencePath) -}}
 {{- $bifrost := dict "name" "Bifrost" "package" "aisdk:@ai-sdk/openai-compatible" "settings" $settings -}}
 {{- $config = setValueAtPath (list "providers" "bifrost") $bifrost $config -}}
+{{- end -}}
+{{- $config = setValueAtPath (list "mcp" "servers" "atuin") (dict "type" "local" "command" (list "atuin" "mcp")) $config -}}
 {{- if deepEqual $original $config -}}
 {{ .chezmoi.stdin -}}
 {{- else -}}

@@ -1,0 +1,7 @@
+{{- if hasKey . "profile" -}}
+{{- .profile -}}
+{{- else if eq (.chezmoi.hostname | splitList "." | first | lower) "mars" -}}
+minimal
+{{- else -}}
+personal
+{{- end -}}

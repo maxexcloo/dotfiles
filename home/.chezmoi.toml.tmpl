@@ -1,1 +1,23 @@
+{{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
+{{- $defaultProfile := "personal" -}}
+{{- if eq $host "mars" -}}
+{{- $defaultProfile = "minimal" -}}
+{{- end -}}
+{{- $profile := get . "profile" | default $defaultProfile -}}
+{{- if stdinIsATTY -}}
+{{- $profile = promptChoiceOnce . "profile" "Profile" (list "personal" "work" "minimal") $defaultProfile -}}
+{{- end -}}
 sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+profile = {{ $profile | quote }}
+{{- if eq $profile "work" }}
+{{- $gitEmail := get . "gitEmail" | default "" }}
+{{- $gitSigningKey := get . "gitSigningKey" | default "" }}
+{{- if stdinIsATTY }}
+{{- $gitEmail = promptStringOnce . "gitEmail" "Git email" "" }}
+{{- $gitSigningKey = promptStringOnce . "gitSigningKey" "Git SSH signing key (optional)" "" }}
+{{- end }}
+gitEmail = {{ $gitEmail | quote }}
+gitSigningKey = {{ $gitSigningKey | quote }}
+{{- end }}
