@@ -56,11 +56,18 @@ ruff format --check .
 description = "Check Shell Scripts"
 dir = "{{cwd}}"
 run = '''
-if [ -z "$(git ls-files -- '*.sh')" ]; then
+# Executable files without the extension count when their shebang names a POSIX shell.
+scripts=$(git -c core.quotePath=false ls-files --format='%(objectmode) %(path)' | awk '{
+  path = substr($0, 8)
+  if (path ~ /\.sh$/) print path
+  else if ($1 == "100755" && (getline line < path) > 0 && line ~ /^#!.*[\/ ](ba|da|k)?sh([ \t]|$)/) print path
+  close(path)
+}')
+if [ -z "$scripts" ]; then
   echo "No shell scripts found; skipping."
   exit 0
 fi
-git ls-files -z -- '*.sh' | xargs -0 shellcheck
+printf '%s\n' "$scripts" | tr '\n' '\0' | xargs -0 shellcheck
 '''
 
 ["check:typescript"]
