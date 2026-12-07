@@ -30,7 +30,7 @@ url = "https://github.com/LukasNiessen/terrashark/archive/21f2c18b912818b6a8e2b7
 include = ["*/LICENSE", "*/README.md", "*/SKILL.md", "*/references/**"]
 {{- end }}
 {{- if and (eq .chezmoi.os "linux") (eq $host "mars") (ne $profile "work") }}
-{{- $eden := "v1796513960.8caacfe80d" }}
+{{- $eden := "v1796600790.a792d808f4" }}
 {{- $edenSha := $eden | splitList "." | last }}
 ["AppImages/eden.appimage"]
 executable = true
