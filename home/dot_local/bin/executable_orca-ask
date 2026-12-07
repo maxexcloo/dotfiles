@@ -1,0 +1,58 @@
+#!/bin/sh
+# Pick an installed Orca agent and launch it in the current workspace with a named or inline prompt.
+set -eu
+
+resolve_orca() {
+  for candidate in "${ORCA_CLI_COMMAND:-}" orca-ide "$HOME/.local/bin/orca" orca; do
+    [ -n "$candidate" ] || continue
+    path=$(command -v "$candidate" 2>/dev/null) || continue
+    [ -x "$path" ] || continue
+    # Skip GNOME's screen reader on Linux.
+    [ "$path" != /usr/bin/orca ] || continue
+    printf '%s\n' "$path"
+    return 0
+  done
+  return 1
+}
+
+if ! orca=$(resolve_orca); then
+  echo "orca-ask: Orca CLI not found" >&2
+  exit 1
+fi
+
+header=""
+if [ "$#" -eq 1 ] && [ -f "$HOME/.agents/prompts/$1.md" ]; then
+  header=$1
+  prompt=$(cat "$HOME/.agents/prompts/$1.md")
+elif [ "$#" -gt 0 ]; then
+  prompt=$*
+  header=$(printf '%s' "$prompt" | tr '\n' ' ')
+elif [ ! -t 0 ]; then
+  prompt=$(cat)
+  header=$(printf '%s' "$prompt" | tr '\n' ' ')
+else
+  prompt=""
+fi
+
+json=$("$orca" agent installed --json)
+agents=$(printf '%s\n' "$json" | jq -er '
+  if .ok != true then error(.error.message // "failed to list installed agents") end
+  | (.result.agents // [])
+  | (map(select(.default)) + map(select(.default | not)))
+  | if length == 0 then error("no installed agents found") end
+  | .[]
+  | "\(.id)\t\(.name)\(if .default then " (default)" else "" end)"
+')
+
+if [ -n "$header" ]; then
+  selection=$(printf '%s\n' "$agents" | fzf --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Agent> ' --header="$header") || exit 0
+else
+  selection=$(printf '%s\n' "$agents" | fzf --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Agent> ') || exit 0
+fi
+
+agent=$(printf '%s\n' "$selection" | cut -f1)
+if [ -n "$prompt" ]; then
+  "$orca" agent launch --agent "$agent" --prompt "$prompt" --focus >/dev/null
+else
+  "$orca" agent launch --agent "$agent" --focus >/dev/null
+fi
