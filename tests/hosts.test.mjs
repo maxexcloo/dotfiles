@@ -48,7 +48,7 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
     ".claude/settings.json",
     ".config/fnox/config.toml",
     ".config/git/config",
-    ".config/mise/conf.d/personal.toml",
+    ".config/mise/conf.d/workstation.toml",
     ".config/mise/conf.d/tools.toml",
     ".config/mise/tasks/checks.toml",
     ".config/services/onepassword-connect/onepassword-connect-api.container",
@@ -85,7 +85,7 @@ test("non-workstation ucore hosts get only the minimal base without Connect, age
   for (const forbidden of [
     ".config/containers/systemd/romm-streaming.container",
     ".config/fnox/config.toml",
-    ".config/mise/conf.d/personal.toml",
+    ".config/mise/conf.d/workstation.toml",
     ".config/services/onepassword-connect/onepassword-connect-api.container",
     ".config/systemd/user/syncthingy.service",
   ]) {
