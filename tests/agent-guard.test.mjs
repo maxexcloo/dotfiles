@@ -150,17 +150,6 @@ test("pre checks paths printed inside shell substitutions", () => {
     assert.equal(pre(command), "", command);
 });
 
-test("pre uses the legacy checks when shfmt is unavailable", (t) => {
-  const bin = mkdtempSync(join(tmpdir(), "agent-guard-"));
-  t.after(() => rmSync(bin, { force: true, recursive: true }));
-  for (const tool of ["cat", "jq"]) symlinkSync(which(tool), join(bin, tool));
-  const pre = (command) =>
-    run(["pre"], JSON.stringify({ tool_input: { command } }), { ...env, PATH: bin });
-  assert.equal(pre("git status"), "");
-  for (const command of ["cat ~/.claude.json", "env | sort", "fnox get EXAMPLE", "printenv HOME"])
-    assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
-});
-
 test("Antigravity receives a decision for shell, read and search tools", () => {
   const pre = (name, args) =>
     JSON.parse(run(["pre", "antigravity"], JSON.stringify({ toolCall: { name, args } })));

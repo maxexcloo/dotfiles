@@ -11,10 +11,6 @@ def protected_text:
   gsub("\\.env\\.example"; "") |
   test("(^|[/[:space:]\"'=])(secrets\\.yaml|\\.env(\\.[[:alnum:]_-]+)*($|[^.[:alnum:]_-]))|[[:alnum:]_-]\\.env($|[^.[:alnum:]_-])|\\.config/op/|" + protected_names);
 
-def legacy_block:
-  any(split("\n")[]; protected_text or
-    test("\\bop (read|inject)\\b|\\bop item get\\b.*--(reveal|fields)|\\bfnox get\\b|(^|[;&|[:space:]])printenv\\b|(^|[;&|][[:space:]]*)env[[:space:]]*($|[;&|>])|security find-(generic|internet)-password.*-w"));
-
 def word($quoted):
   [.Parts[]? | if .Type == "DblQuoted" then word(true)
     elif .Type == "Lit" then
@@ -129,8 +125,7 @@ def blocked_call:
     else false end)
   end;
 
-if type == "string" then legacy_block
-elif .Type == "File" then
+if .Type == "File" then
   walk(if type == "object" and .Type == "BinaryCmd" and .Op == "|" and
     (.X.Redirs | length == 0) and (.Y.Redirs | length == 0) and
     (.X.Cmd | argv | length == 1 and tool == "env") and

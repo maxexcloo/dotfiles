@@ -45,11 +45,7 @@ case "${1:-}" in
     command=$(jq -r '.tool_input.command // .toolCall.args.CommandLine // empty' <<<"$input")
     status=0
     if [ -n "$command" ]; then
-      if command -v shfmt >/dev/null; then
-        check_shell <<<"$command" || status=$?
-      else
-        jq -Re -s -f "$directory/agent-guard-pre.jq" <<<"$command" >/dev/null || status=$?
-      fi
+      check_shell <<<"$command" || status=$?
     else
       jq -e -f "$directory/agent-guard-pre.jq" <<<"$input" >/dev/null || status=$?
     fi
