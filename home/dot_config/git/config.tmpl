@@ -1,6 +1,9 @@
 [commit]
 gpgsign = true
 
+[credential "https://codeberg.org"]
+helper = "!f() { test \"$1\" = get && echo username=maxexcloo && printf \"password=%s\\n\" \"$(cat ~/.config/git/codeberg-token)\"; }; f"
+
 [credential "https://github.com"]
 helper = !gh auth git-credential
 
