@@ -44,11 +44,9 @@ agents=$(printf '%s\n' "$json" | jq -er '
   | "\(.id)\t\(.name)\(if .default then " (default)" else "" end)"
 ')
 
-if [ -n "$header" ]; then
-  selection=$(printf '%s\n' "$agents" | fzf --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Agent> ' --header="$header") || exit 0
-else
-  selection=$(printf '%s\n' "$agents" | fzf --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Agent> ') || exit 0
-fi
+set -- --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Agent> '
+[ -z "$header" ] || set -- "$@" --header="$header"
+selection=$(printf '%s\n' "$agents" | fzf "$@") || exit 0
 
 agent=$(printf '%s\n' "$selection" | cut -f1)
 if [ -n "$prompt" ]; then
