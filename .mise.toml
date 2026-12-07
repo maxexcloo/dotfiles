@@ -8,20 +8,12 @@ set -eu
 if [ "$(uname -s)" = Darwin ]; then
   mise bootstrap macos command-line-tools apply
 fi
+mise bootstrap repos apply --skip-dirty
 mkdir -p "$HOME/.config"
-mise exec chezmoi@latest -- ./chezmoi.sh init
-profile=$(mise exec chezmoi@latest -- ./chezmoi.sh execute-template '{{ includeTemplate "profile" . }}')
-if [ "$profile" != minimal ]; then
-  mise bootstrap repos apply --skip-dirty
-fi
 mise exec chezmoi@latest -- ./chezmoi.sh apply "$HOME/.config/mise"
 mise install
-if [ "$(uname -s)" = Darwin ]; then
-  mise bootstrap packages apply
-fi
-if [ "$profile" = personal ]; then
-  mise exec -- ./chezmoi.sh apply "$HOME/.config/fnox" "$HOME/.config/services"
-fi
+mise bootstrap packages apply
+mise exec -- ./chezmoi.sh apply --init "$HOME/.config/fnox" "$HOME/.config/services"
 '''
 
 [tasks."setup:finish"]

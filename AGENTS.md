@@ -8,7 +8,6 @@
 - Other repositories consume the shared Mise tasks and `.github/actions/mise` at `@main` (an accepted risk, as the owner controls every consumer). Check their `.mise.toml` and workflows before changing or removing shared behaviour; keep changes backwards compatible.
 - Every tool a CI job runs must be in its `with.tools` or declared by the repository with `project-tools: true`.
 - Linux hosts apply this source too: limit macOS-only targets with `.chezmoiignore` or `.chezmoi.os` blocks.
-- Profiles (`personal`, `work`, `minimal`) are resolved by `home/.chezmoitemplates/profile`. Keep `work` and `minimal` free of `fnox`, Bifrost, personal 1Password vaults and Syncthing/homelab assumptions, and keep employer-specific overrides out of this public repository.
 - Keep personal user application runtimes here: native systemd user units and
   rootless Quadlets on Linux, workstation Compose under `.config/services` where
   needed, including user HTTPS proxies. Keep runtime ports and image versions

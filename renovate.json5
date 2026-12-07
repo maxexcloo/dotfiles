@@ -4,30 +4,9 @@
   customManagers: [
     {
       customType: "regex",
-      datasourceTemplate: "custom.eden-nightly",
-      description: "Update Eden nightly AppImage tag",
-      managerFilePatterns: ["home/.chezmoiexternal.toml.tmpl"],
-      matchStrings: ['\\$eden := "(?<currentValue>v\\d+\\.[a-f0-9]+)"'],
-      packageNameTemplate: "eden-ci/nightly",
-      versioningTemplate: "regex:^v(?<patch>\\d+)\\.(?<build>[a-f0-9]+)$",
-    },
-    {
-      customType: "regex",
-      datasourceTemplate: "custom.eglantine-daily",
-      description: "Update Eglantine daily AppImage tag",
-      managerFilePatterns: ["home/.chezmoiexternal.toml.tmpl"],
-      matchStrings: ['\\$eglantine := "(?<currentValue>daily-\\d{8})"'],
-      packageNameTemplate: "Eglantine-Community/Eglantine",
-      versioningTemplate: "regex:^daily-(?<patch>\\d{8})$",
-    },
-    {
-      customType: "regex",
       datasourceTemplate: "custom.macos-app",
       description: "Update mise macOS app versions and release asset checksums together",
-      managerFilePatterns: [
-        "home/dot_config/mise/conf.d/macos.toml",
-        "home/dot_config/mise/conf.d/macos-personal.toml",
-      ],
+      managerFilePatterns: ["home/dot_config/mise/conf.d/macos.toml"],
       matchStrings: [
         'sha256 = "(?<currentDigest>[a-f0-9]{64})"\\r?\\nurl = "https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/v\\{\\{version\\}\\}/(?<asset>[^"/]+)"\\r?\\nversion = "(?<currentValue>[^"\\r\\n]+)"',
       ],
@@ -36,18 +15,6 @@
     },
   ],
   customDatasources: {
-    "eden-nightly": {
-      defaultRegistryUrlTemplate: "https://git.eden-emu.dev/api/v1/repos/{{{packageName}}}/releases?limit=20",
-      transformTemplates: [
-        '{"sourceUrl": "https://git.eden-emu.dev/{{{packageName}}}", "releases": [$[draft = false and prerelease = false and $contains(tag_name, /^v[0-9]+\\.[a-f0-9]+$/)].{"version": tag_name, "releaseTimestamp": published_at}]}',
-      ],
-    },
-    "eglantine-daily": {
-      defaultRegistryUrlTemplate: "https://api.github.com/repos/{{{packageName}}}/releases?per_page=20",
-      transformTemplates: [
-        '{"sourceUrl": "https://github.com/{{{packageName}}}", "releases": [$[draft = false and $contains(tag_name, /^daily-[0-9]{8}$/) and $count(assets[name = "eglantine-linux-x86_64-pgo.AppImage"]) > 0].{"version": tag_name, "releaseTimestamp": published_at}]}',
-      ],
-    },
     "macos-app": {
       defaultRegistryUrlTemplate: 'https://api.github.com/repos/{{{lookup (split packageName "#") 0}}}/releases?per_page=100',
       transformTemplates: [

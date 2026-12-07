@@ -1,19 +1,16 @@
-{{- $profile := includeTemplate "profile" . -}}
-{{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
-{{- $inventory := get . "homelabInventory" | default (dict "machines" dict) -}}
 {{- if ne .chezmoi.os "darwin" }}
-{{- if not (and (ne $profile "work") (eq $host "mars") (hasKey $inventory.machines $host)) }}
+{{- $host := .chezmoi.hostname | splitList "." | first | lower }}
+{{- if not (and (eq $host "mars") (hasKey .homelabInventory.machines $host)) }}
 .config/containers/systemd/romm-streaming.container
 .config/systemd/user/syncthingy.service
 {{- end }}
-.config/mise/conf.d/macos-personal.toml
 .config/mise/conf.d/macos.toml
 .config/mise/ios-review.json
 .config/mise/ios-review.swift
 .config/services/browserless
 .config/services/onepassword-connect/compose.yaml
-.hammerspoon
 .local/bin/orca
+.hammerspoon
 Backups
 Documents
 Library
@@ -25,52 +22,4 @@ Library
 .config/services/onepassword-connect/*.container
 .config/systemd
 .config/traefik
-{{- end }}
-{{- if ne $profile "personal" }}
-.agents/skills/personal
-.chezmoiscripts/homelab-sync.sh
-.chezmoiscripts/orca-skills.sh
-.claude/skills/orca-cli
-.claude/skills/orchestration
-.config/containers/systemd/browserless.container
-.config/dsh
-.config/fnox
-.config/mise/conf.d/dsh.toml
-.config/mise/conf.d/macos-personal.toml
-.config/mise/conf.d/personal.toml
-.config/mise/ios-review.json
-.config/mise/ios-review.swift
-.config/opencode/plugins/bifrost-models.js
-.config/services
-.config/systemd/user/agent-browser.service
-.config/systemd/user/default.target.d
-.config/systemd/user/dsh.service
-.config/systemd/user/orca-serve-.service.d
-.local/bin/git-ssh-sign
-.local/bin/orca
-.pi/agent/extensions/bifrost-models.ts
-Backups
-Documents
-Projects
-Scratch
-{{- end }}
-{{- if eq $profile "work" }}
-.config/containers
-.config/systemd
-.config/traefik
-{{- end }}
-{{- if eq $profile "minimal" }}
-.agent-browser
-.agents
-.chezmoiscripts/agent-guard-tools.sh
-.claude
-.claude.json
-.codex
-.config/git
-.config/mise/conf.d/tools.toml
-.config/mise/tasks
-.config/opencode
-.gemini
-.pi
-.ssh
 {{- end }}
