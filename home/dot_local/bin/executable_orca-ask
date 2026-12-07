@@ -38,7 +38,7 @@ json=$("$orca" agent installed --json)
 agents=$(printf '%s\n' "$json" | jq -er '
   if .ok != true then error(.error.message // "failed to list installed agents") end
   | (.result.agents // [])
-  | (map(select(.default)) + map(select(.default | not)))
+  | sort_by([(.default | not), (.name | ascii_downcase)])
   | if length == 0 then error("no installed agents found") end
   | .[]
   | "\(.id)\t\(.name)\(if .default then " (default)" else "" end)"
