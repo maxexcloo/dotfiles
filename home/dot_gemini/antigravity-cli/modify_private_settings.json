@@ -1,8 +1,9 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
-{{- $preferences := dict "agentMode" "auto" "allowNonWorkspaceAccess" false -}}
-{{- $config = mergeOverwrite $config $preferences -}}
+{{- /* Antigravity omits default values on save; unset them to avoid drift. */ -}}
+{{- $_ := unset $config "agentMode" -}}
+{{- $_ := unset $config "allowNonWorkspaceAccess" -}}
 {{- $permissions := get $config "permissions" | default dict -}}
 {{- $allow := get $permissions "allow" | default list -}}
 {{- $roots := list (joinPath .chezmoi.homeDir ".cache") (joinPath .chezmoi.homeDir ".local/state") -}}
