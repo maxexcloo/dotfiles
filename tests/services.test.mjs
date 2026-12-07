@@ -10,10 +10,18 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const base = ["--source", root, "--config", "/dev/null", "--config-format", "toml"];
 const execute = (args, input = "") =>
   execFileSync("chezmoi", [...base, ...args], { input, encoding: "utf8" });
+const mercuryInventory = {
+  machines: { mercury: { platform: "ucore", type: "workstation" } },
+  services: {},
+};
 const render = (path, platform = "darwin", services) =>
   execute([
     "--override-data",
-    JSON.stringify({ chezmoi: { os: platform }, ...(services ? { services } : {}) }),
+    JSON.stringify({
+      chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
+      ...(platform === "linux" ? { homelabInventory: mercuryInventory } : {}),
+      ...(services ? { services } : {}),
+    }),
     "execute-template",
     "--file",
     `home/${path}`,
@@ -34,7 +42,12 @@ test("Service configuration can bootstrap into a fresh home before credential te
       const destination = join(temp, platform);
       mkdirSync(join(destination, ".config"), { recursive: true });
       const dataFile = join(temp, `${platform}.json`);
-      writeFileSync(dataFile, JSON.stringify({ chezmoi: { os: platform } }));
+      writeFileSync(
+        dataFile,
+        JSON.stringify({
+          chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
+        }),
+      );
       execFileSync(
         join(root, "chezmoi.sh"),
         [
@@ -56,6 +69,7 @@ test("Service configuration can bootstrap into a fresh home before credential te
           env: {
             ...process.env,
             PATH: `${root}tests/bin:${process.env.PATH}`,
+            HOMELAB_TEST_INVENTORY: JSON.stringify(mercuryInventory),
             HOMELAB_TEST_UNAME: platform === "linux" ? "Linux" : "Darwin",
           },
         },

@@ -7,17 +7,18 @@ Workstation and agent configuration for macOS and Linux, managed with
 
 On Apple Silicon Macs, install [standalone Mise](https://mise.jdx.dev/installing-mise.html#macos),
 add `~/.local/bin` to `PATH`, sign in to the App Store and enable 1Password's SSH
-agent. Linux hosts get Mise from their image. On Linux, set Fnox's
+agent. Linux hosts get Mise from their image. On Mercury, set Fnox's
 `OP_SERVICE_ACCOUNT_TOKEN` in `~/.config/fnox/service-account.toml`.
 
 From this checkout, run `mise trust`, then `mise run setup` to clone the sibling
-[Agents repository](https://github.com/maxexcloo/agents), install tools and render
-the service configuration.
+[Agents repository](https://github.com/maxexcloo/agents) (skipped on Mars),
+install tools and render the service configuration.
 
 - **macOS** — Start OrbStack, then run `mise bootstrap compose apply`.
 - **Mercury** — Install the Connect Quadlets from
   `~/.config/services/onepassword-connect` into `/etc/containers/systemd`, reload
   systemd, and start `onepassword-connect-api` and `onepassword-connect-sync`.
+- **Mars** — No local services to start; `setup` installs only the core CLI tools.
 
 Run `mise run setup:finish` after starting the services. On macOS this also sets
 Fish as the login shell. If Dock settings changed, run `killall Dock`.
