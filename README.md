@@ -35,14 +35,9 @@ Linux hosts, use the distribution's updater for OS updates.
 
 ### iOS & iPadOS
 
-Unlock the Xcode-paired device and run the task. It waits on Software Update
-and then App Store updates until each is done, opens every listed app, then
-restarts the device.
-
-The apps live in `home/dot_config/mise/ios-review.json`. Set `sync` to keep an
-app open until you confirm the step. Apps advance after a five-second countdown.
-Press S to make an app wait for you on later runs; the task lists the other keys
-when it starts.
+Unlock the Xcode-paired device and run the task. The apps live in
+`home/dot_config/mise/ios-review.json`; set `sync` to keep an app open until you
+confirm the step.
 
 ## Shared Tools & Tasks
 
