@@ -8,6 +8,7 @@
 - Other repositories consume the shared Mise tasks and `.github/actions/mise` at `@main` (an accepted risk, as the owner controls every consumer). Check their `.mise.toml` and workflows before changing or removing shared behaviour; keep changes backwards compatible.
 - Every tool a CI job runs must be in its `with.tools` or declared by the repository with `project-tools: true`.
 - Linux hosts apply this source too: limit macOS-only targets with `.chezmoiignore` or `.chezmoi.os` blocks.
+- On Linux, run chezmoi only through `./chezmoi.sh`, which supplies the Homelab inventory; bare `chezmoi` fails there by design.
 - Keep personal user application runtimes here: native systemd user units and
   rootless Quadlets on Linux, workstation Compose under `.config/services` where
   needed, including user HTTPS proxies. Keep runtime ports and image versions
