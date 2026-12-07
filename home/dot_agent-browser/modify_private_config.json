@@ -1,8 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $profile := includeTemplate "profile" . -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $cdp := printf "ws://%s:%v/chromium" .services.browserless.environment.HOST .services.browserless.port -}}
-{{- if and (eq $profile "personal") (or (eq .chezmoi.os "darwin") (hasKey (includeTemplate "homelab-services" . | fromJson) "agent-browser")) -}}
+{{- if or (eq .chezmoi.os "darwin") (hasKey (includeTemplate "homelab-services" . | fromJson) "agent-browser") -}}
 {{- $config = omit $config "cdpHeaders" "executablePath" -}}
 {{- $_ := set $config "cdp" $cdp -}}
 {{- $config | toPrettyJson -}}

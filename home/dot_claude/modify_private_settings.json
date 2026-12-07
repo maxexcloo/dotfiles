@@ -1,17 +1,12 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
 {{- $preferences := dict "autoMemoryEnabled" false "enableArtifact" false "outputStyle" "Concise" "spinnerTipsEnabled" false "theme" "auto" "tui" "fullscreen" -}}
-{{- $_ := set $preferences "attribution" (dict "commit" "" "pr" "") -}}
-{{- $plugins := dict "frontend-design@claude-plugins-official" true -}}
-{{- if $personal -}}
 {{- $marketplace := dict "source" (dict "source" "directory" "path" (joinPath .chezmoi.workingTree ".." "agents")) -}}
-{{- $_ := set $plugins "agents@maxexcloo" true -}}
-{{- $_ := set $preferences "extraKnownMarketplaces" (dict "maxexcloo" $marketplace) -}}
-{{- end -}}
-{{- $_ := set $preferences "enabledPlugins" $plugins -}}
+{{- $_ := set $preferences "attribution" (dict "commit" "" "pr" "") -}}
+{{- $_ := set $preferences "enabledPlugins" (dict "agents@maxexcloo" true "frontend-design@claude-plugins-official" true) -}}
 {{- $_ := set $preferences "env" (dict "DISABLE_AUTOUPDATER" "1") -}}
+{{- $_ := set $preferences "extraKnownMarketplaces" (dict "maxexcloo" $marketplace) -}}
 {{- $_ := set $preferences "pluginConfigs" (dict "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}
 {{- $config = mergeOverwrite $config $preferences -}}
 {{- $config = setValueAtPath (list "permissions" "defaultMode") "auto" $config -}}

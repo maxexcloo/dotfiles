@@ -1,5 +1,4 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $personal := eq (includeTemplate "profile" .) "personal" -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
 {{- range glob (joinPath .chezmoi.homeDir "Projects/*/.git") -}}
@@ -7,18 +6,16 @@
 {{- end -}}
 {{- $servers := get $config "mcpServers" | default dict -}}
 {{- range $name, $server := $servers -}}
-{{- if and (or (not $personal) (not (hasKey $.mcp $name))) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
 {{- $_ := unset $servers $name -}}
 {{- end -}}
 {{- end -}}
-{{- if $personal -}}
 {{- $key := includeTemplate "bifrost-key" "claude" -}}
 {{- range $name, $path := .mcp -}}
 {{- $config = setValueAtPath (list "mcpServers" $name "url") (printf "%s%s" $.bifrost.origin $path) $config -}}
 {{- $server := index $config "mcpServers" $name -}}
 {{- $_ := set $server "type" "http" -}}
 {{- $_ := set $server "headers" (dict "x-bf-vk" $key) -}}
-{{- end -}}
 {{- end -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "type" "stdio" "command" "atuin" "args" (list "mcp")) $config -}}
 {{- if deepEqual $original $config -}}
