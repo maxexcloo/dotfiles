@@ -20,7 +20,10 @@ test("native user applications follow Homelab endpoints and host membership", ()
   const temp = mkdtempSync(join(tmpdir(), "dotfiles-user-apps-"));
   try {
     const inventory = {
-      machines: { mercury: {}, mars: {} },
+      machines: {
+        mercury: { platform: "ucore", type: "workstation" },
+        mars: { platform: "bazzite", type: "workstation" },
+      },
       services: {
         "mars/punktfunk": {
           machine: "mars",
@@ -98,6 +101,7 @@ test("native user applications follow Homelab endpoints and host membership", ()
           },
         }),
       );
+      const isWorkstation = platform === "darwin" || hostname.startsWith("Mercury");
       const apply = (services) => {
         writeFileSync(fetchLog, "");
         execFileSync(
@@ -116,14 +120,15 @@ test("native user applications follow Homelab endpoints and host membership", ()
             "--override-data-file",
             dataFile,
             "apply",
-            directory,
-            ...(platform === "linux" ? [join(destination, ".config/dsh")] : []),
+            ...(isWorkstation ? [directory, join(destination, ".config/services")] : []),
+            ...(platform === "linux" && isWorkstation ? [join(destination, ".config/dsh")] : []),
             join(destination, ".config/mise/conf.d"),
-            join(destination, ".config/services"),
             ...(platform === "darwin"
               ? []
               : [
-                  join(destination, ".config/systemd/user"),
+                  ...(isWorkstation || hostname === "mars"
+                    ? [join(destination, ".config/systemd/user")]
+                    : []),
                   join(destination, ".config/containers/systemd"),
                   join(destination, ".config/traefik"),
                 ]),

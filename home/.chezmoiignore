@@ -1,20 +1,5 @@
-{{- if ne .chezmoi.os "darwin" }}
-{{- $host := .chezmoi.hostname | splitList "." | first | lower }}
-{{- if not (and (eq $host "mars") (hasKey .homelabInventory.machines $host)) }}
-.config/containers/systemd/romm-streaming.container
-.config/systemd/user/syncthingy.service
-{{- end }}
-.config/mise/conf.d/macos.toml
-.config/mise/ios-review.json
-.config/mise/ios-review.swift
-.config/services/browserless
-.config/services/onepassword-connect/compose.yaml
-.local/bin/orca
-.hammerspoon
-Backups
-Documents
-Library
-{{- else }}
+{{- $role := includeTemplate "host-role" . -}}
+{{- if eq .chezmoi.os "darwin" }}
 .config/containers
 .config/dsh
 .config/mise/conf.d/dsh.toml
@@ -22,4 +7,41 @@ Library
 .config/services/onepassword-connect/*.container
 .config/systemd
 .config/traefik
+{{- else if eq $role "workstation" }}
+.config/containers/systemd/romm-streaming.container
+.config/mise/conf.d/macos.toml
+.config/mise/ios-review.json
+.config/mise/ios-review.swift
+.config/services/browserless
+.config/services/onepassword-connect/compose.yaml
+.config/systemd/user/syncthingy.service
+.hammerspoon
+.local/bin/orca
+Backups
+Documents
+Library
+{{- else }}
+**
+!.config
+!.config/atuin
+!.config/atuin/**
+!.config/containers
+!.config/containers/systemd
+!.config/containers/systemd/traefik.container
+!.config/fish
+!.config/fish/**
+!.config/mise
+!.config/mise/conf.d
+!.config/mise/conf.d/linux.toml
+!.config/mise/config.toml
+!.config/traefik
+!.config/traefik/**
+{{- if eq $role "bazzite" }}
+!AppImages
+!AppImages/**
+!.config/containers/systemd/romm-streaming.container
+!.config/systemd
+!.config/systemd/user
+!.config/systemd/user/syncthingy.service
+{{- end }}
 {{- end }}

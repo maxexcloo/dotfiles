@@ -1,0 +1,14 @@
+{{- if eq .chezmoi.os "darwin" -}}
+workstation
+{{- else -}}
+{{- $inventory := get . "homelabInventory" | default (dict "machines" dict) -}}
+{{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
+{{- $machine := get $inventory.machines $host | default dict -}}
+{{- if eq (get $machine "platform") "bazzite" -}}
+bazzite
+{{- else if and (eq (get $machine "platform") "ucore") (eq (get $machine "type") "workstation") -}}
+workstation
+{{- else -}}
+minimal
+{{- end -}}
+{{- end -}}
