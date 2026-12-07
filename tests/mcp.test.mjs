@@ -110,7 +110,7 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
   }
 });
 
-const antigravityTemplate = "home/dot_gemini/antigravity-cli/modify_settings.json";
+const antigravityTemplate = "home/dot_gemini/antigravity-cli/modify_private_settings.json";
 const renderAntigravity = (input) =>
   execute(["execute-template", "--with-stdin", "--file", antigravityTemplate], input);
 const homeDir = execute(["execute-template", "{{ .chezmoi.homeDir }}"]);
@@ -120,6 +120,7 @@ test("Antigravity CLI merges auto permissions and trusted workspaces without dro
   for (const existing of [false, true]) {
     const config = existing
       ? {
+          agentMode: "default",
           allowNonWorkspaceAccess: true,
           model: "fixture",
           permissions: {
@@ -131,8 +132,8 @@ test("Antigravity CLI merges auto permissions and trusted workspaces without dro
       : {};
     const output = renderAntigravity(JSON.stringify(config));
     const result = JSON.parse(output);
-    assert.equal(result.agentMode, "auto");
-    assert.equal(result.allowNonWorkspaceAccess, false);
+    assert.equal(result.agentMode, undefined);
+    assert.equal(result.allowNonWorkspaceAccess, undefined);
     for (const rule of [
       "mcp(*)",
       "read_url(*)",
