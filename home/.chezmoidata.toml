@@ -28,7 +28,7 @@ image = "ghcr.io/browserless/chromium"
 port = 9222
 shmSize = "1g"
 # renovate: datasource=docker depName=ghcr.io/browserless/chromium
-version = "v2.65.0"
+version = "v2.65.1"
 
 [services.browserless.environment]
 CONCURRENT = 10
@@ -57,4 +57,4 @@ scheme = "http"
 [services.traefik]
 port = 8443
 # renovate: datasource=docker depName=traefik
-version = "v3.8.0"
+version = "v3.8.1"
