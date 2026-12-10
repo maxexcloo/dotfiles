@@ -86,27 +86,13 @@ test("native user applications follow Homelab endpoints and host membership", ()
         }),
       };
       writeFileSync(target, JSON.stringify(existing));
-      const dataFile = join(temp, `${hostname}.json`);
-      const fetchLog = join(temp, `${hostname}.fetches`);
-      writeFileSync(
-        dataFile,
-        JSON.stringify({
-          chezmoi: { os: platform, hostname },
-          services: {
-            "agent-browser": { port: 14848 },
-            browserless: { port: 19222 },
-            dsh: { port: 13080 },
-            syncthing: { port: 18384 },
-            traefik: { port: 18443 },
-          },
-        }),
-      );
       const isWorkstation = platform === "darwin" || hostname.startsWith("Mercury");
       const apply = (services) => {
-        writeFileSync(fetchLog, "");
         execFileSync(
-          join(root, "chezmoi.sh"),
+          "chezmoi",
           [
+            "--source",
+            root,
             "--config",
             "/dev/null",
             "--config-format",
@@ -117,8 +103,18 @@ test("native user applications follow Homelab endpoints and host membership", ()
             join(destination, "state.boltdb"),
             "--cache",
             join(temp, "cache"),
-            "--override-data-file",
-            dataFile,
+            "--override-data",
+            JSON.stringify({
+              chezmoi: { os: platform, hostname },
+              ...(platform === "linux" ? { homelabInventory: { ...inventory, services } } : {}),
+              services: {
+                "agent-browser": { port: 14848 },
+                browserless: { port: 19222 },
+                dsh: { port: 13080 },
+                syncthing: { port: 18384 },
+                traefik: { port: 18443 },
+              },
+            }),
             "apply",
             ...(isWorkstation ? [directory, join(destination, ".config/services")] : []),
             ...(platform === "linux" && isWorkstation ? [join(destination, ".config/dsh")] : []),
@@ -137,13 +133,9 @@ test("native user applications follow Homelab endpoints and host membership", ()
             env: {
               ...process.env,
               PATH: `${root}tests/bin:${process.env.PATH}`,
-              HOMELAB_TEST_FETCH_LOG: fetchLog,
-              HOMELAB_TEST_INVENTORY: JSON.stringify({ ...inventory, services }),
-              HOMELAB_TEST_UNAME: platform === "linux" ? "Linux" : "Darwin",
             },
           },
         );
-        assert.equal(readFileSync(fetchLog, "utf8"), platform === "linux" ? "fetch\n" : "");
       };
       apply(inventory.services);
       const actual = JSON.parse(readFileSync(target, "utf8"));

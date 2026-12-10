@@ -25,8 +25,8 @@ Fish as the login shell. If Dock settings changed, run `killall Dock`.
 
 ## Updates
 
-Run `mise exec -- ./chezmoi.sh apply` from this checkout after pulling dotfiles.
-Use the wrapper for `diff` and `status` on Linux too.
+Run `mise exec -- chezmoi apply --init` after pulling dotfiles. On Linux,
+`--init` refreshes the Homelab inventory snapshot that templates read.
 
 Run the platform's `update-*` task; `mise tasks` lists them.
 

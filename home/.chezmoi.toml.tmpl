@@ -1,1 +1,4 @@
 sourceDir = {{ .chezmoi.workingTree | quote }}
+{{- if eq .chezmoi.os "linux" }}
+{{ dict "data" (dict "homelabInventory" (output "curl" "-fsSL" "https://raw.githubusercontent.com/maxexcloo/homelab/main/inventory.json" | mustFromJson)) | toToml }}
+{{- end }}
