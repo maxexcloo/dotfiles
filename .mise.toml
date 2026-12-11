@@ -8,18 +8,18 @@ set -eu
 if [ "$(uname -s)" = Darwin ]; then
   mise bootstrap macos command-line-tools apply
 fi
-role=$(mise exec chezmoi@latest -- ./chezmoi.sh execute-template '{% raw %}{{ includeTemplate "host-role" . }}{% endraw %}')
+mise exec chezmoi@latest -- chezmoi --source . init
+role=$(mise exec chezmoi@latest -- chezmoi execute-template '{% raw %}{{ includeTemplate "host-role" . }}{% endraw %}')
 if [ "$role" = workstation ]; then
   mise bootstrap repos apply --skip-dirty
 fi
-mkdir -p "$HOME/.config"
-mise exec chezmoi@latest -- ./chezmoi.sh apply --init "$HOME/.config/mise"
+mise exec chezmoi@latest -- chezmoi apply "$HOME/.config/mise"
 mise install
 if [ "$(uname -s)" = Darwin ]; then
   mise bootstrap packages apply
 fi
 if [ "$role" = workstation ]; then
-  mise exec -- ./chezmoi.sh apply "$HOME/.config/fnox" "$HOME/.config/services"
+  mise exec -- chezmoi apply "$HOME/.config/fnox" "$HOME/.config/services"
 fi
 '''
 
@@ -27,7 +27,7 @@ fi
 description = "Apply Workstation Preferences"
 run = '''
 set -eu
-mise exec -- ./chezmoi.sh apply
+mise exec -- chezmoi apply --init
 if [ "$(uname -s)" = Darwin ]; then
   mise bootstrap --only macos-defaults,user
 fi

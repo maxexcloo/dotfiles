@@ -49,8 +49,10 @@ test("Service configuration can bootstrap into a fresh home before credential te
         }),
       );
       execFileSync(
-        join(root, "chezmoi.sh"),
+        "chezmoi",
         [
+          "--source",
+          root,
           "--config",
           join(temp, `${platform}.toml`),
           "--destination",
@@ -70,7 +72,6 @@ test("Service configuration can bootstrap into a fresh home before credential te
             ...process.env,
             PATH: `${root}tests/bin:${process.env.PATH}`,
             HOMELAB_TEST_INVENTORY: JSON.stringify(mercuryInventory),
-            HOMELAB_TEST_UNAME: platform === "linux" ? "Linux" : "Darwin",
           },
         },
       );
