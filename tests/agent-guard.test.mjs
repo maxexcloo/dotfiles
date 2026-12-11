@@ -159,15 +159,26 @@ test("Antigravity receives a decision for shell, read and search tools", () => {
   assert.equal(pre("run_command", { CommandLine: "git status" }).decision, "allow");
 });
 
-test("post redacts secrets and passes clean output through", () => {
+test("post redacts secrets in place and passes clean output through", () => {
   const redacted = JSON.parse(post(`token=${token}`));
-  assert.equal(redacted.hookSpecificOutput.updatedToolOutput.stdout, "token=[REDACTED]\n");
+  assert.deepEqual(redacted.hookSpecificOutput.updatedToolOutput, { stdout: "token=[REDACTED]" });
   const bearer = JSON.parse(post(`Authorization = "Bearer ${bifrostKey}"`));
   assert.equal(
     bearer.hookSpecificOutput.updatedToolOutput.stdout,
-    'Authorization = "Bearer [REDACTED]"\n',
+    'Authorization = "Bearer [REDACTED]"',
   );
   assert.equal(post("nothing to see"), "");
+  const mcp = (agent, tool_response) =>
+    run(["post", agent], JSON.stringify({ tool_name: "mcp__home_assistant__call", tool_response }));
+  const content = [{ type: "text", text: JSON.stringify({ password: token, schedule: "daily" }) }];
+  assert.deepEqual(JSON.parse(mcp("claude", content)).hookSpecificOutput.updatedMCPToolOutput, [
+    { type: "text", text: '{"password":"[REDACTED]","schedule":"daily"}' },
+  ]);
+  const codex = JSON.parse(mcp("codex", content));
+  assert.equal(codex.decision, "block");
+  assert.match(codex.reason, /"password":"\[REDACTED\]"/);
+  assert.doesNotMatch(codex.reason, new RegExp(token));
+  assert.equal(mcp("claude", { result: "nothing to see" }), "");
 });
 
 test("output is withheld when gitleaks cannot scan it", () => {
@@ -186,9 +197,9 @@ test("output is withheld when gitleaks cannot scan it", () => {
 });
 
 const source = fileURLToPath(new URL("..", import.meta.url));
-for (const [agent, path, matcher] of [
-  ["codex", ".codex/hooks.json", "Bash"],
-  ["claude", ".claude/settings.json", "Bash|Read|Grep"],
+for (const [agent, path, matcher, postMatcher] of [
+  ["codex", ".codex/hooks.json", "Bash", ".*"],
+  ["claude", ".claude/settings.json", "Bash|Read|Grep", ".*"],
 ]) {
   test(`${agent} manages only its guard commands in hook groups`, (t) => {
     const destination = mkdtempSync(join(tmpdir(), "agent-guard-apply-"));
@@ -240,7 +251,7 @@ for (const [agent, path, matcher] of [
       JSON.stringify({
         hooks: {
           PreToolUse: [separate, mixed, { matcher, hooks: [pre] }],
-          PostToolUse: [{ matcher: "Bash", hooks: [post] }],
+          PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
           Stop: stop,
         },
       }),
@@ -252,7 +263,7 @@ for (const [agent, path, matcher] of [
         separate,
         { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook !== pre) },
       ],
-      PostToolUse: [{ matcher: "Bash", hooks: [post] }],
+      PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
       Stop: stop,
     });
     assert.equal(apply(), output);
