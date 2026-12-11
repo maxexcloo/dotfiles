@@ -11,7 +11,7 @@
 {{- $config = mergeOverwrite $config $preferences -}}
 {{- $config = setValueAtPath (list "permissions" "defaultMode") "auto" $config -}}
 {{- $config = setValueAtPath (list "permissions" "blockWritesOutsideWorkingDirectories") true $config -}}
-{{- $_ := set $config "hooks" (includeTemplate "agent-guard-hooks" (dict "hooks" (get $config "hooks") "preMatcher" "Bash|Read|Grep" "agent" "claude") | fromJson) -}}
+{{- $_ := set $config "hooks" (includeTemplate "agent-guard-hooks" (dict "hooks" (get $config "hooks") "preMatcher" "Bash|Read|Grep" "postMatcher" ".*" "agent" "claude") | fromJson) -}}
 {{- if deepEqual $original $config -}}
 {{ .chezmoi.stdin -}}
 {{- else -}}

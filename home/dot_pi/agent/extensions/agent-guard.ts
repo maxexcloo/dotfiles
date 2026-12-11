@@ -13,7 +13,12 @@ export default function (pi) {
     }
   });
   pi.on("tool_result", async (event) => {
-    if (event.toolName !== "bash") return;
+    // Scan every result once, and redact part by part only when that finds
+    // something. The guard drops trailing newlines, as command substitution does.
+    const texts = event.content.filter((part) => part.type === "text").map((part) => part.text);
+    if (event.structuredContent !== undefined) texts.push(JSON.stringify(event.structuredContent));
+    const text = texts.join("\n");
+    if (run("redact", text) === text.replace(/\n+$/, "")) return;
     const content = event.content.map((part) =>
       part.type === "text" ? { ...part, text: run("redact", part.text) } : part,
     );

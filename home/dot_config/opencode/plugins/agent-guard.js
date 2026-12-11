@@ -34,9 +34,6 @@ export default Plugin.define({
     });
 
     await ctx.tool.hook("execute.after", (event) => {
-      // Only shell output can echo a secret that the pre-hook's path check was
-      // unable to see.
-      if (event.tool !== "shell") return;
       if (event.status === "error") {
         event.error.message = run("redact", event.error.message);
         return;
