@@ -1,7 +1,7 @@
 macosSshAgentSocket = "Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
 [bifrost]
-defaultContext = 1048576
+defaultContext = 131072
 inferencePath = "/v1"
 localContext = 262144
 origin = "https://bifrost.excloo.com"
