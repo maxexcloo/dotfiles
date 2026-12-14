@@ -6,6 +6,8 @@ inferencePath = "/v1"
 localContext = 262144
 origin = "https://bifrost.excloo.com"
 hiddenProviders = ["deepseek", "opencode-go", "opencode-zen", "openrouter"]
+# Bifrost returns no metadata that marks image, video or speech models.
+mediaModels = ["imagine", "tts"]
 
 [mcp]
 firecrawl = "/mcp/firecrawl"
