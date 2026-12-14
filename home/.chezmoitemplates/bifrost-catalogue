@@ -1,9 +1,10 @@
 const hidden = /^({{ join "|" .bifrost.hiddenProviders }})\//;
+const media = /-({{ join "|" .bifrost.mediaModels }})\b/;
 // Bifrost prices in USD per token. The clients use USD per million tokens.
 const perMillion = (value = "0") => Number(value) * 1_000_000;
 const normaliseCatalogue = (data{{ if .typed }}: CatalogueModel[]{{ end }}) =>
   data
-    .filter((entry) => !hidden.test(entry.id))
+    .filter((entry) => !hidden.test(entry.id) && !media.test(entry.id))
     .map((entry) => ({
       id: entry.id,
       name: entry.name ?? entry.normalized_name ?? entry.id,

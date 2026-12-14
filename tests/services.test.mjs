@@ -48,33 +48,33 @@ test("Service configuration can bootstrap into a fresh home before credential te
           chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
         }),
       );
-      execFileSync(
-        "chezmoi",
-        [
-          "--source",
-          root,
-          "--config",
-          join(temp, `${platform}.toml`),
-          "--destination",
-          destination,
-          "--persistent-state",
-          join(destination, "state.boltdb"),
-          "--cache",
-          join(temp, "cache"),
-          "--override-data-file",
-          dataFile,
-          "apply",
-          "--init",
-          join(destination, ".config/services"),
-        ],
-        {
-          env: {
-            ...process.env,
-            PATH: `${root}tests/bin:${process.env.PATH}`,
-            HOMELAB_TEST_INVENTORY: JSON.stringify(mercuryInventory),
-          },
-        },
+      const config = join(temp, `${platform}.toml`);
+      const env = {
+        ...process.env,
+        PATH: `${root}tests/bin:${process.env.PATH}`,
+        HOMELAB_TEST_INVENTORY: JSON.stringify(mercuryInventory),
+      };
+      const chezmoi = (args) =>
+        execFileSync(
+          "chezmoi",
+          ["--source", root, "--config", config, "--override-data-file", dataFile, ...args],
+          { encoding: "utf8", env },
+        );
+      // `chezmoi init` renders the config template with the real OS, ignoring override data.
+      writeFileSync(
+        config,
+        chezmoi(["execute-template", "--init", "--file", `${root}home/.chezmoi.toml.tmpl`]),
       );
+      chezmoi([
+        "--destination",
+        destination,
+        "--persistent-state",
+        join(destination, "state.boltdb"),
+        "--cache",
+        join(temp, "cache"),
+        "apply",
+        join(destination, ".config/services"),
+      ]);
       const connect = join(destination, ".config/services/onepassword-connect");
       assert.equal(existsSync(join(connect, "compose.yaml")), platform === "darwin");
       for (const service of ["api", "sync"]) {
