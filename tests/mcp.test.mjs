@@ -65,7 +65,7 @@ for (const [client, path, section, credential] of [
       const servers = dig(section, result);
       for (const [name, path] of Object.entries(inventory)) {
         assert.equal(servers[name].url, origin + path);
-        assert.ok(servers[name][credential]);
+        assert.match(servers[name][credential].Authorization, /^Bearer \S/);
         if (client === "OpenCode") assert.equal(servers[name].codemode, false);
       }
       assert.equal([servers.atuin.command].flat()[0], "atuin");
