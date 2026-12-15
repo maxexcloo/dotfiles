@@ -16,7 +16,7 @@ type = "file"
 url = "https://github.com/Eglantine-Community/Eglantine/releases/download/{{ $eglantine }}/eglantine-linux-x86_64-pgo.AppImage"
 {{- else if eq $role "workstation" }}
 # renovate: datasource=github-releases depName=vercel-labs/agent-browser
-{{- $agentBrowser := "https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0" }}
+{{- $agentBrowser := "https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.1" }}
 [".agents/skills/agent-browser/LICENSE"]
 type = "file"
 url = "{{ $agentBrowser }}/LICENSE"
