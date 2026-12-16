@@ -134,6 +134,7 @@ test("native user applications follow Homelab endpoints and host membership", ()
               ...process.env,
               PATH: `${root}tests/bin:${process.env.PATH}`,
             },
+            stdio: "pipe",
           },
         );
       };

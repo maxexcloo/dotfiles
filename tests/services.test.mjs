@@ -58,7 +58,7 @@ test("Service configuration can bootstrap into a fresh home before credential te
         execFileSync(
           "chezmoi",
           ["--source", root, "--config", config, "--override-data-file", dataFile, ...args],
-          { encoding: "utf8", env },
+          { encoding: "utf8", env, stdio: "pipe" },
         );
       // `chezmoi init` renders the config template with the real OS, ignoring override data.
       writeFileSync(
