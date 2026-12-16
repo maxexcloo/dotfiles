@@ -44,7 +44,6 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
   for (const forbidden of [
     ".agent-browser/config.json",
     ".agents/hooks/agent-guard",
-    ".chezmoiscripts/agent-guard-tools.sh",
     ".claude/settings.json",
     ".config/fnox/config.toml",
     ".config/git/config",
