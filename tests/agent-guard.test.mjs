@@ -207,26 +207,30 @@ for (const [agent, path, matcher, postMatcher] of [
     const target = join(destination, path);
     mkdirSync(dirname(target));
     const apply = () => {
-      execFileSync("chezmoi", [
-        "--source",
-        source,
-        "--destination",
-        destination,
-        "--config",
-        "/dev/null",
-        "--config-format",
-        "toml",
-        "--cache",
-        join(destination, "cache"),
-        "--persistent-state",
-        join(destination, "state.boltdb"),
-        "--override-data",
-        JSON.stringify({ chezmoi: { os: "darwin" } }),
-        "apply",
-        "--exclude",
-        "externals",
-        target,
-      ]);
+      execFileSync(
+        "chezmoi",
+        [
+          "--source",
+          source,
+          "--destination",
+          destination,
+          "--config",
+          "/dev/null",
+          "--config-format",
+          "toml",
+          "--cache",
+          join(destination, "cache"),
+          "--persistent-state",
+          join(destination, "state.boltdb"),
+          "--override-data",
+          JSON.stringify({ chezmoi: { os: "darwin" } }),
+          "apply",
+          "--exclude",
+          "externals",
+          target,
+        ],
+        { stdio: "pipe" },
+      );
       return readFileSync(target, "utf8");
     };
     const command = (value) => ({ type: "command", command: value });
