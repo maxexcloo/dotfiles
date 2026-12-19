@@ -23,7 +23,7 @@ fi
 header=""
 if [ "$#" -eq 1 ] && [ -f "$HOME/.agents/prompts/$1.md" ]; then
   header=$1
-  prompt=$(cat "$HOME/.agents/prompts/$1.md")
+  prompt=$(printf '%s\n\n%s' 'Run as a standalone task. Leave this Orca session open for inspection.' "$(cat "$HOME/.agents/prompts/$1.md")")
 elif [ "$#" -gt 0 ]; then
   prompt=$*
   header=$(printf '%s' "$prompt" | tr '\n' ' ')

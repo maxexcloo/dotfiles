@@ -3,8 +3,11 @@ import { Model, Plugin, Provider } from "@opencode/plugin";
 const apiKey = {{ includeTemplate "bifrost-key" "opencode" | toJson }};
 const baseURL = {{ printf "%s%s" .bifrost.origin .bifrost.inferencePath | toJson }};
 const providerID = Provider.ID.make("bifrost");
-const hidden = /^({{ join "|" .bifrost.hiddenProviders }})\//;
-const media = /-({{ join "|" .bifrost.mediaModels }})\b/;
+const hidden = /^(deepseek|opencode-go|opencode-zen|openrouter)\//;
+// Bifrost returns no metadata that marks image, video or speech models.
+const media = /-(imagine|tts)\b/;
+const defaultContext = 131_072;
+const localContext = 262_144;
 // Bifrost prices in USD per token. OpenCode uses USD per million tokens.
 const perMillion = (value = "0") => Number(value) * 1_000_000;
 const normaliseCatalogue = (data) =>
@@ -13,7 +16,8 @@ const normaliseCatalogue = (data) =>
     .map((entry) => ({
       id: entry.id,
       name: entry.name ?? entry.normalized_name ?? entry.id,
-      contextWindow: entry.context_length ?? (entry.id.startsWith("local/") ? {{ .bifrost.localContext }} : {{ .bifrost.defaultContext }}),
+      contextWindow:
+        entry.context_length ?? (entry.id.startsWith("local/") ? localContext : defaultContext),
       maxOutputTokens: entry.max_output_tokens,
       hasPricing: Boolean(entry.pricing),
       cost: {
