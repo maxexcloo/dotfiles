@@ -6,20 +6,17 @@
       customType: "regex",
       datasourceTemplate: "pypi",
       depNameTemplate: "homeassistant",
-      description: "Minimum Home Assistant version in HACS metadata and the README",
-      managerFilePatterns: ["/^README\\.md$/", "/^hacs\\.json$/"],
-      matchStrings: [
-        '"homeassistant":\\s*"(?<currentValue>[^"]+)"',
-        "Requires Home Assistant \\**(?<currentValue>\\d+(?:\\.\\d+)+)",
-      ],
+      description: "Minimum Home Assistant version in HACS metadata",
+      managerFilePatterns: ["/^hacs\\.json$/"],
+      matchStrings: ['"homeassistant":\\s*"(?<currentValue>[^"]+)"'],
     },
   ],
   packageRules: [
     {
       groupName: "Home Assistant",
       matchDepNames: ["homeassistant", "pytest-homeassistant"],
-      // Wait for the test harness alongside the HACS and README pins.
-      minimumGroupSize: 3,
+      // Wait for the test harness alongside the HACS pin.
+      minimumGroupSize: 2,
       separateMajorMinor: false,
     },
   ],

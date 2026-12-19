@@ -1,3 +1,14 @@
+["test:go"]
+description = "Run Go Tests"
+dir = "{{cwd}}"
+run = '''
+if [ -z "$(git ls-files -- '*.go')" ]; then
+  echo "No Go files found; skipping."
+  exit 0
+fi
+go test -vet=off ./...
+'''
+
 ["test:python"]
 description = "Run Python Unit Tests"
 dir = "{{cwd}}"
