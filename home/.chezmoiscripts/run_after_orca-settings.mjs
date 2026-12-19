@@ -28,8 +28,9 @@ const deepEqual = (a, b) => {
 const deepMerge = (base, patch) => {
   const result = { ...base };
   for (const [key, value] of Object.entries(patch)) {
+    // Empty object patches clear stale per-agent maps instead of preserving old entries.
     result[key] =
-      isPlainObject(value) && isPlainObject(result[key])
+      isPlainObject(value) && Object.keys(value).length > 0 && isPlainObject(result[key])
         ? deepMerge(result[key], value)
         : structuredClone(value);
   }
