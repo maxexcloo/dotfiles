@@ -131,6 +131,7 @@ test("Antigravity CLI sets always-proceed preferences, drops allowlists and trus
     assert.equal(result.allowNonWorkspaceAccess, undefined);
     assert.equal(result.notifications, undefined);
     assert.equal(result.permissions, undefined);
+    assert.equal(result.altScreenMode, "always");
     assert.equal(result.toolPermission, "always-proceed");
     assert.equal(result.showTips, false);
     assert.equal(result.showFeedbackSurvey, false);
