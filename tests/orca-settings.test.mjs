@@ -47,11 +47,13 @@ const createFixture = (initialSettings, { prompts = {}, lockPid = null } = {}) =
   return { root, homeDir, dataDir, promptsDir, dbPath };
 };
 
-test("merges managed settings, derives quick commands and preserves host state", () => {
+test("merges managed settings, clears empty maps, derives quick commands and preserves host state", () => {
   const fixture = createFixture(
     {
       agentPermissionOverrides: { antigravity: "full-access", customAgent: "own" },
-      experimentalWorktreeCardV2: true,
+      experimentalWorktreeCardV2: false,
+      nativeChatProviders: { claude: true },
+      notifications: { customSoundId: "system", terminalBell: false },
       telemetry: { installId: "keep-me", optedIn: false },
     },
     {
@@ -87,13 +89,16 @@ test("merges managed settings, derives quick commands and preserves host state",
     assert.equal(row.content_hash, createHash("sha256").update(row.payload, "utf8").digest("hex"));
 
     const saved = JSON.parse(row.payload);
-    assert.equal(saved.experimentalWorktreeCardV2, false);
+    assert.equal(saved.agentPermissionDefault, "own");
+    assert.equal(saved.experimentalWorktreeCardV2, true);
+    assert.equal(saved.floatingTerminalEnabled, false);
     assert.equal(saved.telemetry.installId, "keep-me");
-    assert.deepEqual(saved.agentPermissionOverrides, {
-      antigravity: "own",
-      crush: "own",
-      customAgent: "own",
-      opencode: "own",
+    assert.deepEqual(saved.agentPermissionOverrides, {});
+    assert.deepEqual(saved.nativeChatProviders, {});
+    assert.deepEqual(saved.notifications, {
+      customSoundId: "system",
+      dockUnreadBadge: true,
+      terminalBell: true,
     });
     assert.equal(
       saved.workspaceDir,
@@ -116,7 +121,7 @@ test("merges managed settings, derives quick commands and preserves host state",
 });
 
 test("skips writing while Orca lock holds a live process", () => {
-  const fixture = createFixture({ experimentalWorktreeCardV2: true }, { lockPid: process.pid });
+  const fixture = createFixture({ experimentalWorktreeCardV2: false }, { lockPid: process.pid });
   try {
     const result = syncOrcaSettings({
       homeDir: fixture.homeDir,
@@ -132,7 +137,7 @@ test("skips writing while Orca lock holds a live process", () => {
       .get("settings");
     db.close();
     assert.equal(row.revision, 10);
-    assert.equal(JSON.parse(row.payload).experimentalWorktreeCardV2, true);
+    assert.equal(JSON.parse(row.payload).experimentalWorktreeCardV2, false);
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
   }
