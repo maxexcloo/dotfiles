@@ -27,7 +27,7 @@
   "window.density.layout": "compact",
   "window.openFilesInNewWindow": "on",
   "window.restoreWindows": "folders",
-  "workbench.colorTheme": "GitHub Dark High Contrast",
+  "workbench.colorTheme": "GitHub Dark Default",
   "workbench.editor.empty.hint": "hidden",
   "workbench.enableExperiments": false,
   "workbench.iconTheme": "vs-minimal",
