@@ -16,7 +16,14 @@ go fmt ./...
 ["fmt:mise"]
 description = "Format Mise Configuration"
 dir = "{{cwd}}"
-run = "mise fmt"
+run = '''
+for config in .config/mise.toml .config/mise/config.toml .mise.toml .mise/config.toml mise.toml mise/config.toml; do
+  if [ -f "$config" ]; then
+    exec mise fmt
+  fi
+done
+echo "No Mise configuration found; skipping."
+'''
 
 ["fmt:oxfmt"]
 description = "Format Project Files"
