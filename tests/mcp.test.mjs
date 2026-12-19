@@ -10,6 +10,7 @@ const execute = (args, input = "") =>
   execFileSync("chezmoi", [...base, ...args], { env, input, encoding: "utf8" });
 const inventory = JSON.parse(execute(["execute-template", "{{ .mcp | toJson }}"]));
 const origin = "https://managed.example";
+const homeDir = execute(["execute-template", "{{ .chezmoi.homeDir }}"]);
 const override = ["--override-data", JSON.stringify({ bifrost: { origin } })];
 const nest = (path, value) =>
   path.split(".").reduceRight((inner, key) => ({ [key]: inner }), value);
@@ -57,6 +58,9 @@ for (const [client, path, section] of [
         if (client === "OpenCode") assert.equal(servers[name].codemode, false);
       }
       assert.equal([servers.atuin.command].flat()[0], "atuin");
+      if (client === "Claude") {
+        assert.equal(result.projects[`${homeDir}/Scratch`].hasTrustDialogAccepted, true);
+      }
       if (existing) {
         if (client === "Antigravity") assert.equal(servers.home_assistant.serverUrl, undefined);
         assert.equal(result.unrelated, true);
@@ -85,6 +89,10 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
     const output = renderCli(JSON.stringify(config));
     const result = JSON.parse(output);
     assert.equal(result.$schema, "https://opencode.ai/v2/cli.json");
+    assert.equal(result.highlights, false);
+    assert.equal(result.attention.notifications, false);
+    assert.equal(result.attention.sound, false);
+    assert.equal(result.prompt.hints, false);
     assert.equal(result.tabs.mode, "off");
     assert.equal(result.session.sidebar, "hide");
     assert.equal(result.session.thinking, "hide");
@@ -101,43 +109,35 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
 const antigravityTemplate = "home/dot_gemini/antigravity-cli/modify_private_settings.json";
 const renderAntigravity = (input) =>
   execute(["execute-template", "--with-stdin", "--file", antigravityTemplate], input);
-const homeDir = execute(["execute-template", "{{ .chezmoi.homeDir }}"]);
-const osName = execute(["execute-template", "{{ .chezmoi.os }}"]);
 
-test("Antigravity CLI merges auto permissions and trusted workspaces without dropping existing entries", () => {
+test("Antigravity CLI sets always-proceed preferences, drops allowlists and trusts Scratch without home", () => {
   for (const existing of [false, true]) {
     const config = existing
       ? {
           agentMode: "default",
           allowNonWorkspaceAccess: true,
           model: "fixture",
+          notifications: true,
           permissions: {
             allow: ["mcp(*)", "command(git)"],
             deny: ["command(rm)"],
           },
-          trustedWorkspaces: ["/tmp/custom"],
+          trustedWorkspaces: [homeDir, "/tmp/custom"],
         }
       : {};
     const output = renderAntigravity(JSON.stringify(config));
     const result = JSON.parse(output);
     assert.equal(result.agentMode, undefined);
     assert.equal(result.allowNonWorkspaceAccess, undefined);
-    for (const rule of [
-      "mcp(*)",
-      "read_url(*)",
-      `write_file(${homeDir}/.cache)`,
-      `write_file(${homeDir}/.local/state)`,
-    ]) {
-      assert.equal(result.permissions.allow.filter((entry) => entry === rule).length, 1);
-    }
-    const macCache = `write_file(${homeDir}/Library/Caches)`;
-    assert.equal(result.permissions.allow.includes(macCache), osName === "darwin");
-    assert.ok(result.trustedWorkspaces.includes(homeDir));
+    assert.equal(result.notifications, undefined);
+    assert.equal(result.permissions, undefined);
+    assert.equal(result.toolPermission, "always-proceed");
+    assert.equal(result.showTips, false);
+    assert.equal(result.showFeedbackSurvey, false);
+    assert.equal(result.trustedWorkspaces.includes(homeDir), false);
     assert.ok(result.trustedWorkspaces.includes(`${homeDir}/Scratch`));
     if (existing) {
       assert.equal(result.model, "fixture");
-      assert.ok(result.permissions.allow.includes("command(git)"));
-      assert.deepEqual(result.permissions.deny, ["command(rm)"]);
       assert.ok(result.trustedWorkspaces.includes("/tmp/custom"));
     }
     assert.equal(renderAntigravity(output), output);

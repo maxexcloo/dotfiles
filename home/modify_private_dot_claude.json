@@ -1,8 +1,12 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
+{{- $workspaces := list (joinPath .chezmoi.homeDir "Scratch") -}}
 {{- range glob (joinPath .chezmoi.homeDir "Projects/*/.git") -}}
-{{- $config = setValueAtPath (list "projects" (dir .) "hasTrustDialogAccepted") true $config -}}
+{{- $workspaces = append $workspaces (dir .) -}}
+{{- end -}}
+{{- range $workspaces -}}
+{{- $config = setValueAtPath (list "projects" . "hasTrustDialogAccepted") true $config -}}
 {{- end -}}
 {{- $servers := get $config "mcpServers" | default dict -}}
 {{- range $name, $server := $servers -}}
