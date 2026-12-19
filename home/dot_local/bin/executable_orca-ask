@@ -22,8 +22,19 @@ fi
 
 header=""
 if [ "$#" -eq 1 ] && [ -f "$HOME/.agents/prompts/$1.md" ]; then
-  header=$1
-  prompt=$(printf '%s\n\n%s' 'Run as a standalone task. Leave this Orca session open for inspection.' "$(cat "$HOME/.agents/prompts/$1.md")")
+  prompt_file="$HOME/.agents/prompts/$1.md"
+  IFS= read -r first_line < "$prompt_file" || first_line=""
+  case "$first_line" in
+    '# '*)
+      header=${first_line#'# '}
+      body=$(awk 'NR == 1 { next } NR == 2 && $0 == "" { next } { print }' "$prompt_file")
+      ;;
+    *)
+      header=$1
+      body=$(cat "$prompt_file")
+      ;;
+  esac
+  prompt=$(printf '%s\n\n%s' 'Run as a standalone task. Leave this Orca session open for inspection.' "$body")
 elif [ "$#" -gt 0 ]; then
   prompt=$*
   header=$(printf '%s' "$prompt" | tr '\n' ' ')
