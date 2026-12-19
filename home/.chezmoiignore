@@ -6,6 +6,7 @@
 .config/systemd
 .config/traefik
 {{- else if eq $role "workstation" }}
+.chezmoiscripts/vscode-extensions.sh
 .config/containers/systemd/romm-streaming.container
 .config/mise/conf.d/macos.toml
 .config/mise/ios-review.json
@@ -14,6 +15,7 @@
 .config/services/onepassword-connect/compose.yaml
 .config/systemd/user/syncthingy.service
 .hammerspoon
+.local/bin/homeclaw-cli
 .local/bin/orca
 Backups
 Documents

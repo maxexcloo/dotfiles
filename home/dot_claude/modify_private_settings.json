@@ -1,10 +1,14 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
-{{- $preferences := dict "autoMemoryEnabled" false "enableArtifact" false "feedbackSurveyRate" 0 "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "spinnerTipsEnabled" false "theme" "auto" "tui" "fullscreen" -}}
+{{- $preferences := dict "autoMemoryEnabled" false "enableArtifact" false "feedbackSurveyRate" (int64 0) "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "skipWorkflowUsageWarning" true "spinnerTipsEnabled" false "theme" "auto" "tui" "fullscreen" -}}
 {{- $marketplace := dict "source" (dict "source" "directory" "path" (joinPath .chezmoi.workingTree ".." "agents")) -}}
+{{- $plugins := dict "agents@maxexcloo" true "frontend-design@claude-plugins-official" true -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{- $_ := set $plugins "swift-lsp@claude-plugins-official" true -}}
+{{- end -}}
 {{- $_ := set $preferences "attribution" (dict "commit" "" "pr" "") -}}
-{{- $_ := set $preferences "enabledPlugins" (dict "agents@maxexcloo" true "frontend-design@claude-plugins-official" true) -}}
+{{- $_ := set $preferences "enabledPlugins" $plugins -}}
 {{- $_ := set $preferences "env" (dict "DISABLE_AUTOUPDATER" "1") -}}
 {{- $_ := set $preferences "extraKnownMarketplaces" (dict "maxexcloo" $marketplace) -}}
 {{- $_ := set $preferences "pluginConfigs" (dict "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}

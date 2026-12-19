@@ -54,8 +54,14 @@ version = "1.4.314"
 DontWriteNetworkStores = true
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
+autohide = true
 autohide-time-modifier = 0.0
 contents-immutable = true
+enterMissionControlByTopWindowDrag = false
+expose-group-apps = false
+minimize-to-application = true
+mru-spaces = false
+orientation = "left"
 tilesize = 48
 
 [bootstrap.user]
@@ -79,5 +85,6 @@ run = '''
 mise self-update
 mise upgrade --global
 mise bootstrap packages upgrade
+mise bootstrap compose apply
 softwareupdate --install --all
 '''
