@@ -8,9 +8,6 @@ RUFF_CACHE_DIR = "{{xdg_cache_home}}/ruff"
 cache_prune_age = "1d"
 trusted_config_paths = ["~/.local/share/orca/workspaces", "~/Projects"]
 
-[settings.upgrade]
-prune_after = "0s"
-
 [tools]
 atuin = "latest"
 bat = "latest"
