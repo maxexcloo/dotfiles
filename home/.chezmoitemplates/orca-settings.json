@@ -41,6 +41,10 @@
   "terminalUseSeparateLightTheme": false,
   "windowBackgroundBlur": true,
   "windowMaterial": "blur",
+  "agentDefaultArgs": {
+    "antigravity": "--model gemini-4-neon-high",
+    "claude": "--model opus"
+  },
   "agentPermissionOverrides": {},
   "disabledTuiAgents": ["opencode2", "claude-agent-teams"],
   "nativeChatProviders": {},
