@@ -180,6 +180,11 @@ test("post redacts secrets in place and passes clean output through", () => {
     bearer.hookSpecificOutput.updatedToolOutput.stdout,
     'Authorization = "Bearer [REDACTED]"',
   );
+  const phrase = Array(24).fill("example").join(" ");
+  assert.equal(
+    JSON.parse(post(`atuin store rekey ${phrase}`)).hookSpecificOutput.updatedToolOutput.stdout,
+    "atuin store rekey [REDACTED]",
+  );
   assert.equal(post("nothing to see"), "");
   const mcp = (tool_response) =>
     run(
