@@ -1,13 +1,11 @@
 [check]
 description = "Run Applicable Shared Checks"
 depends = [
-  "check:actions",
-  "check:mise",
-  "check:oxfmt",
+  "check:base",
+  "check:go",
   "check:python",
   "check:shell",
-  "check:updates",
-  "check:whitespace",
+  "test:go",
   "test:python",
 ]
 
@@ -21,6 +19,34 @@ if [ ! -d .github/workflows ]; then
 fi
 # Actionlint does not recognise native concurrency queues yet.
 actionlint -ignore 'unexpected key "queue" for "concurrency" section'
+'''
+
+["check:base"]
+description = "Run Base Repository Checks"
+depends = [
+  "check:actions",
+  "check:mise",
+  "check:oxfmt",
+  "check:updates",
+  "check:whitespace",
+]
+
+["check:go"]
+description = "Vet Go & Check Formatting"
+dir = "{{cwd}}"
+run = '''
+set -eu
+if [ -z "$(git ls-files -- '*.go')" ]; then
+  echo "No Go files found; skipping."
+  exit 0
+fi
+go vet ./...
+unformatted=$(git ls-files -z -- '*.go' | xargs -0 gofmt -l)
+if [ -n "$unformatted" ]; then
+  echo "Files require gofmt:"
+  echo "$unformatted"
+  exit 1
+fi
 '''
 
 ["check:mise"]

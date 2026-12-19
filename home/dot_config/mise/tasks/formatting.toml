@@ -1,6 +1,17 @@
 [fmt]
 description = "Run Applicable Shared Formatters"
-depends = ["fmt:mise", "fmt:oxfmt", "fmt:python"]
+depends = ["fmt:go", "fmt:mise", "fmt:oxfmt", "fmt:python"]
+
+["fmt:go"]
+description = "Format Go Code"
+dir = "{{cwd}}"
+run = '''
+if [ -z "$(git ls-files -- '*.go')" ]; then
+  echo "No Go files found; skipping."
+  exit 0
+fi
+go fmt ./...
+'''
 
 ["fmt:mise"]
 description = "Format Mise Configuration"
