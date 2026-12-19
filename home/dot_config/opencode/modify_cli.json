@@ -8,6 +8,8 @@
 {{- $config = setValueAtPath (list "session" "sidebar") "hide" $config -}}
 {{- $config = setValueAtPath (list "session" "thinking") "hide" $config -}}
 {{- $config = setValueAtPath (list "tabs" "mode") "off" $config -}}
+{{- $config = setValueAtPath (list "theme" "mode") "system" $config -}}
+{{- $config = setValueAtPath (list "theme" "name") "system" $config -}}
 {{- if deepEqual $original $config -}}
 {{ .chezmoi.stdin -}}
 {{- else -}}

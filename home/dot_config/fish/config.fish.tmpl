@@ -11,11 +11,13 @@ else
 end
 fish_add_path $HOME/.local/bin
 
+set -gx BAT_THEME ansi
 set -gx EDITOR nano
 set -gx FZF_CTRL_R_COMMAND ""
 set -gx FZF_CTRL_T_COMMAND "fd --exclude .git --hidden --type f"
 set -gx FZF_CTRL_T_OPTS "--preview 'bat --color=always -- {}'"
 set -gx FZF_DEFAULT_COMMAND $FZF_CTRL_T_COMMAND
+set -gx FZF_DEFAULT_OPTS "--color=16"
 set -gx LESSHISTFILE /dev/null
 set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
 

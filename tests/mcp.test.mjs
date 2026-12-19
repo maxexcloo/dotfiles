@@ -83,7 +83,7 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
       ? {
           plugins: ["file:///fixture/tui.js"],
           tabs: { mode: "on", scope: "cwd" },
-          theme: { mode: "system", name: "fixture" },
+          theme: { mode: "dark", name: "fixture" },
         }
       : {};
     const output = renderCli(JSON.stringify(config));
@@ -94,13 +94,13 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
     assert.equal(result.attention.sound, false);
     assert.equal(result.prompt.hints, false);
     assert.equal(result.tabs.mode, "off");
+    assert.deepEqual(result.theme, { mode: "system", name: "system" });
     assert.equal(result.session.sidebar, "hide");
     assert.equal(result.session.thinking, "hide");
     assert.equal(result.session.image_preview, undefined);
     if (existing) {
       assert.equal(result.tabs.scope, "cwd");
       assert.deepEqual(result.plugins, config.plugins);
-      assert.deepEqual(result.theme, config.theme);
     }
     assert.equal(renderCli(output), output);
   }
