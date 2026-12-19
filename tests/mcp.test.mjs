@@ -14,24 +14,12 @@ const override = ["--override-data", JSON.stringify({ bifrost: { origin } })];
 const nest = (path, value) =>
   path.split(".").reduceRight((inner, key) => ({ [key]: inner }), value);
 const dig = (path, value) => path.split(".").reduce((inner, key) => inner[key], value);
-const convert = (input, expression) =>
-  execute(["execute-template", "--with-stdin", expression], input);
 
-for (const [client, path, section, credential] of [
-  ["Antigravity", "home/dot_gemini/config/modify_private_mcp_config.json", "mcpServers", "headers"],
-  ["Claude", "home/modify_private_dot_claude.json", "mcpServers", "headers"],
-  ["Codex", "home/private_dot_codex/modify_private_config.toml", "mcp_servers", "http_headers"],
-  ["OpenCode", "home/dot_config/opencode/modify_private_opencode.json", "mcp.servers", "headers"],
-  ["Pi", "home/dot_pi/agent/modify_private_mcp.json", "mcpServers", "headers"],
+for (const [client, path, section] of [
+  ["Antigravity", "home/dot_gemini/config/modify_private_mcp_config.json", "mcpServers"],
+  ["Claude", "home/modify_private_dot_claude.json", "mcpServers"],
+  ["OpenCode", "home/dot_config/opencode/modify_private_opencode.json", "mcp.servers"],
 ]) {
-  const encode = (value) =>
-    client === "Codex"
-      ? convert(JSON.stringify(value), "{{ .chezmoi.stdin | fromJson | toToml }}")
-      : JSON.stringify(value);
-  const decode = (value) =>
-    JSON.parse(
-      client === "Codex" ? convert(value, "{{ .chezmoi.stdin | fromToml | toJson }}") : value,
-    );
   const render = (input) =>
     execute([...override, "execute-template", "--with-stdin", "--file", path], input);
 
@@ -60,19 +48,19 @@ for (const [client, path, section, credential] of [
             }),
           }
         : {};
-      const output = render(encode(config));
-      const result = decode(output);
+      const output = render(JSON.stringify(config));
+      const result = JSON.parse(output);
       const servers = dig(section, result);
       for (const [name, path] of Object.entries(inventory)) {
         assert.equal(servers[name].url, origin + path);
-        assert.match(servers[name][credential].Authorization, /^Bearer \S/);
+        assert.match(servers[name].headers.Authorization, /^Bearer \S/);
         if (client === "OpenCode") assert.equal(servers[name].codemode, false);
       }
       assert.equal([servers.atuin.command].flat()[0], "atuin");
       if (existing) {
         if (client === "Antigravity") assert.equal(servers.home_assistant.serverUrl, undefined);
         assert.equal(result.unrelated, true);
-        assert.equal(servers.home_assistant.timeout, client === "Pi" ? 15 : 12);
+        assert.equal(servers.home_assistant.timeout, 12);
         assert.deepEqual(servers.foreign, foreign);
         assert.equal(servers.stale, undefined);
       }

@@ -3,7 +3,26 @@ import { Model, Plugin, Provider } from "@opencode/plugin";
 const apiKey = {{ includeTemplate "bifrost-key" "opencode" | toJson }};
 const baseURL = {{ printf "%s%s" .bifrost.origin .bifrost.inferencePath | toJson }};
 const providerID = Provider.ID.make("bifrost");
-{{ includeTemplate "bifrost-catalogue" (dict "bifrost" .bifrost "typed" false) -}}
+const hidden = /^({{ join "|" .bifrost.hiddenProviders }})\//;
+const media = /-({{ join "|" .bifrost.mediaModels }})\b/;
+// Bifrost prices in USD per token. OpenCode uses USD per million tokens.
+const perMillion = (value = "0") => Number(value) * 1_000_000;
+const normaliseCatalogue = (data) =>
+  data
+    .filter((entry) => !hidden.test(entry.id) && !media.test(entry.id))
+    .map((entry) => ({
+      id: entry.id,
+      name: entry.name ?? entry.normalized_name ?? entry.id,
+      contextWindow: entry.context_length ?? (entry.id.startsWith("local/") ? {{ .bifrost.localContext }} : {{ .bifrost.defaultContext }}),
+      maxOutputTokens: entry.max_output_tokens,
+      hasPricing: Boolean(entry.pricing),
+      cost: {
+        input: perMillion(entry.pricing?.prompt),
+        output: perMillion(entry.pricing?.completion),
+        cacheRead: perMillion(entry.pricing?.input_cache_read),
+        cacheWrite: perMillion(entry.pricing?.input_cache_write),
+      },
+    }));
 
 const load = async () => {
   const response = await fetch(`${baseURL}/models`, {

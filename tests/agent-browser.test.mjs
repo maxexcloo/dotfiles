@@ -47,14 +47,6 @@ test("native user applications follow Homelab endpoints and host membership", ()
           scheme: "https",
           url: "https://browser.example.test",
         },
-        "mercury/dsh": {
-          machine: "mercury",
-          hostname: "dsh.example.test",
-          hostnames: ["dsh.example.test", "code.example.test"],
-          port: 443,
-          scheme: "https",
-          url: "https://dsh.example.test",
-        },
         "mercury/syncthing": {
           machine: "mercury",
           hostname: "sync.example.test",
@@ -71,11 +63,10 @@ test("native user applications follow Homelab endpoints and host membership", ()
       ["linux", "mars"],
       ["linux", "unknown"],
     ]) {
-      const runsDsh = platform === "linux" && hostname.startsWith("Mercury");
       const destination = join(temp, hostname);
       const directory = join(destination, ".agent-browser");
       mkdirSync(directory, { recursive: true });
-      for (const parent of ["containers", "dsh", "mise/conf.d", "services", "systemd"])
+      for (const parent of ["containers", "mise/conf.d", "services", "systemd"])
         mkdirSync(join(destination, ".config", parent), { recursive: true });
       const target = join(directory, "config.json");
       const existing = {
@@ -110,14 +101,12 @@ test("native user applications follow Homelab endpoints and host membership", ()
               services: {
                 "agent-browser": { port: 14848 },
                 browserless: { port: 19222 },
-                dsh: { port: 13080 },
                 syncthing: { port: 18384 },
                 traefik: { port: 18443 },
               },
             }),
             "apply",
             ...(isWorkstation ? [directory, join(destination, ".config/services")] : []),
-            ...(platform === "linux" && isWorkstation ? [join(destination, ".config/dsh")] : []),
             join(destination, ".config/mise/conf.d"),
             ...(platform === "darwin"
               ? []
@@ -145,10 +134,6 @@ test("native user applications follow Homelab endpoints and host membership", ()
         destination,
         ".config/containers/systemd/browserless.container",
       );
-      const dsh = join(destination, ".config/systemd/user/dsh.service");
-      assert.equal(existsSync(join(destination, ".config/dsh/bifrost.yaml")), runsDsh);
-      assert.equal(existsSync(join(destination, ".config/dsh/fnox.toml")), runsDsh);
-      assert.equal(existsSync(join(destination, ".config/mise/conf.d/dsh.toml")), runsDsh);
       const proxy = join(destination, ".config/containers/systemd/traefik.container");
       const streaming = join(destination, ".config/containers/systemd/romm-streaming.container");
       assert.equal(existsSync(streaming), platform === "linux" && hostname === "mars");
@@ -175,16 +160,10 @@ test("native user applications follow Homelab endpoints and host membership", ()
         assert.equal(browserless.environment.HOST, "127.0.0.1");
         assert.equal(browserless.environment.PORT, "19222");
         assert.equal(existsSync(browserlessQuadlet), false);
-        assert.equal(existsSync(dsh), false);
         assert.equal(existsSync(proxy), false);
       } else if (hostname.startsWith("Mercury")) {
         assert.deepEqual(actual, { timeout: 5000, cdp: "ws://127.0.0.1:19222/chromium" });
         assert.equal(statSync(target).mode & 0o777, 0o600);
-        const unit = readFileSync(dsh, "utf8");
-        assert.match(
-          unit,
-          /--port 13080 --public-url https:\/\/dsh.example.test\/ --trusted-host dsh.example.test --trusted-host code.example.test/,
-        );
         assert.match(
           readFileSync(join(destination, ".config/systemd/user/agent-browser.service"), "utf8"),
           /--port 14848 --allowed-origins https:\/\/browser.example.test/,
@@ -192,18 +171,13 @@ test("native user applications follow Homelab endpoints and host membership", ()
         assert.match(readFileSync(browserlessQuadlet, "utf8"), /Environment=PORT=19222/);
         assert.equal(existsSync(browserlessCompose), false);
         const agents = join(destination, ".config/systemd/user/default.target.d/agents.conf");
-        assert.match(readFileSync(agents, "utf8"), /Wants=agent-browser.service dsh.service/);
+        assert.match(readFileSync(agents, "utf8"), /^Wants=agent-browser\.service$/m);
         const routes = yaml(join(destination, ".config/traefik/routes.yaml")).http;
-        assert.deepEqual(Object.keys(routes.routers), ["agent-browser", "dsh", "syncthing"]);
+        assert.deepEqual(Object.keys(routes.routers), ["agent-browser", "syncthing"]);
         for (const router of Object.values(routes.routers)) {
           assert.deepEqual(router.entryPoints, ["websecure"]);
         }
-        assert.equal(
-          routes.routers.dsh.rule,
-          "Host(`dsh.example.test`) || Host(`code.example.test`)",
-        );
         assert.equal(routes.routers["agent-browser"].rule, "Host(`browser.example.test`)");
-        assert.equal(routes.services.dsh.loadBalancer.servers[0].url, "http://127.0.0.1:13080");
         assert.equal(
           routes.services["agent-browser"].loadBalancer.servers[0].url,
           "http://127.0.0.1:14848",
@@ -224,8 +198,8 @@ test("native user applications follow Homelab endpoints and host membership", ()
           readFileSync(join(destination, ".config/containers/systemd/traefik.container"), "utf8"),
           /Volume=%h\/.config\/traefik:\/etc\/traefik:ro,Z/,
         );
-        apply({ "mercury/dsh": inventory.services["mercury/dsh"] });
-        assert.match(readFileSync(agents, "utf8"), /^Wants=dsh\.service$/m);
+        apply({ "mercury/syncthing": inventory.services["mercury/syncthing"] });
+        assert.equal(existsSync(agents), false);
         assert.equal(existsSync(browserlessQuadlet), false);
         assert.equal(
           existsSync(join(destination, ".config/systemd/user/agent-browser.service")),
@@ -233,15 +207,11 @@ test("native user applications follow Homelab endpoints and host membership", ()
         );
         assert.deepEqual(JSON.parse(readFileSync(target, "utf8")), { timeout: 5000 });
         const routesPath = join(destination, ".config/traefik/routes.yaml");
-        assert.deepEqual(Object.keys(yaml(routesPath).http.routers), ["dsh"]);
+        assert.deepEqual(Object.keys(yaml(routesPath).http.routers), ["syncthing"]);
         assert.equal(existsSync(proxy), true);
         apply({});
         for (const path of [
           agents,
-          dsh,
-          join(destination, ".config/dsh/bifrost.yaml"),
-          join(destination, ".config/dsh/fnox.toml"),
-          join(destination, ".config/mise/conf.d/dsh.toml"),
           proxy,
           routesPath,
           join(destination, ".config/traefik/traefik.yaml"),
@@ -250,7 +220,6 @@ test("native user applications follow Homelab endpoints and host membership", ()
         }
       } else {
         assert.deepEqual(actual, existing);
-        assert.equal(existsSync(dsh), false);
         assert.equal(existsSync(proxy), hostname === "mars");
         if (hostname === "mars") {
           const routes = yaml(join(destination, ".config/traefik/routes.yaml")).http;
