@@ -1,0 +1,5 @@
+{{- $workspaces := list (joinPath .chezmoi.homeDir "Scratch") -}}
+{{- range glob (joinPath .chezmoi.homeDir "Projects/*/.git") -}}
+{{- $workspaces = append $workspaces (dir .) -}}
+{{- end -}}
+{{- $workspaces | toJson -}}

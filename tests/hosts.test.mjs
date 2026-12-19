@@ -70,6 +70,20 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
   });
   assert.match(macExternals, /\.agents\/skills/);
   assert.doesNotMatch(macExternals, /AppImages\//);
+
+  const macEntries = managed({ chezmoi: { os: "darwin", hostname: "macbook-pro" } });
+  assert.ok(macEntries.includes(".local/bin/homeclaw-cli"));
+  assert.ok(macEntries.includes(".chezmoiscripts/vscode-extensions.sh"));
+
+  const linuxWorkstationEntries = managed({
+    chezmoi: { os: "linux", hostname: "mercury" },
+    homelabInventory: {
+      machines: { mercury: { platform: "ucore", type: "workstation" } },
+      services: {},
+    },
+  });
+  assert.equal(linuxWorkstationEntries.includes(".local/bin/homeclaw-cli"), false);
+  assert.equal(linuxWorkstationEntries.includes(".chezmoiscripts/vscode-extensions.sh"), false);
 });
 
 test("non-workstation ucore hosts get only the minimal base without Connect, agents or gaming units", () => {

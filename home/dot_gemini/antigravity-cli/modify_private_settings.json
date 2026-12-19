@@ -14,11 +14,7 @@
 {{- $trusted = append $trusted . -}}
 {{- end -}}
 {{- end -}}
-{{- $workspaces := list (joinPath .chezmoi.homeDir "Scratch") -}}
-{{- range glob (joinPath .chezmoi.homeDir "Projects/*/.git") -}}
-{{- $workspaces = append $workspaces (dir .) -}}
-{{- end -}}
-{{- range $workspaces -}}
+{{- range (includeTemplate "trusted-workspaces" . | fromJson) -}}
 {{- if not (has . $trusted) -}}
 {{- $trusted = append $trusted . -}}
 {{- end -}}
