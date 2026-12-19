@@ -1,4 +1,0 @@
-{{- if hasKey (includeTemplate "homelab-services" . | fromJson) "dsh" -}}
-[tools]
-"npm:@deepseek-ai/dsh" = "latest"
-{{ end -}}

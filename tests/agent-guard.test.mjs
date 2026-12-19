@@ -32,10 +32,10 @@ test("pre blocks dotenv files but not code that reads the environment", () => {
 test("pre blocks agent configs that hold credentials but not their chezmoi sources", () => {
   const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
   for (const command of [
-    "chezmoi cat ~/.codex/config.toml | grep -A2 actual_budget",
+    "chezmoi cat ~/.claude.json | grep -A2 actual_budget",
     "grep -n mcp ~/.config/opencode/opencode.json",
     "jq .mcpServers ~/.claude.json",
-    'cat < "$HOME/.codex/config.toml"',
+    'cat < "$HOME/.config/opencode/opencode.json"',
     'echo "$(cat ~/.claude.json)"',
     "bash -lc 'cat ~/.claude.json'",
     "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
@@ -43,12 +43,12 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
   ])
     assert.throws(() => pre(command), { status: 2 }, command);
   for (const command of [
-    "cat home/private_dot_codex/modify_private_config.toml",
+    "cat home/dot_config/opencode/modify_private_opencode.json",
     "jq .hooks ~/.claude/settings.json",
-    "ls -l ~/.codex/config.toml",
-    "cat <<'EOF'\ncat ~/.codex/config.toml\nprintenv\nEOF",
-    "bash -lc 'ls ~/.codex/config.toml'",
-    "jq 'select(.path == \"~/.codex/config.toml\")' /tmp/example.json",
+    "ls -l ~/.config/opencode/opencode.json",
+    "cat <<'EOF'\ncat ~/.config/opencode/opencode.json\nprintenv\nEOF",
+    "bash -lc 'ls ~/.config/opencode/opencode.json'",
+    "jq 'select(.path == \"~/.config/opencode/opencode.json\")' /tmp/example.json",
     "jq '.env' /tmp/example.json",
     "rg -n -F '~/.claude.json' home",
     "cat .env.example",
@@ -168,17 +168,16 @@ test("post redacts secrets in place and passes clean output through", () => {
     'Authorization = "Bearer [REDACTED]"',
   );
   assert.equal(post("nothing to see"), "");
-  const mcp = (agent, tool_response) =>
-    run(["post", agent], JSON.stringify({ tool_name: "mcp__home_assistant__call", tool_response }));
+  const mcp = (tool_response) =>
+    run(
+      ["post", "claude"],
+      JSON.stringify({ tool_name: "mcp__home_assistant__call", tool_response }),
+    );
   const content = [{ type: "text", text: JSON.stringify({ password: token, schedule: "daily" }) }];
-  assert.deepEqual(JSON.parse(mcp("claude", content)).hookSpecificOutput.updatedMCPToolOutput, [
+  assert.deepEqual(JSON.parse(mcp(content)).hookSpecificOutput.updatedMCPToolOutput, [
     { type: "text", text: '{"password":"[REDACTED]","schedule":"daily"}' },
   ]);
-  const codex = JSON.parse(mcp("codex", content));
-  assert.equal(codex.decision, "block");
-  assert.match(codex.reason, /"password":"\[REDACTED\]"/);
-  assert.doesNotMatch(codex.reason, new RegExp(token));
-  assert.equal(mcp("claude", { result: "nothing to see" }), "");
+  assert.equal(mcp({ result: "nothing to see" }), "");
 });
 
 test("output is withheld when gitleaks cannot scan it", () => {
@@ -197,79 +196,77 @@ test("output is withheld when gitleaks cannot scan it", () => {
 });
 
 const source = fileURLToPath(new URL("..", import.meta.url));
-for (const [agent, path, matcher, postMatcher] of [
-  ["codex", ".codex/hooks.json", "Bash", ".*"],
-  ["claude", ".claude/settings.json", "Bash|Read|Grep", ".*"],
-]) {
-  test(`${agent} manages only its guard commands in hook groups`, (t) => {
-    const destination = mkdtempSync(join(tmpdir(), "agent-guard-apply-"));
-    t.after(() => rmSync(destination, { force: true, recursive: true }));
-    const target = join(destination, path);
-    mkdirSync(dirname(target));
-    const apply = () => {
-      execFileSync(
-        "chezmoi",
-        [
-          "--source",
-          source,
-          "--destination",
-          destination,
-          "--config",
-          "/dev/null",
-          "--config-format",
-          "toml",
-          "--cache",
-          join(destination, "cache"),
-          "--persistent-state",
-          join(destination, "state.boltdb"),
-          "--override-data",
-          JSON.stringify({ chezmoi: { os: "darwin" } }),
-          "apply",
-          "--exclude",
-          "externals",
-          target,
-        ],
-        { stdio: "pipe" },
-      );
-      return readFileSync(target, "utf8");
-    };
-    const command = (value) => ({ type: "command", command: value });
-    const pre = command("$HOME/.agents/hooks/agent-guard pre");
-    const post = command(`$HOME/.agents/hooks/agent-guard post ${agent}`);
-    const separate = {
-      matcher: "Bash",
-      hooks: [command("$HOME/.agents/hooks/agent-guard-metrics")],
-    };
-    const mixed = {
-      matcher: "Read",
-      hooks: [
-        command("echo before"),
-        pre,
-        { type: "prompt", prompt: "Check the result" },
-        command("echo after"),
+test("claude manages only its guard commands in hook groups", (t) => {
+  const path = ".claude/settings.json";
+  const matcher = "Bash|Read|Grep";
+  const postMatcher = ".*";
+  const destination = mkdtempSync(join(tmpdir(), "agent-guard-apply-"));
+  t.after(() => rmSync(destination, { force: true, recursive: true }));
+  const target = join(destination, path);
+  mkdirSync(dirname(target));
+  const apply = () => {
+    execFileSync(
+      "chezmoi",
+      [
+        "--source",
+        source,
+        "--destination",
+        destination,
+        "--config",
+        "/dev/null",
+        "--config-format",
+        "toml",
+        "--cache",
+        join(destination, "cache"),
+        "--persistent-state",
+        join(destination, "state.boltdb"),
+        "--override-data",
+        JSON.stringify({ chezmoi: { os: "darwin" } }),
+        "apply",
+        "--exclude",
+        "externals",
+        target,
       ],
-    };
-    const stop = [{ hooks: [command("$HOME/.agents/hooks/cleanup")] }];
-    writeFileSync(
-      target,
-      JSON.stringify({
-        hooks: {
-          PreToolUse: [separate, mixed, { matcher, hooks: [pre] }],
-          PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
-          Stop: stop,
-        },
-      }),
+      { stdio: "pipe" },
     );
-    const output = apply();
-    assert.deepEqual(JSON.parse(output).hooks, {
-      PreToolUse: [
-        { matcher, hooks: [pre] },
-        separate,
-        { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook !== pre) },
-      ],
-      PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
-      Stop: stop,
-    });
-    assert.equal(apply(), output);
+    return readFileSync(target, "utf8");
+  };
+  const command = (value) => ({ type: "command", command: value });
+  const pre = command("$HOME/.agents/hooks/agent-guard pre");
+  const post = command("$HOME/.agents/hooks/agent-guard post claude");
+  const separate = {
+    matcher: "Bash",
+    hooks: [command("$HOME/.agents/hooks/agent-guard-metrics")],
+  };
+  const mixed = {
+    matcher: "Read",
+    hooks: [
+      command("echo before"),
+      pre,
+      { type: "prompt", prompt: "Check the result" },
+      command("echo after"),
+    ],
+  };
+  const stop = [{ hooks: [command("$HOME/.agents/hooks/cleanup")] }];
+  writeFileSync(
+    target,
+    JSON.stringify({
+      hooks: {
+        PreToolUse: [separate, mixed, { matcher, hooks: [pre] }],
+        PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
+        Stop: stop,
+      },
+    }),
+  );
+  const output = apply();
+  assert.deepEqual(JSON.parse(output).hooks, {
+    PreToolUse: [
+      { matcher, hooks: [pre] },
+      separate,
+      { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook !== pre) },
+    ],
+    PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
+    Stop: stop,
   });
-}
+  assert.equal(apply(), output);
+});

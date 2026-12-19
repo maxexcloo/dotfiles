@@ -2,7 +2,6 @@
 # Agent hook that blocks secret-revealing tool calls and redacts secrets from output.
 #   pre [antigravity]  PreToolUse JSON on stdin; deny JSON for Antigravity, exit 2 otherwise
 #   post claude   Claude Code PostToolUse JSON on stdin; replaces output that held a secret
-#   post codex    Codex PostToolUse JSON on stdin; replaces output that held a secret
 #   redact        plain text on stdin; prints it with secrets replaced
 # Output that gitleaks cannot scan is withheld rather than passed through.
 set -euo pipefail
@@ -69,27 +68,24 @@ case "${1:-}" in
     fi
     ;;
   post)
-    case "${2:-}" in
-      claude | codex) ;;
-      *) echo "usage: agent-guard post claude|codex" >&2; exit 64 ;;
-    esac
+    if [ "${2:-}" != claude ]; then
+      echo "usage: agent-guard post claude" >&2
+      exit 64
+    fi
     # Scan every string in the result, then rewrite each one so the result keeps its shape.
     text=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$input")
     scanned=true
     found=$(secrets <<<"$text") || { scanned=false; found="[]"; }
     [ "$scanned" = false ] || [ "$found" != "[]" ] || exit 0
     # shellcheck disable=SC2016 # jq variables, not shell
-    jq -c --arg agent "$2" --argjson scanned "$scanned" --argjson secrets "$found" --arg withheld "$withheld" '
+    jq -c --argjson scanned "$scanned" --argjson secrets "$found" --arg withheld "$withheld" '
       def scrub: if $scanned then reduce $secrets[] as $secret (.; split($secret) | join("[REDACTED]")) else $withheld end;
       (if $scanned then "agent-guard redacted a secret from this output; tell the user to rotate it."
         else "agent-guard could not scan this output for secrets, so it withheld it; tell the user to check gitleaks." end) as $note |
-      if $agent == "claude" then
-        {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $note,
-          (if (.tool_name // "") | startswith("mcp__") then "updatedMCPToolOutput" else "updatedToolOutput" end):
-            (.tool_response | walk(if type == "string" then scrub else . end))}}
-      else {decision: "block", reason: ($note + "\n\n" + ([.tool_response | .. | strings | scrub] | join("\n")))}
-      end' <<<"$input"
+      {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $note,
+        (if (.tool_name // "") | startswith("mcp__") then "updatedMCPToolOutput" else "updatedToolOutput" end):
+          (.tool_response | walk(if type == "string" then scrub else . end))}}' <<<"$input"
     ;;
   redact) redact <<<"$input" || true ;;
-  *) echo "usage: agent-guard pre | post claude|codex | redact" >&2; exit 64 ;;
+  *) echo "usage: agent-guard pre | post claude | redact" >&2; exit 64 ;;
 esac

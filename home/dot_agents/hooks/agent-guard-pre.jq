@@ -1,5 +1,5 @@
 def protected_names:
-  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.kube/config|\\.talos/config|\\.codex/config\\.toml|opencode/opencode\\.json";
+  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.kube/config|\\.talos/config|opencode/opencode\\.json";
 
 def protected_path:
   (type == "string") and

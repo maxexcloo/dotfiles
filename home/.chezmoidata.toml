@@ -43,10 +43,6 @@ port = 8080
 # renovate: datasource=docker depName=1password/connect-api
 version = "1.8.5"
 
-[services.dsh]
-port = 3080
-scheme = "http"
-
 [services.punktfunk]
 port = 47992
 scheme = "https"

@@ -1,8 +1,6 @@
 {
   "chat.agentHost.allowSignedOutWhenUsable": true,
-  "chat.agentHost.codexAgent.enabled": true,
   "chat.agentsControl.enabled": "compact",
-  "chat.editor.codex.preferAgentHost": true,
   "diffEditor.ignoreTrimWhitespace": false,
   "editor.fontFamily": "'Hack Nerd Font Mono'",
   "editor.fontSize": 14,

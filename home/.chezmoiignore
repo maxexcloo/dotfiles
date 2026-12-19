@@ -1,8 +1,6 @@
 {{- $role := includeTemplate "host-role" . -}}
 {{- if eq .chezmoi.os "darwin" }}
 .config/containers
-.config/dsh
-.config/mise/conf.d/dsh.toml
 .config/mise/conf.d/linux.toml
 .config/services/onepassword-connect/*.container
 .config/systemd
