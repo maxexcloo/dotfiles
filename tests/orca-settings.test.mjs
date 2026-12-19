@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { syncOrcaSettings } from "../home/.chezmoiscripts/run_after_orca-settings.mjs";
+import { syncOrcaSettings } from "../scripts/orca-sync.mjs";
 
 const createFixture = (initialSettings, { prompts = {}, lockPid = null } = {}) => {
   const root = mkdtempSync(join(tmpdir(), "orca-settings-test-"));

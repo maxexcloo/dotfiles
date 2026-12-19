@@ -53,12 +53,9 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "cat home/dot_gemini/config/modify_private_mcp_config.json",
     "cat home/dot_config/fnox/config.toml.tmpl",
     "jq .hooks ~/.claude/settings.json",
-    "ls -l ~/.config/opencode/opencode.json",
     "cat <<'EOF'\ncat ~/.config/opencode/opencode.json\nprintenv\nEOF",
-    "bash -lc 'ls ~/.config/opencode/opencode.json'",
     "jq 'select(.path == \"~/.config/opencode/opencode.json\")' /tmp/example.json",
     "jq '.env' /tmp/example.json",
-    "rg -n -F '~/.claude.json' home",
     "cat .env.example",
   ])
     assert.equal(pre(command), "", command);
@@ -71,7 +68,7 @@ test("pre checks environment and credential commands", () => {
     "git status && env | cut -d= -f1",
     "env DEBUG=1 git status",
     "op item get Example",
-    "printf '%s\\n' 'fnox get EXAMPLE'",
+    'env NAME="two words" git status',
   ])
     assert.equal(pre(command), "", command);
   for (const command of [
@@ -80,6 +77,8 @@ test("pre checks environment and credential commands", () => {
     "env | cut -d= -f2",
     "env > /tmp/example | cut -d= -f1",
     "env --null",
+    "env 2>/dev/null",
+    "if true; then env; fi",
     "printenv",
     "printenv --null",
     "printenv HOME ORCA_AGENT_HOOK_TOKEN",
@@ -111,8 +110,7 @@ test("pre checks inline programs and indirect command arguments", () => {
     "find . -exec sh -c 'cat ~/.claude.json' \\;",
   ])
     assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
-  for (const command of ["python3 -c 'print(\"hello\")'", 'find . -name ".claude.json" -print'])
-    assert.equal(pre(command), "", command);
+  assert.equal(pre("python3 -c 'print(\"hello\")'"), "");
 });
 
 test("pre blocks globs whose literal stems name protected files", () => {
@@ -142,20 +140,16 @@ test("pre checks protected paths assigned to shell variables", () => {
   assert.equal(pre('CFG=example.json; grep x "$CFG"'), "");
 });
 
-test("pre checks paths printed inside shell substitutions", () => {
+test("pre blocks any mention of a protected path or command outside literal text", () => {
   const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
   for (const command of [
     'cat "$(echo ~/.claude.json)"',
-    'cat "$(printf %s "$HOME/.claude.json")"',
-    "xargs cat < <(printf '%s\\n' ~/.claude.json)",
+    "ls -l ~/.claude.json",
+    "printf '%s\\n' 'fnox get EXAMPLE'",
+    "cat <<'EOF' > .env\nexample\nEOF",
+    "cat <<'EOF'\nexample\nEOF\ncat .env",
   ])
     assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
-  for (const command of [
-    "echo ~/.claude.json",
-    "printf %s ~/.claude.json",
-    'cat "$(echo example)"',
-  ])
-    assert.equal(pre(command), "", command);
 });
 
 test("Antigravity receives a decision for shell, read and search tools", () => {

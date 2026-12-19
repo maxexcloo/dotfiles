@@ -45,20 +45,9 @@ const resolveDataDir = (homeDir) => {
   return join(homeDir, ".orca");
 };
 
-const resolveSettingsPath = () => {
-  if (process.env.CHEZMOI_SOURCE_DIR) {
-    return join(process.env.CHEZMOI_SOURCE_DIR, ".chezmoitemplates", "orca-settings.json");
-  }
-  if (process.env.CHEZMOI_WORKING_TREE) {
-    return join(
-      process.env.CHEZMOI_WORKING_TREE,
-      "home",
-      ".chezmoitemplates",
-      "orca-settings.json",
-    );
-  }
-  return fileURLToPath(new URL("../.chezmoitemplates/orca-settings.json", import.meta.url));
-};
+const defaultSettingsPath = fileURLToPath(
+  new URL("../home/.chezmoitemplates/orca-settings.json", import.meta.url),
+);
 
 const loadQuickCommands = (promptsDir) => {
   if (!existsSync(promptsDir)) return null;
@@ -97,7 +86,7 @@ const isOrcaRunning = (dataDir) => {
 export const buildDesiredSettings = ({
   homeDir = homedir(),
   promptsDir = join(homeDir, ".agents", "prompts"),
-  settingsPath = resolveSettingsPath(),
+  settingsPath = defaultSettingsPath,
 } = {}) => {
   const desired = JSON.parse(readFileSync(settingsPath, "utf8"));
   desired.workspaceDir = join(homeDir, ".local", "share", "orca", "workspaces");
@@ -112,7 +101,7 @@ export const syncOrcaSettings = ({
   homeDir = homedir(),
   dataDir = resolveDataDir(homeDir),
   promptsDir = join(homeDir, ".agents", "prompts"),
-  settingsPath = resolveSettingsPath(),
+  settingsPath = defaultSettingsPath,
   now = Date.now,
 } = {}) => {
   const dbPath = join(dataDir, "profiles", "local-default", "profile-state.db");
@@ -196,9 +185,15 @@ if (isDirectExecution()) {
     console.log(
       `Synced ${result.changedKeys.length} Orca setting(s): ${result.changedKeys.join(", ")}.`,
     );
-  } else if (result.status === "running") {
-    console.warn(
-      `Orca is running; skipped syncing ${result.changedKeys.length} drifted setting(s): ${result.changedKeys.join(", ")}. Quit Orca or stop orca-serve, then re-run chezmoi apply.`,
+  } else if (result.status === "unchanged") {
+    console.log("Orca settings are already in sync.");
+  } else if (result.status === "missing") {
+    console.error("No Orca settings found; open Orca once, then re-run mise run orca:sync.");
+    process.exitCode = 1;
+  } else {
+    console.error(
+      `Orca is running; did not sync ${result.changedKeys.length} drifted setting(s): ${result.changedKeys.join(", ")}. Quit Orca or stop orca-serve, then re-run mise run orca:sync.`,
     );
+    process.exitCode = 1;
   }
 }
