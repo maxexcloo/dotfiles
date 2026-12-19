@@ -5,6 +5,8 @@ certificatesResolvers:
     acme:
       dnsChallenge:
         provider: cloudflare
+      # Traefik registers a new ACME account on every start without an email.
+      email: max@excloo.com
       storage: /data/acme.json
 entryPoints:
   websecure:

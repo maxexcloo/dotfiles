@@ -28,7 +28,6 @@ shmSize = "1g"
 version = "v2.66.1"
 
 [services.browserless.environment]
-CONCURRENT = 10
 HOST = "127.0.0.1"
 QUEUED = 20
 TIMEOUT = 1800000

@@ -1,14 +1,12 @@
-if test (uname) = Darwin
-    fish_add_path /opt/homebrew/bin
-    set -gx OP_CONNECT_HOST https://connect-api.onepassword-connect.orb.local
-    set -gx SSH_AUTH_SOCK "$HOME/{{ .macosSshAgentSocket }}"
-    test -f $HOME/.orbstack/shell/init2.fish; and source $HOME/.orbstack/shell/init2.fish
-{{- if eq (includeTemplate "host-role" .) "workstation" }}
-else
-    set -gx OP_CONNECT_HOST http://127.0.0.1:{{ .services.connect.port }}
-    set -gx ORCA_USER_DATA_PATH "$HOME/.orca"
-{{- end }}
-end
+{{ if eq .chezmoi.os "darwin" -}}
+fish_add_path /opt/homebrew/bin
+set -gx OP_CONNECT_HOST https://connect-api.onepassword-connect.orb.local
+set -gx SSH_AUTH_SOCK "$HOME/{{ .macosSshAgentSocket }}"
+test -f $HOME/.orbstack/shell/init2.fish; and source $HOME/.orbstack/shell/init2.fish
+{{ else if eq (includeTemplate "host-role" .) "workstation" -}}
+set -gx OP_CONNECT_HOST http://127.0.0.1:{{ .services.connect.port }}
+set -gx ORCA_USER_DATA_PATH "$HOME/.orca"
+{{ end -}}
 fish_add_path $HOME/.local/bin
 
 set -gx BAT_THEME ansi

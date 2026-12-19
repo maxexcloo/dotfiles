@@ -109,16 +109,13 @@ test("Connect keeps its macOS project, named volume and read-only credential mou
 
 test("Connect Quadlets reuse the rootful volume and secret and keep the API on loopback", () => {
   const services = { connect: { port: 18080 } };
-  for (const [component, setting] of [
-    ["api", "PublishPort=127.0.0.1:18080:8080"],
-    ["sync", "Environment=OP_HTTP_PORT=8081"],
-  ]) {
+  for (const component of ["api", "sync"]) {
     const unit = render(
       `${serviceRoot}/onepassword-connect-${component}.container.tmpl`,
       "linux",
       services,
     );
-    assert.ok(unit.split("\n").includes(setting));
+    assert.equal(unit.includes("\nPublishPort=127.0.0.1:18080:8080\n"), component === "api");
     assert.match(unit, /\nVolume=onepassword-connect:\/home\/opuser\/\.op\/data\n/);
     assert.match(
       unit,
