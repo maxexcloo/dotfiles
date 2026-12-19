@@ -1,8 +1,8 @@
 #!/bin/bash
 # Agent hook that blocks secret-revealing tool calls and redacts secrets from output.
 #   pre [antigravity]  PreToolUse JSON on stdin; deny JSON for Antigravity, exit 2 otherwise
-#   post claude   Claude Code PostToolUse JSON on stdin; replaces output that held a secret
-#   redact        plain text on stdin; prints it with secrets replaced
+#   post claude        Claude Code PostToolUse JSON on stdin; replaces output that held a secret
+#   scrub              JSON value on stdin; prints scrubbed JSON only when a secret is found or withheld
 # Output that gitleaks cannot scan is withheld rather than passed through.
 set -euo pipefail
 
@@ -29,15 +29,29 @@ secrets() {
   gitleaks stdin --config "$config" --no-banner --log-level error --exit-code 0 --report-format json --report-path - 2>/dev/null | jq -c '[.[].Secret] | unique'
 }
 
-redact() {
-  local text found
-  text=$(cat)
-  if ! found=$(secrets <<<"$text"); then
-    printf '%s' "$withheld"
-    return 2
+# Scans string leaves of JSON on stdin and prints scrubbed JSON only when needed.
+scrub_json() {
+  local mode="$1" text scanned=true found
+  if [ "$mode" = claude ]; then
+    text=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$input")
+  else
+    text=$(jq -r '[.. | strings] | join("\n")' <<<"$input")
   fi
-  if [ "$found" = "[]" ]; then printf '%s' "$text"; return 1; fi
-  jq -rn --argjson secrets "$found" --arg text "$text" '$text | reduce $secrets[] as $secret (.; split($secret) | join("[REDACTED]"))'
+  found=$(secrets <<<"$text") || { scanned=false; found="[]"; }
+  [ "$scanned" = false ] || [ "$found" != "[]" ] || return 0
+  # shellcheck disable=SC2016 # jq variables, not shell
+  jq -c --arg mode "$mode" --argjson scanned "$scanned" --argjson secrets "$found" --arg withheld "$withheld" '
+    def scrub: if $scanned then reduce $secrets[] as $secret (.; split($secret) | join("[REDACTED]")) else $withheld end;
+    def clean: walk(if type == "string" then scrub else . end);
+    if $mode == "claude" then
+      (if $scanned then "agent-guard redacted a secret from this output; tell the user to rotate it."
+        else "agent-guard could not scan this output for secrets, so it withheld it; tell the user to check gitleaks." end) as $note |
+      {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $note,
+        (if (.tool_name // "") | startswith("mcp__") then "updatedMCPToolOutput" else "updatedToolOutput" end):
+          (.tool_response | clean)}}
+    else
+      clean
+    end' <<<"$input"
 }
 
 input=$(cat)
@@ -72,20 +86,8 @@ case "${1:-}" in
       echo "usage: agent-guard post claude" >&2
       exit 64
     fi
-    # Scan every string in the result, then rewrite each one so the result keeps its shape.
-    text=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$input")
-    scanned=true
-    found=$(secrets <<<"$text") || { scanned=false; found="[]"; }
-    [ "$scanned" = false ] || [ "$found" != "[]" ] || exit 0
-    # shellcheck disable=SC2016 # jq variables, not shell
-    jq -c --argjson scanned "$scanned" --argjson secrets "$found" --arg withheld "$withheld" '
-      def scrub: if $scanned then reduce $secrets[] as $secret (.; split($secret) | join("[REDACTED]")) else $withheld end;
-      (if $scanned then "agent-guard redacted a secret from this output; tell the user to rotate it."
-        else "agent-guard could not scan this output for secrets, so it withheld it; tell the user to check gitleaks." end) as $note |
-      {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $note,
-        (if (.tool_name // "") | startswith("mcp__") then "updatedMCPToolOutput" else "updatedToolOutput" end):
-          (.tool_response | walk(if type == "string" then scrub else . end))}}' <<<"$input"
+    scrub_json claude
     ;;
-  redact) redact <<<"$input" || true ;;
-  *) echo "usage: agent-guard pre | post claude | redact" >&2; exit 64 ;;
+  scrub) scrub_json json ;;
+  *) echo "usage: agent-guard pre [antigravity] | post claude | scrub" >&2; exit 64 ;;
 esac
