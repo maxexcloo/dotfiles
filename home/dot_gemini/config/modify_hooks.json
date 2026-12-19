@@ -2,7 +2,7 @@
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
 {{- $hook := dict "command" "$HOME/.agents/hooks/agent-guard pre antigravity" -}}
-{{- $entry := dict "matcher" "run_command|view_file|grep_search" "hooks" (list $hook) -}}
+{{- $entry := dict "matcher" "run_command|read_file|view_file|grep_search" "hooks" (list $hook) -}}
 {{- $config = setValueAtPath (list "agent-guard" "PreToolUse") (list $entry) $config -}}
 {{- if deepEqual $original $config -}}
 {{ .chezmoi.stdin -}}

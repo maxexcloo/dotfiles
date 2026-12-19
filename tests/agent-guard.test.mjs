@@ -39,11 +39,17 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     'echo "$(cat ~/.claude.json)"',
     "bash -lc 'cat ~/.claude.json'",
     "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
+    "cat ~/.gemini/config/mcp_config.json",
+    "cat ~/.config/opencode/plugins/bifrost-models.js",
+    "cat ~/.config/fnox/service-account.toml",
     "git status && cat ~/.claude.json",
   ])
     assert.throws(() => pre(command), { status: 2 }, command);
   for (const command of [
     "cat home/dot_config/opencode/modify_private_opencode.json",
+    "cat home/dot_config/opencode/plugins/private_bifrost-models.js.tmpl",
+    "cat home/dot_gemini/config/modify_private_mcp_config.json",
+    "cat home/dot_config/fnox/config.toml.tmpl",
     "jq .hooks ~/.claude/settings.json",
     "ls -l ~/.config/opencode/opencode.json",
     "cat <<'EOF'\ncat ~/.config/opencode/opencode.json\nprintenv\nEOF",
@@ -154,6 +160,11 @@ test("Antigravity receives a decision for shell, read and search tools", () => {
   const pre = (name, args) =>
     JSON.parse(run(["pre", "antigravity"], JSON.stringify({ toolCall: { name, args } })));
   assert.equal(pre("run_command", { CommandLine: "cat .env" }).decision, "deny");
+  assert.equal(pre("read_file", { Path: "/project/.env" }).decision, "deny");
+  assert.equal(
+    pre("read_file", { Path: "/Users/example/.gemini/config/mcp_config.json" }).decision,
+    "deny",
+  );
   assert.equal(pre("view_file", { AbsolutePath: "/project/.env" }).decision, "deny");
   assert.equal(pre("grep_search", { SearchPath: "/project/.env" }).decision, "deny");
   assert.equal(pre("run_command", { CommandLine: "git status" }).decision, "allow");
@@ -178,6 +189,13 @@ test("post redacts secrets in place and passes clean output through", () => {
     { type: "text", text: '{"password":"[REDACTED]","schedule":"daily"}' },
   ]);
   assert.equal(mcp({ result: "nothing to see" }), "");
+  assert.equal(run(["scrub"], JSON.stringify({ content: "nothing to see\n" })), "");
+  assert.deepEqual(
+    JSON.parse(
+      run(["scrub"], JSON.stringify({ content: [{ text: `token=${token}\n` }], count: 1 })),
+    ),
+    { content: [{ text: "token=[REDACTED]\n" }], count: 1 },
+  );
 });
 
 test("output is withheld when gitleaks cannot scan it", () => {
@@ -189,7 +207,10 @@ test("output is withheld when gitleaks cannot scan it", () => {
     const withheld = JSON.parse(post(`token=${token}`, environment)).hookSpecificOutput;
     assert.match(withheld.updatedToolOutput.stdout, /withheld/);
     assert.match(withheld.additionalContext, /could not scan/);
-    assert.match(run(["redact"], `token=${token}`, environment), /withheld/);
+    assert.match(
+      JSON.parse(run(["scrub"], JSON.stringify(`token=${token}`), environment)),
+      /withheld/,
+    );
   } finally {
     rmSync(bin, { force: true, recursive: true });
   }

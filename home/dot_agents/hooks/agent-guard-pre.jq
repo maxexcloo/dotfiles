@@ -1,5 +1,5 @@
 def protected_names:
-  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.kube/config|\\.talos/config|opencode/opencode\\.json";
+  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.gemini/config/mcp_config\\.json|\\.kube/config|\\.talos/config|fnox/service-account\\.toml|opencode/(opencode\\.json|plugins/bifrost-models\\.js)";
 
 def protected_path:
   (type == "string") and
@@ -141,6 +141,6 @@ if .Type == "File" then
   else .. | objects | select(.Type == "CallExpr") | argv | unwrap | shell_script end
 else
   (.tool_input | .file_path // .filePath // .path) //
-  (.toolCall.args | .AbsolutePath // .SearchPath) |
+  (.toolCall.args | .Path // .AbsolutePath // .SearchPath) |
   protected_path
 end
