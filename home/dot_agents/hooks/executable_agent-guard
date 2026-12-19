@@ -10,18 +10,57 @@ directory="${0%/*}"
 config="$directory/gitleaks.toml"
 withheld="[agent-guard withheld this output because it could not be scanned for secrets]"
 
-check_shell() {
-  local parsed checks nested status
-  parsed=$(shfmt --language-dialect bash --to-json 2>/dev/null) || return 2
-  checks=$(jq -c -f "$directory/agent-guard-pre.jq" <<<"$parsed") || return 2
-  while IFS= read -r nested; do
-    [ -n "$nested" ] || continue
-    [ "$nested" != true ] || return 0
-    status=0
-    jq -r . <<<"$nested" | check_shell || status=$?
-    [ "$status" -eq 1 ] || return "$status"
-  done <<<"$checks"
-  return 1
+# Succeeds when the tool call on stdin names a protected path or a secret-revealing command.
+# This matches text, not shell syntax, so even mentioning one in a command counts.
+blocked() {
+  # shellcheck disable=SC2016 # jq variables, not shell
+  jq -e '
+    # Quoted heredoc bodies and jq filters are literal text, not paths or commands.
+    def strip_literals:
+      gsub("<<-?\\s*(?<quote>[\"\u0027])(?<tag>\\w+)\\k<quote>(?<rest>[^\\n]*)\\n([\\s\\S]*?\\n)?\\s*\\k<tag>(?=\\n|$)"; .rest) |
+      gsub("\\bjq\\s+(-[[:alpha:]]+\\s+)*\u0027[^\u0027]*\u0027"; "jq ");
+
+    def protected_path:
+      gsub("\\.env\\.example"; "") |
+      test("(^|[\\s/\"\u0027`=<>(:@,])(" + ([
+        "\\.env(\\.[\\w*?-]+)*",
+        "[\\w.$*?-]+\\.env",
+        "\\.claude\\.json",
+        "\\.config/op",
+        "\\.gemini/config/mcp_config\\.json",
+        "\\.kube/config",
+        "\\.talos/config",
+        "auth\\.json",
+        "crush/crushrc",
+        "fnox/service-account\\.toml",
+        "opencode/opencode\\.json",
+        "opencode/plugins/bifrost-models\\.js",
+        "rclone\\.conf",
+        "secrets\\.yaml"
+      ] | join("|")) + ")(?![\\w.-])");
+
+    def secret_command:
+      . as $text |
+      "(^|[;&|`\\n{]|(^|[\\s$])\\(|\\s-[a-z]*c\\s+[\"\u0027])\\s*((builtin|command|do|else|exec|sudo|then|time)\\s+)*(/usr/bin/)?" as $start |
+      "\\s*($|[0-9]*[<>]|[;&|)`\\n\"\u0027])" as $end |
+      any(
+        "\\bfnox\\s+get\\b",
+        "\\bop\\s+(read|inject)\\b",
+        "\\bop\\s+item\\s+get\\b[^;&|\\n]*\\s--(reveal|fields)\\b",
+        "\\bsecurity\\s+find-(generic|internet)-password\\b[^;&|\\n]*\\s-[aglsw]*[gw]",
+        # Listing only the variable names is safe.
+        $start + "env(?!\\s*\\|\\s*cut -d= -f1" + $end + ")(?>\\s+(-\\S+|\\w+=[^\\s;&|]*))*" + $end,
+        $start + "printenv(\\s+(-0|--null|--))*" + $end,
+        "\\bprintenv\\s[^;&|\\n]*(\\$|[\\s_](APIKEY|AUTH|CREDENTIALS?|KEY|PASS(WD|WORD)?|SECRET|TOKEN)(_|\\b))";
+        . as $pattern | $text | test($pattern));
+
+    (.tool_input.command // .toolCall.args.CommandLine // "") as $command |
+    if $command != "" then $command | strip_literals | protected_path or secret_command
+    else
+      (.tool_input | .file_path // .filePath // .path) //
+      (.toolCall.args | .Path // .AbsolutePath // .SearchPath) // "" |
+      protected_path
+    end' >/dev/null
 }
 
 # Prints the unique secrets gitleaks finds on stdin as a JSON array.
@@ -59,18 +98,13 @@ scrub_json() {
 input=$(cat)
 case "${1:-}" in
   pre)
-    command=$(jq -r '.tool_input.command // .toolCall.args.CommandLine // empty' <<<"$input")
     status=0
-    if [ -n "$command" ]; then
-      check_shell <<<"$command" || status=$?
-    else
-      jq -e -f "$directory/agent-guard-pre.jq" <<<"$input" >/dev/null || status=$?
-    fi
+    blocked <<<"$input" || status=$?
     if [ "$status" -ne 1 ]; then
       if [ "$status" -eq 0 ]; then
-        reason="Blocked by agent-guard: this would expose a secret. Use fnox exec, or ask the user to run it."
+        reason="Blocked by agent-guard: this names a path or command that would expose a secret. Use fnox exec, or ask the user to run it."
       else
-        reason="Blocked by agent-guard: the pre-tool check failed. Ensure shell commands use Bash syntax."
+        reason="Blocked by agent-guard: the pre-tool check failed."
       fi
       if [ "${2:-}" = antigravity ]; then
         jq -cn --arg reason "$reason" '{decision: "deny", $reason}'
