@@ -5,3 +5,8 @@ useDefault = true
 id = "bifrost-virtual-key"
 description = "Bifrost virtual key"
 regex = '''\bsk-bf-[A-Za-z0-9_-]{16,}'''
+
+[[rules]]
+id = "atuin-recovery-phrase"
+description = "Atuin recovery phrase"
+regex = '''\batuin store rekey ["']?((?:[a-z]+ ){23}[a-z]+)\b'''
