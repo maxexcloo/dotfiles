@@ -1,5 +1,5 @@
 def protected_names:
-  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.gemini/config/mcp_config\\.json|\\.kube/config|\\.talos/config|fnox/service-account\\.toml|opencode/(opencode\\.json|plugins/bifrost-models\\.js)";
+  "auth\\.json|rclone\\.conf|\\.claude\\.json|\\.gemini/config/mcp_config\\.json|\\.kube/config|\\.talos/config|crush/crushrc|fnox/service-account\\.toml|opencode/(opencode\\.json|plugins/bifrost-models\\.js)";
 
 def protected_path:
   (type == "string") and

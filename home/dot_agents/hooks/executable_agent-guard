@@ -1,7 +1,7 @@
 #!/bin/bash
 # Agent hook that blocks secret-revealing tool calls and redacts secrets from output.
 #   pre [antigravity]  PreToolUse JSON on stdin; deny JSON for Antigravity, exit 2 otherwise
-#   post claude        Claude Code PostToolUse JSON on stdin; replaces output that held a secret
+#   post claude|crush  PostToolUse JSON on stdin; replaces output that held a secret
 #   scrub              JSON value on stdin; prints scrubbed JSON only when a secret is found or withheld
 # Output that gitleaks cannot scan is withheld rather than passed through.
 set -euo pipefail
@@ -32,7 +32,7 @@ secrets() {
 # Scans string leaves of JSON on stdin and prints scrubbed JSON only when needed.
 scrub_json() {
   local mode="$1" text scanned=true found
-  if [ "$mode" = claude ]; then
+  if [ "$mode" = claude ] || [ "$mode" = crush ]; then
     text=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$input")
   else
     text=$(jq -r '[.. | strings] | join("\n")' <<<"$input")
@@ -43,12 +43,14 @@ scrub_json() {
   jq -c --arg mode "$mode" --argjson scanned "$scanned" --argjson secrets "$found" --arg withheld "$withheld" '
     def scrub: if $scanned then reduce $secrets[] as $secret (.; split($secret) | join("[REDACTED]")) else $withheld end;
     def clean: walk(if type == "string" then scrub else . end);
+    (if $scanned then "agent-guard redacted a secret from this output; tell the user to rotate it."
+      else "agent-guard could not scan this output for secrets, so it withheld it; tell the user to check gitleaks." end) as $note |
     if $mode == "claude" then
-      (if $scanned then "agent-guard redacted a secret from this output; tell the user to rotate it."
-        else "agent-guard could not scan this output for secrets, so it withheld it; tell the user to check gitleaks." end) as $note |
       {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $note,
         (if (.tool_name // "") | startswith("mcp__") then "updatedMCPToolOutput" else "updatedToolOutput" end):
           (.tool_response | clean)}}
+    elif $mode == "crush" then
+      {context: $note, updated_output: (.tool_response | clean)}
     else
       clean
     end' <<<"$input"
@@ -82,12 +84,12 @@ case "${1:-}" in
     fi
     ;;
   post)
-    if [ "${2:-}" != claude ]; then
-      echo "usage: agent-guard post claude" >&2
-      exit 64
-    fi
-    scrub_json claude
+    case "${2:-}" in
+      claude | crush) ;;
+      *) echo "usage: agent-guard post claude|crush" >&2; exit 64 ;;
+    esac
+    scrub_json "$2"
     ;;
   scrub) scrub_json json ;;
-  *) echo "usage: agent-guard pre [antigravity] | post claude | scrub" >&2; exit 64 ;;
+  *) echo "usage: agent-guard pre [antigravity] | post claude|crush | scrub" >&2; exit 64 ;;
 esac

@@ -144,3 +144,29 @@ test("Antigravity CLI sets always-proceed preferences, drops allowlists and trus
     assert.equal(renderAntigravity(output), output);
   }
 });
+
+test("Crush configures Bifrost, all MCP servers, agent-guard hooks and quiet preferences", () => {
+  const output = execute([
+    ...override,
+    "execute-template",
+    "--file",
+    "home/dot_config/crush/private_crushrc.tmpl",
+  ]);
+  assert.match(output, /^option default-providers false$/m);
+  assert.match(output, /^option notifications disabled$/m);
+  assert.match(output, /^option default-mode yolo$/m);
+  assert.match(output, /^option global-context-path "\$HOME\/\.agents\/AGENTS\.md"$/m);
+  assert.match(output, new RegExp(`--base-url "${origin}/v1"`));
+  assert.match(output, /^mcp add atuin --type stdio --command atuin --args mcp$/m);
+  for (const [name, path] of Object.entries(inventory)) {
+    assert.match(
+      output,
+      new RegExp(
+        `^mcp add ${name} --type http --url "${origin}${path}" --header Authorization "Bearer \\$bifrost_key"$`,
+        "m",
+      ),
+    );
+  }
+  assert.match(output, /^hook add PreToolUse --name agent-guard .*--on-error deny$/m);
+  assert.match(output, /^hook add PostToolUse --name agent-guard .*post crush"$/m);
+});
