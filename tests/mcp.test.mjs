@@ -58,6 +58,9 @@ for (const [client, path, section] of [
         if (client === "OpenCode") assert.equal(servers[name].codemode, false);
       }
       assert.equal([servers.atuin.command].flat()[0], "atuin");
+      if (client === "OpenCode") {
+        assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
+      }
       if (client === "Claude") {
         assert.equal(result.projects[`${homeDir}/Scratch`].hasTrustDialogAccepted, true);
       }
@@ -195,14 +198,16 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
   assert.equal(linuxResult.enabledPlugins["agents@maxexcloo"], true);
 });
 
-test("Crush configures Bifrost, all MCP servers, agent-guard hooks and quiet preferences", () => {
+test("Crush configures Bifrost, native providers, all MCP servers, agent-guard hooks and quiet preferences", () => {
   const output = execute([
     ...override,
     "execute-template",
     "--file",
     "home/dot_config/crush/private_crushrc.tmpl",
   ]);
-  assert.match(output, /^option default-providers false$/m);
+  for (const name of ["deepseek", "opencode-go", "opencode-zen"]) {
+    assert.match(output, new RegExp(`^provider add ${name} --api-key "\\S+"$`, "m"));
+  }
   assert.match(output, /^option notifications disabled$/m);
   assert.match(output, /^option default-mode yolo$/m);
   assert.match(output, /^option global-context-path "\$HOME\/\.agents\/AGENTS\.md"$/m);

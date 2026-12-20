@@ -1,5 +1,4 @@
 # Crush configuration managed by chezmoi.
-option default-providers false
 option provider-auto-update false
 option metrics false
 option notifications disabled
@@ -20,6 +19,10 @@ provider add bifrost \
   --api-key "$bifrost_key" \
   --catalog-url "/models" \
   --catalog-program '.data | map(select((.id | test("^(deepseek|opencode-go|opencode-zen|openrouter)/") or test("-(imagine|tts)($|[^a-zA-Z0-9])")) | not)) | map({id, name: (.name // .normalized_name // .id), context_window: (.context_length // (if (.id | startswith("local/")) then 262144 else 131072 end)), default_max_tokens: (.max_output_tokens // 65536), pricing: {input: ((.pricing.prompt // "0" | tonumber) * 1000000), output: ((.pricing.completion // "0" | tonumber) * 1000000), cache_hit: ((.pricing.input_cache_read // "0" | tonumber) * 1000000), cache_create: ((.pricing.input_cache_write // "0" | tonumber) * 1000000)}, reasoning: {thinking: "toggleable"}, capabilities: {vision: true}})'
+
+provider add deepseek --api-key {{ output "fnox" "get" "DEEPSEEK_API_KEY" | trim | quote }}
+provider add opencode-go --api-key {{ output "fnox" "get" "OPENCODE_API_KEY" | trim | quote }}
+provider add opencode-zen --api-key {{ output "fnox" "get" "OPENCODE_API_KEY" | trim | quote }}
 
 model large bifrost/local/auto
 model small bifrost/local/auto
