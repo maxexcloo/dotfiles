@@ -42,7 +42,7 @@
     "eglantine-daily": {
       defaultRegistryUrlTemplate: "https://api.github.com/repos/{{{packageName}}}/releases?per_page=20",
       transformTemplates: [
-        '{"sourceUrl": "https://github.com/{{{packageName}}}", "releases": [$[draft = false and $contains(tag_name, /^daily-[0-9]{8}$/) and $count(assets[name = "eglantine-linux-x86_64-pgo.AppImage"]) > 0].{"version": tag_name, "releaseTimestamp": published_at}]}',
+        '{"sourceUrl": "https://github.com/{{{packageName}}}", "releases": [$[draft = false and $contains(tag_name, /^daily-[0-9]{8}$/)].($tag := tag_name; $published := published_at; assets[name = "eglantine_" & $tag & "_linux-x86_64-pgo.AppImage"].{"version": $tag, "releaseTimestamp": $published})]}',
       ],
     },
     "macos-app": {
