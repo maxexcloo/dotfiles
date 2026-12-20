@@ -75,5 +75,9 @@ for config in .mise.toml home/dot_config/mise/*.toml home/dot_config/mise/*/*.to
 done
 '''
 
+[tasks."orca:sync"]
+description = "Sync Orca Settings While Orca Is Closed"
+run = "node scripts/orca-sync.mjs"
+
 [tasks.test]
 run = "node --test"
