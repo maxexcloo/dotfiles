@@ -1,6 +1,6 @@
 {{- $role := includeTemplate "host-role" . -}}
 {{- if eq $role "bazzite" }}
-{{- $eden := "v1797395179.3726c5790d" }}
+{{- $eden := "v1797714445.8aeb5cdd3d" }}
 {{- $edenSha := $eden | splitList "." | last }}
 ["AppImages/eden.appimage"]
 executable = true
@@ -30,7 +30,7 @@ type = "archive"
 exact = true
 stripComponents = 1
 # renovate: datasource=github-releases depName=blader/humanizer
-url = "https://github.com/blader/humanizer/archive/refs/tags/v5.0.0.tar.gz"
+url = "https://github.com/blader/humanizer/archive/refs/tags/v5.0.2.tar.gz"
 include = ["*/LICENSE", "*/README.md", "*/SKILL.md"]
 
 [".agents/skills/terrashark"]
