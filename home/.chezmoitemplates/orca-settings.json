@@ -27,7 +27,7 @@
   "nativeChatMarkNewMessages": true,
   "nativeChatPermissionMode": "ask",
   "nativeChatQueueFollowUps": true,
-  "pluginAppThemeLight": "plugin:stablyai.orca-github-vscode-theme/github-light-default",
+  "pluginAppThemeLight": null,
   "promptCacheTimerEnabled": true,
   "refreshLocalBaseRefOnWorktreeCreate": true,
   "showMenuBarIcon": false,
