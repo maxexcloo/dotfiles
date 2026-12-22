@@ -51,7 +51,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
   const fixture = createFixture(
     {
       agentPermissionOverrides: { antigravity: "full-access", customAgent: "own" },
-      experimentalWorktreeCardV2: false,
+      experimentalWorktreeCardV2: true,
       nativeChatProviders: { claude: true },
       notifications: { customSoundId: "system", terminalBell: false },
       telemetry: { installId: "keep-me", optedIn: false },
@@ -90,7 +90,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
 
     const saved = JSON.parse(row.payload);
     assert.equal(saved.agentPermissionDefault, "own");
-    assert.equal(saved.experimentalWorktreeCardV2, true);
+    assert.equal(saved.experimentalWorktreeCardV2, false);
     assert.equal(saved.floatingTerminalEnabled, false);
     assert.equal(saved.telemetry.installId, "keep-me");
     assert.deepEqual(saved.agentPermissionOverrides, {});
@@ -121,7 +121,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
 });
 
 test("skips writing while Orca lock holds a live process", () => {
-  const fixture = createFixture({ experimentalWorktreeCardV2: false }, { lockPid: process.pid });
+  const fixture = createFixture({ experimentalWorktreeCardV2: true }, { lockPid: process.pid });
   try {
     const result = syncOrcaSettings({
       homeDir: fixture.homeDir,
@@ -137,7 +137,7 @@ test("skips writing while Orca lock holds a live process", () => {
       .get("settings");
     db.close();
     assert.equal(row.revision, 10);
-    assert.equal(JSON.parse(row.payload).experimentalWorktreeCardV2, false);
+    assert.equal(JSON.parse(row.payload).experimentalWorktreeCardV2, true);
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
   }
