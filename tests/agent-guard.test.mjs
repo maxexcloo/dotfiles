@@ -217,6 +217,29 @@ test("output is withheld when gitleaks cannot scan it", () => {
   }
 });
 
+test("Pi redacts large output and withholds it when the guard fails", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "agent-guard-pi-"));
+  t.after(() => rmSync(home, { force: true, recursive: true }));
+  const hooks = join(home, ".agents/hooks");
+  mkdirSync(hooks, { recursive: true });
+  symlinkSync(guard, join(hooks, "agent-guard"));
+  symlinkSync(join(dirname(guard), "gitleaks.toml"), join(hooks, "gitleaks.toml"));
+  const original = env.HOME;
+  env.HOME = home;
+  const { default: extension } =
+    await import("../home/dot_pi/agent/extensions/agent-guard.ts").finally(() => {
+      env.HOME = original;
+    });
+  const handlers = {};
+  extension({ on: (name, handler) => (handlers[name] = handler) });
+  const result = { content: [{ type: "text", text: `token=${token}\n${"x y ".repeat(300_000)}` }] };
+  assert.match((await handlers.tool_result(result)).content[0].text, /^token=\[REDACTED\]\n/);
+  rmSync(join(hooks, "agent-guard"));
+  const withheld = await handlers.tool_result(result);
+  assert.equal(withheld.isError, true);
+  assert.match(withheld.content[0].text, /withheld/);
+});
+
 const source = fileURLToPath(new URL("..", import.meta.url));
 test("claude manages only its guard commands in hook groups", (t) => {
   const path = ".claude/settings.json";
