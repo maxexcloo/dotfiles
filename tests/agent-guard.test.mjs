@@ -152,6 +152,37 @@ test("pre blocks any mention of a protected path or command outside literal text
     assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
 });
 
+test("pre limits Apple Notes to AppleScript scoped to the Notes folder", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    `osascript -e 'tell application "Notes" to get name of notes of folder "Notes"'`,
+    `osascript <<'EOF'\ntell folder "Notes" of account "iCloud" of application "Notes"\nmake new note with properties {name:"Idea"}\nend tell\nEOF`,
+  ])
+    assert.equal(pre(command), "", command);
+  for (const command of [
+    `osascript -e 'tell application "Notes" to count notes'`,
+    `osascript -e 'tell application "Notes" to get name of every folder'`,
+    `osascript -e 'tell application "Notes" to get notes of folder "Diary"'`,
+    `osascript -e 'tell application "Notes" to get body of note id "x" of folder "Notes"'`,
+    `osascript <<'EOF'\ntell application "Notes" to get notes of folder "Notes" of default account\nEOF`,
+    `osascript -l JavaScript -e 'Application("Notes").folders.byName("Notes").notes()'`,
+    `sqlite3 ~/Library/Group\\ Containers/group.com.apple.notes/NoteStore.sqlite .tables`,
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /Apple Notes/ }, command);
+  assert.throws(
+    () =>
+      run(
+        ["pre"],
+        JSON.stringify({
+          tool_input: {
+            file_path: "/Users/x/Library/Group Containers/group.com.apple.notes/NoteStore.sqlite",
+          },
+        }),
+      ),
+    { status: 2 },
+  );
+});
+
 test("Antigravity receives a decision for shell, read and search tools", () => {
   const pre = (name, args) =>
     JSON.parse(run(["pre", "antigravity"], JSON.stringify({ toolCall: { name, args } })));
