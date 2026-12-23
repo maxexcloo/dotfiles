@@ -3,7 +3,7 @@ import { Plugin } from "@opencode/plugin";
 
 const guard = `${process.env.HOME}/.agents/hooks/agent-guard`;
 const run = (mode, input) =>
-  execFileSync(guard, [mode], { input, encoding: "utf8", stdio: "pipe" });
+  execFileSync(guard, [mode], { input, encoding: "utf8", maxBuffer: Infinity, stdio: "pipe" });
 const scrub = (value) => {
   const output = run("scrub", JSON.stringify(value));
   return output ? JSON.parse(output) : value;
