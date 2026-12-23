@@ -9,7 +9,7 @@ sync() {
   printf '%s\n' "$updated" | cmp -s - "$2" || printf '%s\n' "$updated" >"$2"
 }
 
-for profile in "$HOME/Library/Application Support/orca/claude-profiles"/*/home "${XDG_CONFIG_HOME:-$HOME/.config}/orca/claude-profiles"/*/home; do
+for profile in "$HOME/Library/Application Support/orca/claude-profiles"/*/home "$HOME/.orca/claude-profiles"/*/home; do
   sync dot_claude/modify_private_settings.json "$profile/settings.json"
   sync modify_private_dot_claude.json "$profile/.claude.json"
 done
