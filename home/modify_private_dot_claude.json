@@ -4,12 +4,6 @@
 {{- range (includeTemplate "trusted-workspaces" . | fromJson) -}}
 {{- $config = setValueAtPath (list "projects" . "hasTrustDialogAccepted") true $config -}}
 {{- end -}}
-{{- $servers := get $config "mcpServers" | default dict -}}
-{{- range $name, $server := $servers -}}
-{{- if hasPrefix (printf "%s/mcp/" $.bifrost.origin) (get $server "url") -}}
-{{- $_ := unset $servers $name -}}
-{{- end -}}
-{{- end -}}
 {{- $headers := dict "Authorization" (printf "Bearer %s" (includeTemplate "bifrost-key" "claude")) -}}
 {{- $config = setValueAtPath (list "mcpServers" "bifrost") (dict "type" "http" "url" (printf "%s/mcp" .bifrost.origin) "headers" $headers) $config -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "type" "stdio" "command" "atuin" "args" (list "mcp")) $config -}}

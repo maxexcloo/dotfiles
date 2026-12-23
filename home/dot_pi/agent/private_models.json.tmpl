@@ -1,0 +1,8 @@
+{{- $opencode := output "fnox" "get" "OPENCODE_API_KEY" | trim | quote -}}
+{
+  "providers": {
+    "deepseek": { "apiKey": {{ output "fnox" "get" "DEEPSEEK_API_KEY" | trim | quote }} },
+    "opencode": { "apiKey": {{ $opencode }} },
+    "opencode-go": { "apiKey": {{ $opencode }} }
+  }
+}

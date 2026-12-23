@@ -40,14 +40,16 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "bash -lc 'cat ~/.claude.json'",
     "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
     "cat ~/.gemini/config/mcp_config.json",
-    "cat ~/.config/crush/crushrc",
+    "cat ~/.pi/agent/mcp.json",
+    "cat ~/.pi/agent/models.json",
+    "cat ~/.pi/agent/extensions/bifrost-models.ts",
     "cat ~/.config/fnox/service-account.toml",
     "git status && cat ~/.claude.json",
   ])
     assert.throws(() => pre(command), { status: 2 }, command);
   for (const command of [
     "cat home/dot_config/opencode/modify_private_opencode.json",
-    "cat home/dot_config/crush/private_crushrc.tmpl",
+    "cat home/dot_pi/agent/private_mcp.json.tmpl",
     "cat home/dot_gemini/config/modify_private_mcp_config.json",
     "cat home/dot_config/fnox/config.toml.tmpl",
     "jq .hooks ~/.claude/settings.json",
@@ -188,15 +190,6 @@ test("post redacts secrets in place and passes clean output through", () => {
     { type: "text", text: '{"password":"[REDACTED]","schedule":"daily"}' },
   ]);
   assert.equal(mcp({ result: "nothing to see" }), "");
-  const crushRedacted = JSON.parse(
-    run(["post", "crush"], JSON.stringify({ tool_name: "bash", tool_response: `token=${token}` })),
-  );
-  assert.equal(crushRedacted.updated_output, "token=[REDACTED]");
-  assert.match(crushRedacted.context, /redacted a secret/);
-  assert.equal(
-    run(["post", "crush"], JSON.stringify({ tool_name: "bash", tool_response: "nothing to see" })),
-    "",
-  );
   assert.equal(run(["scrub"], JSON.stringify({ content: "nothing to see\n" })), "");
   assert.deepEqual(
     JSON.parse(
@@ -215,15 +208,6 @@ test("output is withheld when gitleaks cannot scan it", () => {
     const withheld = JSON.parse(post(`token=${token}`, environment)).hookSpecificOutput;
     assert.match(withheld.updatedToolOutput.stdout, /withheld/);
     assert.match(withheld.additionalContext, /could not scan/);
-    const crushWithheld = JSON.parse(
-      run(
-        ["post", "crush"],
-        JSON.stringify({ tool_name: "bash", tool_response: `token=${token}` }),
-        environment,
-      ),
-    );
-    assert.match(crushWithheld.updated_output, /withheld/);
-    assert.match(crushWithheld.context, /could not scan/);
     assert.match(
       JSON.parse(run(["scrub"], JSON.stringify(`token=${token}`), environment)),
       /withheld/,

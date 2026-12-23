@@ -1,0 +1,45 @@
+// Pi has no built-in gateway discovery, so list the Bifrost key's models here.
+const apiKey = {{ includeTemplate "bifrost-key" "pi" | toJson }};
+const baseUrl = {{ printf "%s/v1" .bifrost.origin | toJson }};
+// Bifrost prices in USD per token. Pi uses USD per million tokens.
+const perMillion = (value = "0") => Number(value) * 1_000_000;
+
+const load = async (signal: AbortSignal) => {
+  const response = await fetch(`${baseUrl}/models`, {
+    headers: { Authorization: `Bearer ${apiKey}` },
+    signal,
+  });
+  if (!response.ok) throw new Error(`bifrost models: ${response.status}`);
+  const { data } = await response.json();
+  return data.map((model) => ({
+    id: model.id,
+    name: model.normalized_name ?? model.name ?? model.id,
+    reasoning: true,
+    input: ["text", "image"].filter(
+      (kind) => model.architecture?.input_modalities?.includes(kind) ?? true,
+    ),
+    cost: {
+      input: perMillion(model.pricing?.prompt),
+      output: perMillion(model.pricing?.completion),
+      cacheRead: perMillion(model.pricing?.input_cache_read),
+      cacheWrite: perMillion(model.pricing?.input_cache_write),
+    },
+    contextWindow: model.context_length ?? 131_072,
+    maxTokens: model.max_output_tokens ?? 65_536,
+  }));
+};
+
+export default async function (pi) {
+  const models = await load(AbortSignal.timeout(5000)).catch((error) => {
+    console.error(error);
+    return [];
+  });
+  pi.registerProvider("bifrost", {
+    name: "Bifrost",
+    baseUrl,
+    apiKey,
+    api: "openai-completions",
+    models,
+    refreshModels: ({ allowNetwork, signal }) => (allowNetwork ? load(signal) : models),
+  });
+}

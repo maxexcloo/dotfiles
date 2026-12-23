@@ -1,12 +1,6 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
-{{- $servers := get $config "mcpServers" | default dict -}}
-{{- range $name, $server := $servers -}}
-{{- if hasPrefix (printf "%s/mcp/" $.bifrost.origin) (get $server "url") -}}
-{{- $_ := unset $servers $name -}}
-{{- end -}}
-{{- end -}}
 {{- $headers := dict "Authorization" (printf "Bearer %s" (includeTemplate "bifrost-key" "antigravity")) -}}
 {{- $config = setValueAtPath (list "mcpServers" "bifrost") (dict "url" (printf "%s/mcp" .bifrost.origin) "headers" $headers) $config -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "command" "atuin" "args" (list "mcp")) $config -}}
