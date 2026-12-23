@@ -8,7 +8,6 @@ const base = ["--source", root, "--config", "/dev/null", "--config-format", "tom
 const env = { ...process.env, PATH: `${root}tests/bin:${process.env.PATH}` };
 const execute = (args, input = "") =>
   execFileSync("chezmoi", [...base, ...args], { env, input, encoding: "utf8" });
-const inventory = JSON.parse(execute(["execute-template", "{{ .mcp | toJson }}"]));
 const origin = "https://managed.example";
 const homeDir = execute(["execute-template", "{{ .chezmoi.homeDir }}"]);
 const override = ["--override-data", JSON.stringify({ bifrost: { origin } })];
@@ -24,7 +23,7 @@ for (const [client, path, section] of [
   const render = (input) =>
     execute([...override, "execute-template", "--with-stdin", "--file", path], input);
 
-  test(`${client} provisions fresh inventory, prunes stale Bifrost servers and preserves unrelated entries`, () => {
+  test(`${client} provisions the gateway, prunes per-server gateway entries and preserves unrelated entries`, () => {
     for (const existing of [false, true]) {
       const foreign = {
         url: "https://foreign.example/bifrost.excloo.com/mcp",
@@ -40,34 +39,25 @@ for (const [client, path, section] of [
             ...nest(section, {
               foreign,
               stale,
-              home_assistant: {
-                url: "https://obsolete.example/mcp",
-                ...(client === "Antigravity" ? { serverUrl: "https://obsolete.example/sse" } : {}),
-                timeout: 12,
-                headers: { Authorization: "stale-fixture" },
-              },
             }),
           }
         : {};
       const output = render(JSON.stringify(config));
       const result = JSON.parse(output);
       const servers = dig(section, result);
-      for (const [name, path] of Object.entries(inventory)) {
-        assert.equal(servers[name].url, origin + path);
-        assert.match(servers[name].headers.Authorization, /^Bearer \S/);
-        if (client === "OpenCode") assert.equal(servers[name].codemode, false);
-      }
+      assert.equal(servers.bifrost.url, `${origin}/mcp`);
+      assert.match(servers.bifrost.headers.Authorization, /^Bearer \S/);
       assert.equal([servers.atuin.command].flat()[0], "atuin");
       if (client === "OpenCode") {
+        assert.equal(servers.bifrost.codemode, false);
+        assert.equal(result.providers.bifrost.settings.baseURL, `${origin}/v1`);
         assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
       }
       if (client === "Claude") {
         assert.equal(result.projects[`${homeDir}/Scratch`].hasTrustDialogAccepted, true);
       }
       if (existing) {
-        if (client === "Antigravity") assert.equal(servers.home_assistant.serverUrl, undefined);
         assert.equal(result.unrelated, true);
-        assert.equal(servers.home_assistant.timeout, 12);
         assert.deepEqual(servers.foreign, foreign);
         assert.equal(servers.stale, undefined);
       }
@@ -199,7 +189,7 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
   assert.equal(linuxResult.enabledPlugins["agents@maxexcloo"], true);
 });
 
-test("Crush configures Bifrost, native providers, all MCP servers, agent-guard hooks and quiet preferences", () => {
+test("Crush configures Bifrost, native providers, MCP servers, agent-guard hooks and quiet preferences", () => {
   const output = execute([
     ...override,
     "execute-template",
@@ -214,15 +204,13 @@ test("Crush configures Bifrost, native providers, all MCP servers, agent-guard h
   assert.match(output, /^option global-context-path "\$HOME\/\.agents\/AGENTS\.md"$/m);
   assert.match(output, new RegExp(`--base-url "${origin}/v1"`));
   assert.match(output, /^mcp add atuin --type stdio --command atuin --args mcp$/m);
-  for (const [name, path] of Object.entries(inventory)) {
-    assert.match(
-      output,
-      new RegExp(
-        `^mcp add ${name} --type http --url "${origin}${path}" --header Authorization "Bearer \\$bifrost_key"$`,
-        "m",
-      ),
-    );
-  }
+  assert.match(
+    output,
+    new RegExp(
+      `^mcp add bifrost --type http --url "${origin}/mcp" --header Authorization "Bearer \\$bifrost_key"$`,
+      "m",
+    ),
+  );
   assert.match(output, /^hook add PreToolUse --name agent-guard .*--on-error deny$/m);
   assert.match(output, /^hook add PostToolUse --name agent-guard .*post crush"$/m);
 });

@@ -6,8 +6,9 @@ Workstation and agent configuration for macOS and Linux, managed with
 ## Setup
 
 On Apple Silicon Macs, install [standalone Mise](https://mise.jdx.dev/installing-mise.html#macos),
-add `~/.local/bin` to `PATH`, sign in to the App Store and enable 1Password's SSH
-agent. Linux hosts get Mise from their image. On Mercury, set Fnox's
+add `~/.local/bin` to `PATH`, sign in to the App Store, enable 1Password's SSH
+agent and install [Orca](https://github.com/stablyai/orca/releases/latest), which
+updates itself. Linux hosts get Mise from their image. On Mercury, set Fnox's
 `OP_SERVICE_ACCOUNT_TOKEN` in `~/.config/fnox/service-account.toml`.
 
 From this checkout, run `mise trust`, then `mise run setup` to clone the sibling
