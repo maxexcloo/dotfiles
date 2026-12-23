@@ -47,6 +47,7 @@ for (const [client, path, section] of [
         assert.equal(servers.bifrost.codemode, false);
         assert.equal(result.providers.bifrost.settings.baseURL, `${origin}/v1`);
         assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
+        assert.match(result.providers.opencode.settings.apiKey, /^\S+$/);
       }
       if (client === "Claude") {
         assert.equal(result.projects[`${homeDir}/Scratch`].hasTrustDialogAccepted, true);
