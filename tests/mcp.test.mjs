@@ -188,6 +188,7 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
     env: darwinResult.env,
     enabledPlugins: darwinResult.enabledPlugins,
     enableArtifact: darwinResult.enableArtifact,
+    disableClaudeAiConnectors: darwinResult.disableClaudeAiConnectors,
     autoMemoryEnabled: darwinResult.autoMemoryEnabled,
     attribution: darwinResult.attribution,
   });
