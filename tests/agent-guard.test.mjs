@@ -41,14 +41,12 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
     "cat ~/.gemini/config/mcp_config.json",
     "cat ~/.config/crush/crushrc",
-    "cat ~/.config/opencode/plugins/bifrost-models.js",
     "cat ~/.config/fnox/service-account.toml",
     "git status && cat ~/.claude.json",
   ])
     assert.throws(() => pre(command), { status: 2 }, command);
   for (const command of [
     "cat home/dot_config/opencode/modify_private_opencode.json",
-    "cat home/dot_config/opencode/plugins/private_bifrost-models.js.tmpl",
     "cat home/dot_config/crush/private_crushrc.tmpl",
     "cat home/dot_gemini/config/modify_private_mcp_config.json",
     "cat home/dot_config/fnox/config.toml.tmpl",

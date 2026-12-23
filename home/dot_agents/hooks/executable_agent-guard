@@ -34,7 +34,6 @@ blocked() {
         "crush/crushrc",
         "fnox/service-account\\.toml",
         "opencode/opencode\\.json",
-        "opencode/plugins/bifrost-models\\.js",
         "rclone\\.conf",
         "secrets\\.yaml"
       ] | join("|")) + ")(?![\\w.-])");

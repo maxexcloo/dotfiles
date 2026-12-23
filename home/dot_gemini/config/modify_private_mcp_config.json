@@ -3,17 +3,12 @@
 {{- $config := deepCopy $original -}}
 {{- $servers := get $config "mcpServers" | default dict -}}
 {{- range $name, $server := $servers -}}
-{{- if and (not (hasKey $.mcp $name)) (hasPrefix (printf "%s/" $.bifrost.origin) (get $server "url")) -}}
+{{- if hasPrefix (printf "%s/mcp/" $.bifrost.origin) (get $server "url") -}}
 {{- $_ := unset $servers $name -}}
 {{- end -}}
 {{- end -}}
-{{- $key := includeTemplate "bifrost-key" "antigravity" -}}
-{{- range $name, $path := .mcp -}}
-{{- $config = setValueAtPath (list "mcpServers" $name "url") (printf "%s%s" $.bifrost.origin $path) $config -}}
-{{- $server := index $config "mcpServers" $name -}}
-{{- $_ := unset $server "serverUrl" -}}
-{{- $_ := set $server "headers" (dict "Authorization" (printf "Bearer %s" $key)) -}}
-{{- end -}}
+{{- $headers := dict "Authorization" (printf "Bearer %s" (includeTemplate "bifrost-key" "antigravity")) -}}
+{{- $config = setValueAtPath (list "mcpServers" "bifrost") (dict "url" (printf "%s/mcp" .bifrost.origin) "headers" $headers) $config -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "command" "atuin" "args" (list "mcp")) $config -}}
 {{- if deepEqual $original $config -}}
 {{ .chezmoi.stdin -}}

@@ -1,18 +1,7 @@
 macosSshAgentSocket = "Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
 [bifrost]
-inferencePath = "/v1"
 origin = "https://bifrost.excloo.com"
-
-[mcp]
-firecrawl = "/mcp/firecrawl"
-home_assistant = "/mcp/home-assistant"
-immich = "/mcp/immich"
-karakeep = "/mcp/karakeep"
-kubernetes = "/mcp/kubernetes"
-larapaper = "/mcp/larapaper"
-tavily = "/mcp/tavily"
-unifi_network = "/mcp/unifi-network"
 
 [services.agent-browser]
 port = 4848
