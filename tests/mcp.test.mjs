@@ -23,22 +23,17 @@ for (const [client, path, section] of [
   const render = (input) =>
     execute([...override, "execute-template", "--with-stdin", "--file", path], input);
 
-  test(`${client} provisions the gateway, prunes per-server gateway entries and preserves unrelated entries`, () => {
+  test(`${client} provisions the gateway and preserves unrelated entries`, () => {
     for (const existing of [false, true]) {
       const foreign = {
         url: "https://foreign.example/bifrost.excloo.com/mcp",
         headers: { Authorization: "fixture" },
-      };
-      const stale = {
-        url: `${origin}/mcp/retired`,
-        headers: { Authorization: "other-fixture" },
       };
       const config = existing
         ? {
             unrelated: true,
             ...nest(section, {
               foreign,
-              stale,
             }),
           }
         : {};
@@ -59,7 +54,6 @@ for (const [client, path, section] of [
       if (existing) {
         assert.equal(result.unrelated, true);
         assert.deepEqual(servers.foreign, foreign);
-        assert.equal(servers.stale, undefined);
       }
       assert.equal(render(output), output);
     }
@@ -189,28 +183,15 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
   assert.equal(linuxResult.enabledPlugins["agents@maxexcloo"], true);
 });
 
-test("Crush configures Bifrost, native providers, MCP servers, agent-guard hooks and quiet preferences", () => {
-  const output = execute([
-    ...override,
-    "execute-template",
-    "--file",
-    "home/dot_config/crush/private_crushrc.tmpl",
-  ]);
-  for (const name of ["deepseek", "opencode-go", "opencode-zen"]) {
-    assert.match(output, new RegExp(`^provider add ${name} --api-key "\\S+"$`, "m"));
+test("Pi configures the gateway, native providers and Atuin", () => {
+  const render = (name) =>
+    JSON.parse(execute([...override, "execute-template", "--file", `home/dot_pi/agent/${name}`]));
+  const { atuin, bifrost } = render("private_mcp.json.tmpl").mcpServers;
+  assert.equal(atuin.command, "atuin");
+  assert.equal(bifrost.url, `${origin}/mcp`);
+  assert.match(bifrost.headers.Authorization, /^Bearer \S/);
+  const { providers } = render("private_models.json.tmpl");
+  for (const name of ["deepseek", "opencode", "opencode-go"]) {
+    assert.match(providers[name].apiKey, /^\S+$/);
   }
-  assert.match(output, /^option notifications disabled$/m);
-  assert.match(output, /^option default-mode yolo$/m);
-  assert.match(output, /^option global-context-path "\$HOME\/\.agents\/AGENTS\.md"$/m);
-  assert.match(output, new RegExp(`--base-url "${origin}/v1"`));
-  assert.match(output, /^mcp add atuin --type stdio --command atuin --args mcp$/m);
-  assert.match(
-    output,
-    new RegExp(
-      `^mcp add bifrost --type http --url "${origin}/mcp" --header Authorization "Bearer \\$bifrost_key"$`,
-      "m",
-    ),
-  );
-  assert.match(output, /^hook add PreToolUse --name agent-guard .*--on-error deny$/m);
-  assert.match(output, /^hook add PostToolUse --name agent-guard .*post crush"$/m);
 });

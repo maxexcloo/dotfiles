@@ -9,12 +9,6 @@
 {{- if not (has .action (list "external_directory" "shell")) -}}{{- $kept = append $kept . -}}{{- end -}}
 {{- end -}}
 {{- $_ := set $config "permissions" (concat $kept $permissions) -}}
-{{- $servers := dig "mcp" "servers" dict $config -}}
-{{- range $name, $server := $servers -}}
-{{- if hasPrefix (printf "%s/mcp/" $.bifrost.origin) (get $server "url") -}}
-{{- $_ := unset $servers $name -}}
-{{- end -}}
-{{- end -}}
 {{- $key := includeTemplate "bifrost-key" "opencode" -}}
 {{- /* Bifrost's Code Mode owns tool discovery; OpenCode's own Code Mode would wrap
 its meta-tools in a second interpreter. */ -}}

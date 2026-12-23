@@ -1,0 +1,11 @@
+{{- /* Bifrost's Code Mode owns tool discovery, so its few meta-tools are declared directly. */ -}}
+{
+  "mcpServers": {
+    "atuin": { "command": "atuin", "args": ["mcp"], "exposure": "direct" },
+    "bifrost": {
+      "url": "{{ .bifrost.origin }}/mcp",
+      "headers": { "Authorization": "Bearer {{ includeTemplate "bifrost-key" "pi" }}" },
+      "exposure": "direct"
+    }
+  }
+}
