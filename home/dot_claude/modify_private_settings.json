@@ -9,7 +9,7 @@
 {{- end -}}
 {{- $_ := set $preferences "attribution" (dict "commit" "" "pr" "") -}}
 {{- $_ := set $preferences "enabledPlugins" $plugins -}}
-{{- $_ := set $preferences "env" (dict "DISABLE_AUTOUPDATER" "1") -}}
+{{- $_ := set $preferences "env" (dict "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC" "1" "DISABLE_AUTOUPDATER" "1") -}}
 {{- $_ := set $preferences "extraKnownMarketplaces" (dict "maxexcloo" $marketplace) -}}
 {{- $_ := set $preferences "pluginConfigs" (dict "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}
 {{- $config = mergeOverwrite $config $preferences -}}
