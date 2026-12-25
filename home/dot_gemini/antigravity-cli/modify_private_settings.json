@@ -2,7 +2,7 @@
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- /* Antigravity omits default values on save; unset them to avoid drift. */ -}}
 {{- $config = omit $config "agentMode" "allowNonWorkspaceAccess" "notifications" "permissions" -}}
-{{- $preferences := dict "altScreenMode" "always" "showFeedbackSurvey" false "showTips" false "toolPermission" "always-proceed" -}}
+{{- $preferences := dict "altScreenMode" "always" "colorScheme" "dark" "showFeedbackSurvey" false "showTips" false "toolPermission" "always-proceed" "verbosity" "low" -}}
 {{- $config = mergeOverwrite $config $preferences -}}
 {{- $trusted := concat (get $config "trustedWorkspaces" | default list) (includeTemplate "trusted-workspaces" . | fromJson) -}}
 {{- $_ := set $config "trustedWorkspaces" (without $trusted .chezmoi.homeDir | uniq) -}}
