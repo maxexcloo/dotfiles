@@ -21,13 +21,6 @@ vault = "Homelab"
 token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
 {{- end }}
 
-[providers.kubelab-syd]
-type = "1password"
-vault = "Kubelab SYD"
-{{- if $linux }}
-token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
-{{- end }}
-
 [secrets]
 # Bifrost virtual keys for the agents' MCP access; copies of 1Password "Bifrost" (Kubelab SYD), update both together.
 BIFROST_ANTIGRAVITY_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-antigravity" }
@@ -35,9 +28,9 @@ BIFROST_CLAUDE_KEY = { env = false, provider = "automation", value = "Bifrost Ag
 BIFROST_OPENCODE_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-opencode" }
 BIFROST_PI_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-pi" }
 CODEBERG_TOKEN = { env = false, provider = "automation", value = "Codeberg/credential" }
-DEEPSEEK_API_KEY = { env = false, provider = "automation", value = "AI Providers/deepseek" }
+DEEPSEEK_API_KEY = { env = false, provider = "automation", value = "AI Providers/provider-deepseek-api-key" }
 GIT_SIGNING_KEY = { env = false, provider = "automation", value = "Signing Key/private key?ssh-format=openssh" }
-OPENCODE_API_KEY = { env = false, provider = "automation", value = "AI Providers/opencode" }
+OPENCODE_API_KEY = { env = false, provider = "automation", value = "AI Providers/provider-opencode-api-key" }
 
 # This host's Connect server token, for projects that select the profile; op:// rejects ':' in titles, so these are item IDs.
 [profiles.connect.secrets]
