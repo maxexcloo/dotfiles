@@ -6,6 +6,10 @@
   "packages": [
     // renovate: datasource=npm depName=@juicesharp/rpiv-ask-user-question
     "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
+    // renovate: datasource=npm depName=@narumitw/pi-goal
+    "npm:@narumitw/pi-goal@0.58.4",
+    // renovate: datasource=npm depName=@narumitw/pi-plan-mode
+    "npm:@narumitw/pi-plan-mode@0.68.0",
     // renovate: datasource=npm depName=billion-context
     "npm:billion-context@0.1.219",
     // renovate: datasource=npm depName=pi-subagents
