@@ -11,24 +11,27 @@ const load = async (signal: AbortSignal) => {
   });
   if (!response.ok) throw new Error(`bifrost models: ${response.status}`);
   const { data } = await response.json();
-  return data.map((model) => ({
-    id: model.id,
-    name: model.normalized_name ?? model.name ?? model.id,
-    reasoning: true,
-    // Local Qwen rejects Pi's default level, medium. Without it, Pi uses high.
-    thinkingLevelMap: model.id.startsWith("local/") ? { medium: null } : undefined,
-    input: ["text", "image"].filter(
-      (kind) => model.architecture?.input_modalities?.includes(kind) ?? true,
-    ),
-    cost: {
-      input: perMillion(model.pricing?.prompt),
-      output: perMillion(model.pricing?.completion),
-      cacheRead: perMillion(model.pricing?.input_cache_read),
-      cacheWrite: perMillion(model.pricing?.input_cache_write),
-    },
-    contextWindow: model.context_length ?? 131_072,
-    maxTokens: model.max_output_tokens ?? 65_536,
-  }));
+  // Virtual keys also grant each cloud rule's fallback targets; list only the cloud/ and local/ aliases.
+  return data
+    .filter((model) => model.id.startsWith("cloud/") || model.id.startsWith("local/"))
+    .map((model) => ({
+      id: model.id,
+      name: model.normalized_name ?? model.name ?? model.id,
+      reasoning: true,
+      // Local Qwen rejects Pi's default level, medium. Without it, Pi uses high.
+      thinkingLevelMap: model.id.startsWith("local/") ? { medium: null } : undefined,
+      input: ["text", "image"].filter(
+        (kind) => model.architecture?.input_modalities?.includes(kind) ?? true,
+      ),
+      cost: {
+        input: perMillion(model.pricing?.prompt),
+        output: perMillion(model.pricing?.completion),
+        cacheRead: perMillion(model.pricing?.input_cache_read),
+        cacheWrite: perMillion(model.pricing?.input_cache_write),
+      },
+      contextWindow: model.context_length ?? 131_072,
+      maxTokens: model.max_output_tokens ?? 65_536,
+    }));
 };
 
 export default async function (pi) {
