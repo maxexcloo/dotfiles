@@ -3,8 +3,11 @@
   "agentDefaultSurface": "terminal",
   "agentPermissionDefault": "own",
   "artifactSharingEnabled": false,
+  "automaticUpdateMode": "auto",
+  "automaticUpdates": true,
   "branchPrefix": "none",
   "claudeCodeThemeSync": false,
+  "codeFontSmoothing": "native",
   "computerAwakeMode": "auto",
   "defaultTuiAgent": "claude",
   "deleteOrcaChatsWithWorkspace": true,
@@ -27,9 +30,9 @@
   "nativeChatMarkNewMessages": true,
   "nativeChatPermissionMode": "ask",
   "nativeChatQueueFollowUps": true,
-  "pluginAppThemeLight": null,
   "promptCacheTimerEnabled": true,
   "refreshLocalBaseRefOnWorktreeCreate": true,
+  "showBotsSection": false,
   "showMenuBarIcon": false,
   "showPluginsButton": false,
   "skipCloseTerminalWithRunningProcessConfirm": true,
@@ -63,6 +66,9 @@
     "terminalBell": true
   },
   "perfNoticesOff": ["hidden-browser-tabs", "disk-almost-full"],
+  "telemetry": {
+    "optedIn": false
+  },
   "terminalCustomThemes": [
     {
       "id": "ghostty:modus-vivendi",
