@@ -12,7 +12,7 @@ image = "ghcr.io/browserless/chromium"
 port = 9222
 shmSize = "1g"
 # renovate: datasource=docker depName=ghcr.io/browserless/chromium
-version = "v2.67.0"
+version = "v2.68.0"
 
 [services.browserless.environment]
 HOST = "127.0.0.1"
