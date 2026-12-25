@@ -2,9 +2,14 @@
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $preferences := dict "$schema" "https://opencode.ai/config.json" "formatter" true "model" "bifrost/cloud/auto" "update" "disable" -}}
 {{- $config = mergeOverwrite $config $preferences -}}
-{{- $directories := dict "action" "external_directory" "effect" "deny" "resource" "*" -}}
-{{- $shell := dict "action" "shell" "effect" "allow" "resource" "*" -}}
-{{- $_ := set $config "permissions" (concat (without (get $config "permissions" | default list) $directories $shell) (list $directories $shell)) -}}
+{{- $kept := list -}}
+{{- range get $config "permissions" | default list -}}
+{{- if not (has .action (list "external_directory" "shell")) -}}{{- $kept = append $kept . -}}{{- end -}}
+{{- end -}}
+{{- $managed := list
+  (dict "action" "external_directory" "effect" "deny" "resource" "*")
+  (dict "action" "shell" "effect" "allow" "resource" "*") -}}
+{{- $_ := set $config "permissions" (concat $kept $managed) -}}
 {{- $key := includeTemplate "bifrost-key" "opencode" -}}
 {{- /* Bifrost's Code Mode owns tool discovery; OpenCode's own Code Mode would wrap
 its meta-tools in a second interpreter. */ -}}

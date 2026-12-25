@@ -1,6 +1,11 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $entries := get $config "entries" | default list -}}
+{{- $paths := dict -}}
+{{- range $entries -}}{{- $_ := set $paths .path true -}}{{- end -}}
 {{- $shared := joinPath .chezmoi.homeDir ".agents" "skills" -}}
-{{- $managed := list (dict "path" $shared) (dict "path" (joinPath $shared "personal")) -}}
-{{- $_ := set $config "entries" (concat (get $config "entries" | default list) $managed | uniq) -}}
+{{- range list $shared (joinPath $shared "personal") -}}
+{{- if not (hasKey $paths .) -}}{{- $entries = append $entries (dict "path" .) -}}{{- end -}}
+{{- end -}}
+{{- $_ := set $config "entries" $entries -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}
