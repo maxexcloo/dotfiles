@@ -162,10 +162,15 @@ const renderClaudeSettings = (input, os = "darwin") =>
   );
 
 test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-identical when already synced", () => {
-  const darwinOutput = renderClaudeSettings(JSON.stringify({ model: "opus" }), "darwin");
+  const darwinOutput = renderClaudeSettings(
+    JSON.stringify({ extraKnownMarketplaces: { maxexcloo: {} }, model: "opus" }),
+    "darwin",
+  );
   const darwinResult = JSON.parse(darwinOutput);
   assert.equal(darwinResult.feedbackSurveyRate, 0);
   assert.equal(darwinResult.skipWorkflowUsageWarning, true);
+  assert.equal(darwinResult.extraKnownMarketplaces, undefined);
+  assert.equal(darwinResult.enabledPlugins["agents@maxexcloo"], undefined);
   assert.equal(darwinResult.enabledPlugins["swift-lsp@claude-plugins-official"], true);
   assert.equal(darwinResult.model, "opus");
   assert.equal(renderClaudeSettings(darwinOutput, "darwin"), darwinOutput);
@@ -183,7 +188,6 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
     model: darwinResult.model,
     hooks: darwinResult.hooks,
     feedbackSurveyRate: 0,
-    extraKnownMarketplaces: darwinResult.extraKnownMarketplaces,
     env: darwinResult.env,
     enabledPlugins: darwinResult.enabledPlugins,
     enableArtifact: darwinResult.enableArtifact,
@@ -194,8 +198,9 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
   assert.equal(renderClaudeSettings(unsorted, "darwin"), unsorted);
 
   const linuxResult = JSON.parse(renderClaudeSettings("{}", "linux"));
+  assert.equal(linuxResult.extraKnownMarketplaces, undefined);
   assert.equal(linuxResult.enabledPlugins["swift-lsp@claude-plugins-official"], undefined);
-  assert.equal(linuxResult.enabledPlugins["agents@maxexcloo"], true);
+  assert.equal(linuxResult.enabledPlugins["agents@maxexcloo"], undefined);
 });
 
 test("Pi configures the gateway, native providers and Atuin", () => {
