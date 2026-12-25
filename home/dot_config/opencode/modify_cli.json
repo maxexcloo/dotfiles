@@ -1,6 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config := deepCopy $original -}}
+{{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config = mergeOverwrite $config (dict "$schema" "https://opencode.ai/v2/cli.json" "highlights" false) -}}
 {{- $config = setValueAtPath (list "attention" "notifications") false $config -}}
 {{- $config = setValueAtPath (list "attention" "sound") false $config -}}
@@ -10,8 +9,4 @@
 {{- $config = setValueAtPath (list "tabs" "mode") "off" $config -}}
 {{- $config = setValueAtPath (list "theme" "mode") "system" $config -}}
 {{- $config = setValueAtPath (list "theme" "name") "system" $config -}}
-{{- if deepEqual $original $config -}}
-{{ .chezmoi.stdin -}}
-{{- else -}}
-{{ $config | toPrettyJson -}}
-{{- end -}}
+{{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

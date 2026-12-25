@@ -1,0 +1,6 @@
+{{- /* Keep the application's own formatting when no value changes. */ -}}
+{{- if deepEqual (.stdin | default "{}" | fromJson) .config -}}
+{{ .stdin -}}
+{{- else -}}
+{{ .config | toPrettyJson -}}
+{{- end -}}
