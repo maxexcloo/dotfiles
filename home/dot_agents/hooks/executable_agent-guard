@@ -28,6 +28,7 @@ blocked() {
         "\\.claude\\.json",
         "\\.claude/\\.credentials\\.json",
         "\\.config/op",
+        "\\.gemini/antigravity-cli/antigravity-oauth-token-unified([.-][\\w.-]*)?",
         "\\.gemini/config/mcp_config\\.json",
         "\\.kube/config",
         "\\.pi/agent/(mcp|models)\\.json",
