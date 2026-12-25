@@ -23,6 +23,7 @@ remove_orphans = false
 "brew-cask:openusage" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:rectangle" = "latest"
+"brew-cask:stremio" = "latest"
 "brew-cask:syncthing-app" = "latest"
 "brew-cask:tailscale-app" = "latest"
 "brew-cask:thaw@beta" = "latest"
