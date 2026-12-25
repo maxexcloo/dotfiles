@@ -70,6 +70,13 @@ const loadQuickCommands = (promptsDir) => {
   return commands;
 };
 
+// Only computers paired with Mercury have it here, so Mercury itself stays on Automatic.
+const findMercury = (dataDir) => {
+  const path = join(dataDir, "orca-environments.json");
+  if (!existsSync(path)) return undefined;
+  return JSON.parse(readFileSync(path, "utf8")).environments.find(({ name }) => name === "Mercury");
+};
+
 const isOrcaRunning = (dataDir) => {
   const lockPath = join(dataDir, "orcad.lock");
   if (!existsSync(lockPath)) return false;
@@ -85,6 +92,7 @@ const isOrcaRunning = (dataDir) => {
 
 export const buildDesiredSettings = ({
   homeDir = homedir(),
+  dataDir = resolveDataDir(homeDir),
   promptsDir = join(homeDir, ".agents", "prompts"),
   settingsPath = defaultSettingsPath,
 } = {}) => {
@@ -94,6 +102,8 @@ export const buildDesiredSettings = ({
   if (quickCommands !== null) {
     desired.terminalQuickCommands = quickCommands;
   }
+  const mercury = findMercury(dataDir);
+  if (mercury) desired.defaultWorktreeHostId = `runtime:${mercury.id}`;
   return desired;
 };
 
@@ -107,7 +117,7 @@ export const syncOrcaSettings = ({
   const dbPath = join(dataDir, "profiles", "local-default", "profile-state.db");
   if (!existsSync(dbPath)) return { status: "missing", changedKeys: [] };
 
-  const desired = buildDesiredSettings({ homeDir, promptsDir, settingsPath });
+  const desired = buildDesiredSettings({ homeDir, dataDir, promptsDir, settingsPath });
 
   const readDb = new DatabaseSync(dbPath, { readOnly: true });
   let row;

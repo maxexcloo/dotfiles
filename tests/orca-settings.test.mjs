@@ -7,7 +7,10 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { syncOrcaSettings } from "../scripts/orca-sync.mjs";
 
-const createFixture = (initialSettings, { prompts = {}, lockPid = null } = {}) => {
+const createFixture = (
+  initialSettings,
+  { prompts = {}, lockPid = null, environments = null } = {},
+) => {
   const root = mkdtempSync(join(tmpdir(), "orca-settings-test-"));
   const homeDir = join(root, "home");
   const dataDir = join(root, "orca");
@@ -21,6 +24,10 @@ const createFixture = (initialSettings, { prompts = {}, lockPid = null } = {}) =
   }
   if (lockPid !== null) {
     writeFileSync(join(dataDir, "orcad.lock"), JSON.stringify({ pid: lockPid }));
+  }
+
+  if (environments !== null) {
+    writeFileSync(join(dataDir, "orca-environments.json"), JSON.stringify({ environments }));
   }
 
   const dbPath = join(profileDir, "profile-state.db");
@@ -57,6 +64,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
       telemetry: { installId: "keep-me", optedIn: false },
     },
     {
+      environments: [{ id: "mercury-id", name: "Mercury" }],
       prompts: {
         "review-recent-changes.md": "# Review Recent Changes\nBody\n",
         "clean-up-orca-git.md": "# Clean Up Git & Orca\nBody\n",
@@ -108,6 +116,8 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
       saved.terminalQuickCommands.map((item) => item.label),
       ["Clean Up Git & Orca", "Review Recent Changes"],
     );
+
+    assert.equal(saved.defaultWorktreeHostId, "runtime:mercury-id");
 
     const second = syncOrcaSettings({
       homeDir: fixture.homeDir,
