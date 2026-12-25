@@ -1,0 +1,258 @@
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleActionOnDoubleClick = "None"
+AppleFirstWeekday = { gregorian = 1 }
+AppleICUDateFormatStrings = { "1" = "dd/MM/y" }
+AppleICUForce24HourTime = true
+AppleInterfaceStyle = "Dark"
+AppleKeyboardUIMode = 2
+AppleShowAllExtensions = true
+"com.apple.sound.beep.feedback" = 1
+NSCloseAlwaysConfirmsChanges = true
+
+[bootstrap.settings.macos.defaults."com.aone.keka"]
+DefaultFormat = "ZIP"
+
+[bootstrap.settings.macos.defaults."com.apple.ActivityMonitor"]
+ShowCategory = 100
+UpdatePeriod = 1
+
+[bootstrap.settings.macos.defaults."com.apple.DiskUtility"]
+SidebarShowAllDevices = true
+
+[bootstrap.settings.macos.defaults."com.apple.Photos"]
+IPXDefaultAutoplayVideos = false
+
+[bootstrap.settings.macos.defaults."com.apple.Safari"]
+AutoFillCreditCardData = false
+AutoFillFromAddressBook = false
+AutoFillMiscellaneousForms = false
+AutoOpenSafeDownloads = false
+IncludeDevelopMenu = true
+NewTabBehavior = 1                                # Empty page
+NewWindowBehavior = 1                             # Empty page
+PrivateBrowsingRequiresAuthentication = true
+ShowFullURLInSmartSearchField = true
+ShowOverlayStatusBar = true
+WebKitDeveloperExtrasEnabledPreferenceKey = true
+"WebKitPreferences.developerExtrasEnabled" = true
+
+[bootstrap.settings.macos.defaults."com.apple.TextEdit"]
+AddExtensionToNewPlainTextFiles = false
+CheckGrammarWithSpelling = true
+CorrectSpellingAutomatically = false
+HeightInChars = 24
+NSFixedPitchFont = "HackNFM-Regular"
+NSFixedPitchFontSize = "15"
+RichText = 0
+ShowRuler = false
+SmartDashes = false
+SmartSubstitutionsEnabledInRichTextOnly = false
+TextReplacement = false
+WidthInChars = 80
+
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
+EnableStandardClickToShowDesktop = false
+EnableTiledWindowMargins = false
+EnableTilingOptionAccelerator = false
+StandardHideDesktopIcons = true
+StandardHideWidgets = true
+
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DontWriteNetworkStores = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+contents-immutable = true
+enterMissionControlByTopWindowDrag = false
+expose-group-apps = false
+minimize-to-application = true
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+FXDefaultSearchScope = "SCcf" # Current folder
+FXRemoveOldTrashItems = true
+NewWindowTarget = "PfHm"      # Home
+ShowRecentTags = false
+WarnOnEmptyTrash = false
+
+[bootstrap.settings.macos.defaults."com.apple.loginwindow"]
+TALLogoutSavesState = false
+
+[bootstrap.settings.macos.defaults."com.apple.menuextra.clock"]
+ShowDate = 2          # Never
+ShowDayOfWeek = false
+
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+location = "~/Downloads"
+location-screenrecording = "~/Downloads"
+location-screenshot = "~/Downloads"
+save-selections = false
+
+# Hammerspoon manages gapSize. Empty shortcuts clear Rectangle's defaults.
+[bootstrap.settings.macos.defaults."com.knollsoft.Rectangle"]
+almostMaximize = { keyCode = 42, modifierFlags = 786432 }
+alternateDefaultShortcuts = true
+bottomCenterSixth = { keyCode = 1, modifierFlags = 786432 }
+bottomHalf = {}
+bottomLeftSixth = { keyCode = 0, modifierFlags = 786432 }
+bottomRightSixth = { keyCode = 2, modifierFlags = 786432 }
+centerHalf = { keyCode = 125, modifierFlags = 786432 }
+centerThird = {}
+centerTwoThirds = {}
+cycleSizesIsChanged = true
+doubleClickTitleBar = 3                                     # Maximise
+firstThird = {}
+firstTwoThirds = {}
+larger = {}
+lastThird = {}
+lastTwoThirds = {}
+maximizeHeight = {}
+selectedCycleSizes = 15                                     # 1/4, 1/3, 1/2 & 2/3
+smaller = {}
+topCenterSixth = { keyCode = 13, modifierFlags = 786432 }
+topHalf = {}
+topLeftSixth = { keyCode = 12, modifierFlags = 786432 }
+topRightSixth = { keyCode = 14, modifierFlags = 786432 }
+windowSnapping = 2                                          # Off
+
+[bootstrap.settings.macos.defaults."com.mowglii.ItsycalApp"]
+HighlightedDOWs = 65   # Saturday & Sunday
+MenuBarIconType = 1
+ShowEventDays = 1
+ShowMonthInIcon = true
+
+[bootstrap.settings.macos.defaults."com.robinebers.openusage"]
+menuBarLimit = "upToOne"
+
+[bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
+AllowsBetaUpdates = true
+EnableAlwaysHiddenSection = true
+ShowOnScroll = false
+
+[bootstrap.settings.macos.defaults."com.toolbunch.KeyPad"]
+hideAppIconInDock = true
+
+[bootstrap.settings.macos.defaults."com.utmapp.UTM"]
+PreventIdleSleep = true
+
+[bootstrap.settings.macos.defaults."com.zeroonetwenty.BlueHarvest5"]
+statusItemVisible = false
+
+[bootstrap.settings.macos.defaults."dev.kdrag0n.MacVirt"]
+terminal_defaultApp = "com.mitchellh.ghostty"
+
+[bootstrap.settings.macos.defaults."info.marcel-dierkes.KeepingYouAwake"]
+"info.marcel-dierkes.KeepingYouAwake.ActivateOnExternalDisplayConnectedEnabled" = true
+
+[bootstrap.settings.macos.defaults."io.tailscale.ipn.macsys"]
+HideDockIcon = true
+
+[bootstrap.settings.macos.defaults."org.hammerspoon.Hammerspoon"]
+MJShowMenuIconKey = false
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+host = "current"
+key = "com.apple.mouse.tapBehavior"
+value = 1
+
+# Menu bar icons: 2 shows, 8 hides and 18 always shows.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "BatteryShowPercentage"
+value = true
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "Bluetooth"
+value = 2
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "Display"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "FocusModes"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "NowPlaying"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "ScreenMirroring"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "Sound"
+value = 18
+
+# Input source shortcuts: Control-Space & Control-Option-Space.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["60", "enabled"]
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["61", "enabled"]
+value = false
+
+[bootstrap.settings.macos.dock]
+apps = [
+  "/Applications/1Password.app",
+  "/System/Applications/App Store.app",
+  "/Applications/Brave Origin.app",
+  "/System/Applications/Calendar.app",
+  "/System/Applications/Contacts.app",
+  "/System/Applications/FaceTime.app",
+  "/Applications/Ghostty.app",
+  "/System/Applications/Messages.app",
+  "/System/Applications/Notes.app",
+  "/Applications/Orca.app",
+  "/System/Applications/Photos.app",
+  "/Applications/Punktfunk.app",
+  "/System/Applications/Reminders.app",
+  "/System/Applications/System Settings.app",
+  "/Applications/Visual Studio Code.app",
+]
+autohide = true
+autohide_time_modifier = 0.0
+mru_spaces = false
+orientation = "left"
+show_recents = false
+tilesize = 48
+
+[bootstrap.settings.macos.finder]
+preferred_view_style = "list"
+show_extensions_warning = false
+sort_folders_first = true
+
+[bootstrap.settings.macos.login_items]
+apps = [
+  "/Applications/BlueHarvest.app",
+  "/Applications/Hammerspoon.app",
+  "/Applications/HomeClaw.app",
+  "/Applications/Itsycal.app",
+  "/Applications/KeepingYouAwake.app",
+  "/Applications/OpenUsage.app",
+  "/Applications/OrbStack.app",
+  "/Applications/Rectangle.app",
+  "/Applications/Syncthing.app",
+  "/Applications/Thaw.app",
+]
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
