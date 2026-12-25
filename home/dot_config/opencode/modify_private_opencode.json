@@ -1,6 +1,6 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $preferences := dict "$schema" "https://opencode.ai/config.json" "formatter" true "update" "disable" -}}
+{{- $preferences := dict "$schema" "https://opencode.ai/config.json" "formatter" true "model" "bifrost/cloud/auto" "update" "disable" -}}
 {{- $config = mergeOverwrite $config $preferences -}}
 {{- $directories := dict "action" "external_directory" "effect" "deny" "resource" "*" -}}
 {{- $shell := dict "action" "shell" "effect" "allow" "resource" "*" -}}
