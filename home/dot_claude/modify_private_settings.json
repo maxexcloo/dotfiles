@@ -2,16 +2,16 @@
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $preferences := dict "autoMemoryEnabled" false "disableClaudeAiConnectors" true "enableArtifact" false "feedbackSurveyRate" (int64 0) "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "skipWorkflowUsageWarning" true "spinnerTipsEnabled" false "theme" "dark-ansi" "tui" "fullscreen" -}}
 {{- $marketplace := dict "source" (dict "source" "directory" "path" (joinPath .chezmoi.workingTree ".." "agents")) -}}
-{{- $plugins := dict "agents@maxexcloo" true "frontend-design@claude-plugins-official" true -}}
+{{- $plugins := dict "agents@maxexcloo" true -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{- $_ := set $plugins "swift-lsp@claude-plugins-official" true -}}
 {{- end -}}
 {{- $_ := set $preferences "attribution" (dict "commit" "" "pr" "") -}}
-{{- $_ := set $preferences "enabledPlugins" $plugins -}}
 {{- $_ := set $preferences "env" (dict "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC" "1" "DISABLE_AUTOUPDATER" "1") -}}
 {{- $_ := set $preferences "extraKnownMarketplaces" (dict "maxexcloo" $marketplace) -}}
 {{- $_ := set $preferences "pluginConfigs" (dict "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}
 {{- $config = mergeOverwrite $config $preferences -}}
+{{- $_ := set $config "enabledPlugins" $plugins -}}
 {{- $config = setValueAtPath (list "permissions" "defaultMode") "auto" $config -}}
 {{- $config = setValueAtPath (list "permissions" "blockWritesOutsideWorkingDirectories") true $config -}}
 {{- $hooks := get $config "hooks" | default dict -}}
