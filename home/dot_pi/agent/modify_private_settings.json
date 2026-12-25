@@ -2,6 +2,8 @@
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $preferences := fromJsonc `{
   "collapseChangelog": true,
+  "defaultModel": "cloud/auto",
+  "defaultProvider": "bifrost",
   "hideThinkingBlock": true,
   "packages": [
     // renovate: datasource=npm depName=@juicesharp/rpiv-ask-user-question
