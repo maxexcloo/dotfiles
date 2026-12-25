@@ -26,6 +26,7 @@ blocked() {
         "\\.env(\\.[\\w*?-]+)*",
         "[\\w.$*?-]+\\.env",
         "\\.claude\\.json",
+        "\\.claude/\\.credentials\\.json",
         "\\.config/op",
         "\\.gemini/config/mcp_config\\.json",
         "\\.kube/config",
