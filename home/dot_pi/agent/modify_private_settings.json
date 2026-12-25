@@ -1,5 +1,21 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $preferences := dict "collapseChangelog" true "hideThinkingBlock" true "quietStartup" true -}}
+{{- $preferences := fromJsonc `{
+  "collapseChangelog": true,
+  "hideThinkingBlock": true,
+  "packages": [
+    // renovate: datasource=npm depName=@juicesharp/rpiv-ask-user-question
+    "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
+    // renovate: datasource=npm depName=billion-context
+    "npm:billion-context@0.1.219",
+    // renovate: datasource=npm depName=pi-subagents
+    "npm:pi-subagents@0.91.0",
+  ],
+  "quietStartup": true,
+  "subagents": {
+    // Foreground subagents skip installed extensions, so load the guard into each one.
+    "defaultSubagentOnlyExtensions": ["~/.pi/agent/extensions/agent-guard.ts"],
+  },
+}` -}}
 {{- $config = mergeOverwrite $config $preferences -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

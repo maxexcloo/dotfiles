@@ -1,0 +1,5 @@
+{
+  "advisoryCheck": false,
+  "autoUpdate": false,
+  "pi": { "subagents": false }
+}
