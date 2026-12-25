@@ -22,7 +22,8 @@ install tools and render the service configuration.
 - **Mars** — No local services to start; `setup` installs only the core CLI tools.
 
 Run `mise run setup:finish` after starting the services. On macOS this also sets
-Fish as the login shell. If Dock settings changed, run `killall Dock`.
+Fish as the login shell and stops the Mac sleeping on mains power. If Dock
+settings changed, run `killall Dock`.
 
 ## Updates
 

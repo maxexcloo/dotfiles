@@ -29,6 +29,8 @@ run = '''
 set -eu
 mise exec -- chezmoi apply --init
 if [ "$(uname -s)" = Darwin ]; then
+  # Mise writes the same power settings for battery and mains.
+  sudo pmset -c sleep 0
   mise bootstrap --only macos-defaults,user
 fi
 '''
