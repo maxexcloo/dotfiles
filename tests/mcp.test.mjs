@@ -32,6 +32,14 @@ for (const [client, path, section] of [
       const config = existing
         ? {
             unrelated: true,
+            ...(client === "OpenCode"
+              ? {
+                  permissions: [
+                    { action: "external_directory", effect: "allow", resource: "/tmp" },
+                    { action: "read", effect: "allow", resource: "*" },
+                  ],
+                }
+              : {}),
             ...nest(section, {
               foreign,
             }),
@@ -48,6 +56,10 @@ for (const [client, path, section] of [
         assert.equal(result.providers.bifrost.settings.baseURL, `${origin}/v1`);
         assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
         assert.match(result.providers.opencode.settings.apiKey, /^\S+$/);
+        assert.deepEqual(
+          result.permissions.filter((entry) => entry.action === "external_directory"),
+          [{ action: "external_directory", effect: "deny", resource: "*" }],
+        );
       }
       if (client === "Claude") {
         assert.equal(result.projects[`${homeDir}/Scratch`].hasTrustDialogAccepted, true);

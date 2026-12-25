@@ -23,7 +23,10 @@
 {{- $managed := dict "type" "command" "command" $entry.command -}}
 {{- $groups := list (dict "matcher" $entry.matcher "hooks" (list $managed)) -}}
 {{- range get $hooks $event | default list -}}
-{{- $others := without (get . "hooks" | default list) $managed -}}
+{{- $others := list -}}
+{{- range get . "hooks" | default list -}}
+{{- if ne (get . "command") $entry.command -}}{{- $others = append $others . -}}{{- end -}}
+{{- end -}}
 {{- if $others -}}{{- $groups = append $groups (set . "hooks" $others) -}}{{- end -}}
 {{- end -}}
 {{- $_ := set $hooks $event $groups -}}

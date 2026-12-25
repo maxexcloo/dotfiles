@@ -288,7 +288,7 @@ test("claude manages only its guard commands in hook groups", (t) => {
     matcher: "Read",
     hooks: [
       command("echo before"),
-      pre,
+      { ...pre, timeout: 10 },
       { type: "prompt", prompt: "Check the result" },
       command("echo after"),
     ],
@@ -309,7 +309,7 @@ test("claude manages only its guard commands in hook groups", (t) => {
     PreToolUse: [
       { matcher, hooks: [pre] },
       separate,
-      { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook !== pre) },
+      { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook.command !== pre.command) },
     ],
     PostToolUse: [{ matcher: postMatcher, hooks: [post] }],
     Stop: stop,
