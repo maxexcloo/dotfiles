@@ -28,11 +28,12 @@ remove_orphans = false
 "brew-cask:thaw@beta" = "latest"
 "brew-cask:utm" = "latest"
 "brew-cask:visual-studio-code" = "latest"
-"mas:1037126344" = "latest"                # Apple Configurator
-"mas:1491684442" = "latest"                # KeyPad
-"mas:497799835" = "latest"                 # Xcode
-"mas:6759682551" = "latest"                # HomeClaw
-"mas:6779991756" = "latest"                # Punktfunk
+"brew-cask:wch-ch34x-usb-serial-driver" = "latest"
+"mas:1037126344" = "latest"                        # Apple Configurator
+"mas:1491684442" = "latest"                        # KeyPad
+"mas:497799835" = "latest"                         # Xcode
+"mas:6759682551" = "latest"                        # HomeClaw
+"mas:6779991756" = "latest"                        # Punktfunk
 
 [bootstrap.packages."macos-app:keka"]
 adopt = true
