@@ -5,5 +5,7 @@
 {{- end -}}
 {{- $headers := dict "Authorization" (printf "Bearer %s" (includeTemplate "bifrost-key" "claude")) -}}
 {{- $config = setValueAtPath (list "mcpServers" "bifrost") (dict "type" "http" "url" (printf "%s/mcp" .bifrost.origin) "headers" $headers) $config -}}
+{{- if not (env "IS_SANDBOX") -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "type" "stdio" "command" "atuin" "args" (list "mcp")) $config -}}
+{{- end -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

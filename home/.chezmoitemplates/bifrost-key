@@ -1,5 +1,7 @@
 {{- if env "IS_SANDBOX" -}}
-{{- env "BIFROST_API_KEY" -}}
+{{- $key := env "BIFROST_API_KEY" | trim -}}
+{{- if not $key -}}{{- fail "BIFROST_API_KEY is required in sandbox mode" -}}{{- end -}}
+{{- $key -}}
 {{- else -}}
 {{- output "fnox" "get" (printf "BIFROST_%s_KEY" (upper .)) | trim -}}
 {{- end -}}

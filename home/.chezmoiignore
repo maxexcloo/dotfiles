@@ -5,16 +5,22 @@
 !.agents/**
 !.claude
 !.claude.json
-!.claude/**
+!.claude/CLAUDE.md
+!.claude/settings.json
+!.claude/skills
+!.claude/skills/frontend-design
+!.claude/skills/humanizer
+!.claude/skills/terrashark
 !.config
-!.config/atuin
-!.config/atuin/**
+!.config/billion-context
+!.config/billion-context/**
 !.config/git
 !.config/git/**
 !.config/mise
 !.config/mise/conf.d
+!.config/mise/conf.d/agents.toml
+!.config/mise/conf.d/sandbox.toml
 !.config/mise/conf.d/tools.toml
-!.config/mise/conf.d/workstation.toml
 !.config/mise/config.toml
 !.config/mise/tasks
 !.config/mise/tasks/**
@@ -32,6 +38,7 @@
 {{- else if eq .chezmoi.os "darwin" }}
 .config/containers
 .config/mise/conf.d/linux.toml
+.config/mise/conf.d/sandbox.toml
 .config/services/onepassword-connect/*.container
 .config/systemd
 .config/traefik
@@ -40,6 +47,7 @@
 .config/containers/systemd/romm-streaming.container
 .config/mise/conf.d/macos-settings.toml
 .config/mise/conf.d/macos.toml
+.config/mise/conf.d/sandbox.toml
 .config/mise/ios-review.json
 .config/mise/ios-review.swift
 .config/services/browserless

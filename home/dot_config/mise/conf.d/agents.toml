@@ -1,0 +1,8 @@
+[env]
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+
+[tools]
+antigravity-cli = "latest"
+claude-code = "latest"
+opencode = "latest"
+pi = "latest"

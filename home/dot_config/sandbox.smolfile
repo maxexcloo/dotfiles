@@ -21,7 +21,6 @@ init = [
 net = true
 
 [network]
-allow_private = ["100.122.152.239/32"] # bifrost.excloo.com
 block_private = true
 
 # The host adds these to requests; the sandbox only holds placeholders.

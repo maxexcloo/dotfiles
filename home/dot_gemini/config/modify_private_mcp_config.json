@@ -2,5 +2,7 @@
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $headers := dict "Authorization" (printf "Bearer %s" (includeTemplate "bifrost-key" "antigravity")) -}}
 {{- $config = setValueAtPath (list "mcpServers" "bifrost") (dict "url" (printf "%s/mcp" .bifrost.origin) "headers" $headers) $config -}}
+{{- if not (env "IS_SANDBOX") -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "command" "atuin" "args" (list "mcp")) $config -}}
+{{- end -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

@@ -15,6 +15,7 @@ refreshPeriod = "168h"
 type = "file"
 url = "https://github.com/Eglantine-Community/Eglantine/releases/download/{{ $eglantine }}/eglantine_{{ $eglantine }}_linux-x86_64-pgo.AppImage"
 {{- else if or (eq $role "workstation") (eq $role "sandbox") }}
+{{- if eq $role "workstation" }}
 # renovate: datasource=github-releases depName=vercel-labs/agent-browser
 {{- $agentBrowser := "https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.1" }}
 [".agents/skills/agent-browser/LICENSE"]
@@ -24,6 +25,7 @@ url = "{{ $agentBrowser }}/LICENSE"
 [".agents/skills/agent-browser/SKILL.md"]
 type = "file"
 url = "{{ $agentBrowser }}/skills/agent-browser/SKILL.md"
+{{- end }}
 
 {{- $frontendDesign := "https://raw.githubusercontent.com/anthropics/skills/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design" }}
 [".agents/skills/frontend-design/LICENSE.txt"]

@@ -2,12 +2,13 @@
 [commit]
 gpgsign = true
 
-{{ end -}}
 [credential "https://codeberg.org"]
 helper = "!f() { if [ \"$1\" = get ]; then echo username=maxexcloo && printf \"password=%s\\n\" \"$(fnox get CODEBERG_TOKEN)\"; fi; }; f"
 
 [credential "https://github.com"]
 helper = !gh auth git-credential
+
+{{ end -}}
 
 [fetch]
 prune = true

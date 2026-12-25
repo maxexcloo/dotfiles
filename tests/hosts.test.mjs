@@ -74,6 +74,8 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
   const macEntries = managed({ chezmoi: { os: "darwin", hostname: "macbook-pro" } });
   assert.ok(macEntries.includes(".local/bin/homeclaw-cli"));
   assert.ok(macEntries.includes(".chezmoiscripts/vscode-extensions.sh"));
+  assert.ok(macEntries.includes(".config/mise/conf.d/agents.toml"));
+  assert.equal(macEntries.includes(".config/mise/conf.d/sandbox.toml"), false);
 
   const linuxWorkstationEntries = managed({
     chezmoi: { os: "linux", hostname: "mercury" },
@@ -84,6 +86,8 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
   });
   assert.equal(linuxWorkstationEntries.includes(".local/bin/homeclaw-cli"), false);
   assert.equal(linuxWorkstationEntries.includes(".chezmoiscripts/vscode-extensions.sh"), false);
+  assert.ok(linuxWorkstationEntries.includes(".config/mise/conf.d/agents.toml"));
+  assert.equal(linuxWorkstationEntries.includes(".config/mise/conf.d/sandbox.toml"), false);
 });
 
 test("non-workstation ucore hosts get only the minimal base without Connect, agents or gaming units", () => {
@@ -109,17 +113,35 @@ test("non-workstation ucore hosts get only the minimal base without Connect, age
 
 test("the sandbox gets the agent configuration without host credentials", () => {
   const env = { ...process.env, IS_SANDBOX: "1", BIFROST_API_KEY: "placeholder" };
-  const run = (args) =>
-    execFileSync("chezmoi", [...base, ...args], { encoding: "utf8", env, input: "{}" });
+  const run = (args, customEnv = env) =>
+    execFileSync("chezmoi", [...base, ...args], {
+      encoding: "utf8",
+      env: customEnv,
+      input: "{}",
+      stdio: ["pipe", "pipe", "pipe"],
+    });
   const entries = run(["managed", "--include=all"]).trim().split("\n");
   for (const expected of [
     ".agents/AGENTS.md",
     ".agents/hooks/agent-guard",
     ".claude/settings.json",
+    ".config/billion-context/billion-context.json",
+    ".config/mise/conf.d/agents.toml",
+    ".config/mise/conf.d/sandbox.toml",
   ]) {
     assert.ok(entries.includes(expected), `missing ${expected}`);
   }
-  for (const forbidden of [".config/fnox", ".local", ".pi/agent/models.json", ".ssh"]) {
+  for (const forbidden of [
+    ".claude/skills/agent-browser",
+    ".claude/skills/orca-cli",
+    ".claude/skills/orchestration",
+    ".config/atuin",
+    ".config/fnox",
+    ".config/mise/conf.d/workstation.toml",
+    ".local",
+    ".pi/agent/models.json",
+    ".ssh",
+  ]) {
     assert.equal(entries.includes(forbidden), false, `unexpected ${forbidden}`);
   }
   const settings = run([
@@ -129,4 +151,59 @@ test("the sandbox gets the agent configuration without host credentials", () => 
     join(root, "home/dot_claude/modify_private_settings.json"),
   ]);
   assert.equal(JSON.parse(settings).permissions.defaultMode, "bypassPermissions");
+
+  const gitConfig = run([
+    "execute-template",
+    "--file",
+    join(root, "home/dot_config/git/config.tmpl"),
+  ]);
+  assert.doesNotMatch(gitConfig, /gpgsign|fnox|git-credential/);
+
+  const claude = JSON.parse(
+    run([
+      "execute-template",
+      "--with-stdin",
+      "--file",
+      join(root, "home/modify_private_dot_claude.json"),
+    ]),
+  );
+  assert.ok(claude.mcpServers.bifrost);
+  assert.equal(claude.mcpServers.atuin, undefined);
+
+  const piMcp = JSON.parse(
+    run(["execute-template", "--file", join(root, "home/dot_pi/agent/private_mcp.json.tmpl")]),
+  );
+  assert.ok(piMcp.mcpServers.bifrost);
+  assert.equal(piMcp.mcpServers.atuin, undefined);
+
+  const opencode = JSON.parse(
+    run([
+      "execute-template",
+      "--with-stdin",
+      "--file",
+      join(root, "home/dot_config/opencode/modify_private_opencode.json"),
+    ]),
+  );
+  assert.ok(opencode.mcp.servers.bifrost);
+  assert.equal(opencode.mcp.servers.atuin, undefined);
+
+  const geminiMcp = JSON.parse(
+    run([
+      "execute-template",
+      "--with-stdin",
+      "--file",
+      join(root, "home/dot_gemini/config/modify_private_mcp_config.json"),
+    ]),
+  );
+  assert.ok(geminiMcp.mcpServers.bifrost);
+  assert.equal(geminiMcp.mcpServers.atuin, undefined);
+
+  const missingKeyEnv = { ...process.env, IS_SANDBOX: "1" };
+  delete missingKeyEnv.BIFROST_API_KEY;
+  assert.throws(() =>
+    run(
+      ["execute-template", "--file", join(root, "home/dot_pi/agent/private_mcp.json.tmpl")],
+      missingKeyEnv,
+    ),
+  );
 });
