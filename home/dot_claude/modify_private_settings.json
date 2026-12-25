@@ -1,6 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config := deepCopy $original -}}
+{{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $preferences := dict "autoMemoryEnabled" false "disableClaudeAiConnectors" true "enableArtifact" false "feedbackSurveyRate" (int64 0) "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "skipWorkflowUsageWarning" true "spinnerTipsEnabled" false "theme" "dark-ansi" "tui" "fullscreen" -}}
 {{- $marketplace := dict "source" (dict "source" "directory" "path" (joinPath .chezmoi.workingTree ".." "agents")) -}}
 {{- $plugins := dict "agents@maxexcloo" true "frontend-design@claude-plugins-official" true -}}
@@ -23,24 +22,11 @@
 {{- range $event, $entry := $entries -}}
 {{- $managed := dict "type" "command" "command" $entry.command -}}
 {{- $groups := list (dict "matcher" $entry.matcher "hooks" (list $managed)) -}}
-{{- range $group := get $hooks $event | default list -}}
-{{- $existing := get $group "hooks" | default list -}}
-{{- $kept := list -}}
-{{- range $existing -}}
-{{- if ne (get . "command") $entry.command -}}{{- $kept = append $kept . -}}{{- end -}}
-{{- end -}}
-{{- if eq (len $kept) (len $existing) -}}
-{{- $groups = append $groups $group -}}
-{{- else if $kept -}}
-{{- $_ := set $group "hooks" $kept -}}
-{{- $groups = append $groups $group -}}
-{{- end -}}
+{{- range get $hooks $event | default list -}}
+{{- $others := without (get . "hooks" | default list) $managed -}}
+{{- if $others -}}{{- $groups = append $groups (set . "hooks" $others) -}}{{- end -}}
 {{- end -}}
 {{- $_ := set $hooks $event $groups -}}
 {{- end -}}
 {{- $_ := set $config "hooks" $hooks -}}
-{{- if deepEqual $original $config -}}
-{{ .chezmoi.stdin -}}
-{{- else -}}
-{{ $config | toPrettyJson -}}
-{{- end -}}
+{{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

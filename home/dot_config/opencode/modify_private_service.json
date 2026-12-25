@@ -1,9 +1,4 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config := deepCopy $original -}}
+{{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config = mergeOverwrite $config (dict "disabled" true) -}}
-{{- if deepEqual $original $config -}}
-{{ .chezmoi.stdin -}}
-{{- else -}}
-{{ $config | toPrettyJson -}}
-{{- end -}}
+{{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

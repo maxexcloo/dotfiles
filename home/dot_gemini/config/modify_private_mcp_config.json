@@ -1,11 +1,6 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config := deepCopy $original -}}
+{{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $headers := dict "Authorization" (printf "Bearer %s" (includeTemplate "bifrost-key" "antigravity")) -}}
 {{- $config = setValueAtPath (list "mcpServers" "bifrost") (dict "url" (printf "%s/mcp" .bifrost.origin) "headers" $headers) $config -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin") (dict "command" "atuin" "args" (list "mcp")) $config -}}
-{{- if deepEqual $original $config -}}
-{{ .chezmoi.stdin -}}
-{{- else -}}
-{{ $config | toPrettyJson -}}
-{{- end -}}
+{{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

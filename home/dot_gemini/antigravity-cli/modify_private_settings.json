@@ -1,27 +1,9 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config := deepCopy $original -}}
+{{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- /* Antigravity omits default values on save; unset them to avoid drift. */ -}}
-{{- $_ := unset $config "agentMode" -}}
-{{- $_ := unset $config "allowNonWorkspaceAccess" -}}
-{{- $_ := unset $config "notifications" -}}
-{{- $_ := unset $config "permissions" -}}
+{{- $config = omit $config "agentMode" "allowNonWorkspaceAccess" "notifications" "permissions" -}}
 {{- $preferences := dict "altScreenMode" "always" "showFeedbackSurvey" false "showTips" false "toolPermission" "always-proceed" -}}
 {{- $config = mergeOverwrite $config $preferences -}}
-{{- $trusted := list -}}
-{{- range get $config "trustedWorkspaces" | default list -}}
-{{- if ne . $.chezmoi.homeDir -}}
-{{- $trusted = append $trusted . -}}
-{{- end -}}
-{{- end -}}
-{{- range (includeTemplate "trusted-workspaces" . | fromJson) -}}
-{{- if not (has . $trusted) -}}
-{{- $trusted = append $trusted . -}}
-{{- end -}}
-{{- end -}}
-{{- $_ := set $config "trustedWorkspaces" $trusted -}}
-{{- if deepEqual $original $config -}}
-{{ .chezmoi.stdin -}}
-{{- else -}}
-{{ $config | toPrettyJson -}}
-{{- end -}}
+{{- $trusted := concat (get $config "trustedWorkspaces" | default list) (includeTemplate "trusted-workspaces" . | fromJson) -}}
+{{- $_ := set $config "trustedWorkspaces" (without $trusted .chezmoi.homeDir | uniq) -}}
+{{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}
