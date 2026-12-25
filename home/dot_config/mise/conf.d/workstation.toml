@@ -14,3 +14,18 @@ pi = "latest"
 "pipx:gitup" = "latest"
 rclone = "latest"
 talosctl = "latest"
+
+[tasks.sandbox]
+description = "Start the Agent Sandbox"
+run = '''
+set -eu
+export BIFROST_API_KEY=$(fnox get BIFROST_SANDBOX_KEY)
+export GH_TOKEN=$(fnox get GITHUB_SANDBOX_TOKEN)
+export GITHUB_BASIC_AUTH="Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+if ! smolvm machine ls | grep -q '^sandbox '; then
+  smolvm machine create --name sandbox --smolfile "{{xdg_config_home}}/sandbox.smolfile" --mem {{ os() == "macos" and 8192 or 4096 }}
+fi
+smolvm machine start --name sandbox
+# A connection from Orca may have started it already, without the keys.
+smolvm machine credentials refresh --name sandbox
+'''

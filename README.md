@@ -25,6 +25,22 @@ Run `mise run setup:finish` after starting the services. On macOS this also sets
 Fish as the login shell and stops the Mac sleeping on mains power. If Dock
 settings changed, run `killall Dock`.
 
+## Agent Sandbox
+
+A smolvm VM where agents run without prompts. It reaches the internet and
+Bifrost but not local files, the LAN or the tailnet. It uses these dotfiles
+without 1Password; the host adds the Bifrost and GitHub keys to its requests.
+
+1. On Linux, install smolvm with its [installer](https://github.com/smol-machines/smolvm#install);
+   Mise can't unpack it. Run it again to update.
+2. Run `mise run sandbox`, again after a reboot. The first start takes several minutes.
+3. In Orca, import the `sandbox` host under Settings → SSH.
+4. Sign in to Claude and Antigravity from a sandbox terminal.
+
+Choose the sandbox under **Run on** when creating a workspace. Worktrees there
+share the VM, its files and its logins. To rebuild it, push any work, then run
+`smolvm machine delete --name sandbox` and start again.
+
 ## Updates
 
 Run `mise exec -- chezmoi apply --init` after pulling dotfiles. On Linux,

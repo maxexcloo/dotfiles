@@ -1,1 +1,5 @@
+{{- if env "IS_SANDBOX" -}}
+{{- env "BIFROST_API_KEY" -}}
+{{- else -}}
 {{- output "fnox" "get" (printf "BIFROST_%s_KEY" (upper .)) | trim -}}
+{{- end -}}

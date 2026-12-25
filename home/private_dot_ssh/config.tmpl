@@ -1,5 +1,6 @@
 Include ~/.orbstack/ssh/config
 Include ~/.ssh/1Password/config
+Include ~/{{ if eq .chezmoi.os "darwin" }}Library/Caches{{ else }}.cache{{ end }}/smolvm/vms/*/ssh/config
 Include ~/.ssh/config.d/*
 {{- if eq .chezmoi.os "darwin" }}
 

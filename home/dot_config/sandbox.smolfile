@@ -1,0 +1,42 @@
+cpus = 4
+env = [
+  "IS_SANDBOX=1",
+  "PATH=/root/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+]
+image = "debian:trixie-slim"
+# A failed start runs every step again.
+init = [
+  # Node needs libatomic1. Orca compiles its terminal support.
+  "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install --yes build-essential ca-certificates curl git libatomic1 openssh-client procps python3 unzip",
+  "curl -fsSL https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh",
+  # Login shells reset PATH.
+  "echo 'PATH=/root/.local/share/mise/shims:$PATH' >/etc/profile.d/mise.sh",
+  "[ -d /root/Projects/agents ] || git clone https://github.com/maxexcloo/agents.git /root/Projects/agents",
+  "[ -d /root/Projects/dotfiles ] || git clone https://github.com/maxexcloo/dotfiles.git /root/Projects/dotfiles",
+  "mise exec chezmoi@latest -- chezmoi --source /root/Projects/dotfiles init",
+  "mise exec chezmoi@latest -- chezmoi apply /root/.config/mise",
+  "mise install --yes",
+  "chezmoi apply",
+]
+net = true
+
+[network]
+allow_private = ["100.122.152.239/32"] # bifrost.excloo.com
+block_private = true
+
+# The host adds these to requests; the sandbox only holds placeholders.
+[[network.credentials]]
+allowed_hosts = ["bifrost.excloo.com"]
+environment_variable = "BIFROST_API_KEY"
+name = "bifrost"
+
+[[network.credentials]]
+allowed_hosts = ["api.github.com", "uploads.github.com"]
+environment_variable = "GH_TOKEN"
+name = "github-api"
+
+[[network.credentials]]
+allowed_hosts = ["github.com"]
+environment_variable = "GITHUB_BASIC_AUTH"
+name = "github-git"
+set_header = "authorization"

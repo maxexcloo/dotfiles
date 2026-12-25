@@ -106,3 +106,27 @@ test("non-workstation ucore hosts get only the minimal base without Connect, age
   }
   assert.equal(render(".chezmoiexternal.toml.tmpl", override).trim(), "");
 });
+
+test("the sandbox gets the agent configuration without host credentials", () => {
+  const env = { ...process.env, IS_SANDBOX: "1", BIFROST_API_KEY: "placeholder" };
+  const run = (args) =>
+    execFileSync("chezmoi", [...base, ...args], { encoding: "utf8", env, input: "{}" });
+  const entries = run(["managed", "--include=all"]).trim().split("\n");
+  for (const expected of [
+    ".agents/AGENTS.md",
+    ".agents/hooks/agent-guard",
+    ".claude/settings.json",
+  ]) {
+    assert.ok(entries.includes(expected), `missing ${expected}`);
+  }
+  for (const forbidden of [".config/fnox", ".local", ".pi/agent/models.json", ".ssh"]) {
+    assert.equal(entries.includes(forbidden), false, `unexpected ${forbidden}`);
+  }
+  const settings = run([
+    "execute-template",
+    "--with-stdin",
+    "--file",
+    join(root, "home/dot_claude/modify_private_settings.json"),
+  ]);
+  assert.equal(JSON.parse(settings).permissions.defaultMode, "bypassPermissions");
+});

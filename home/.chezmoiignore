@@ -1,5 +1,35 @@
 {{- $role := includeTemplate "host-role" . -}}
-{{- if eq .chezmoi.os "darwin" }}
+{{- if eq $role "sandbox" }}
+**
+!.agents
+!.agents/**
+!.claude
+!.claude.json
+!.claude/**
+!.config
+!.config/atuin
+!.config/atuin/**
+!.config/git
+!.config/git/**
+!.config/mise
+!.config/mise/conf.d
+!.config/mise/conf.d/tools.toml
+!.config/mise/conf.d/workstation.toml
+!.config/mise/config.toml
+!.config/mise/tasks
+!.config/mise/tasks/**
+!.config/opencode
+!.config/opencode/**
+!.gemini
+!.gemini/**
+!.pi
+!.pi/agent
+!.pi/agent/AGENTS.md
+!.pi/agent/extensions
+!.pi/agent/extensions/**
+!.pi/agent/mcp.json
+!.pi/agent/settings.json
+{{- else if eq .chezmoi.os "darwin" }}
 .config/containers
 .config/mise/conf.d/linux.toml
 .config/services/onepassword-connect/*.container

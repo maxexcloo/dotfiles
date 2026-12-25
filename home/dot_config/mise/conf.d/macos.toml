@@ -11,6 +11,7 @@ remove_orphans = false
 "brew:eza" = "latest"
 "brew:fish" = "latest"
 "brew:qemu" = "latest"
+"brew:smol-machines/tap/smolvm" = "latest"
 "brew-cask:1password" = "latest"
 "brew-cask:appcleaner" = "latest"
 "brew-cask:blueharvest" = "latest"

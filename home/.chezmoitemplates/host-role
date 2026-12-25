@@ -1,4 +1,6 @@
-{{- if eq .chezmoi.os "darwin" -}}
+{{- if env "IS_SANDBOX" -}}
+sandbox
+{{- else if eq .chezmoi.os "darwin" -}}
 workstation
 {{- else -}}
 {{- $host := .chezmoi.hostname | splitList "." | first | lower -}}

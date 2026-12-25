@@ -12,7 +12,12 @@
 {{- $_ := set $preferences "pluginConfigs" (dict "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}
 {{- $config = mergeOverwrite $config $preferences -}}
 {{- $_ := set $config "enabledPlugins" $plugins -}}
-{{- $config = setValueAtPath (list "permissions" "defaultMode") "auto" $config -}}
+{{- $mode := "auto" -}}
+{{- if env "IS_SANDBOX" -}}
+{{- $mode = "bypassPermissions" -}}
+{{- $_ := set $config "skipDangerousModePermissionPrompt" true -}}
+{{- end -}}
+{{- $config = setValueAtPath (list "permissions" "defaultMode") $mode $config -}}
 {{- $config = setValueAtPath (list "permissions" "blockWritesOutsideWorkingDirectories") true $config -}}
 {{- $hooks := get $config "hooks" | default dict -}}
 {{- $guard := "$HOME/.agents/hooks/agent-guard" -}}
