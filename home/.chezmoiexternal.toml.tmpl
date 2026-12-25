@@ -25,6 +25,16 @@ url = "{{ $agentBrowser }}/LICENSE"
 type = "file"
 url = "{{ $agentBrowser }}/skills/agent-browser/SKILL.md"
 
+# renovate: datasource=git-refs depName=https://github.com/anthropics/skills
+{{- $frontendDesign := "https://raw.githubusercontent.com/anthropics/skills/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design" }}
+[".agents/skills/frontend-design/LICENSE.txt"]
+type = "file"
+url = "{{ $frontendDesign }}/LICENSE.txt"
+
+[".agents/skills/frontend-design/SKILL.md"]
+type = "file"
+url = "{{ $frontendDesign }}/SKILL.md"
+
 [".agents/skills/humanizer"]
 type = "archive"
 exact = true
