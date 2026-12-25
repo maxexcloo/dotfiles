@@ -76,6 +76,16 @@ NewWindowTarget = "PfHm"      # Home
 ShowRecentTags = false
 WarnOnEmptyTrash = false
 
+[bootstrap.settings.macos.defaults."com.apple.menuextra.clock"]
+ShowDate = 2          # Never
+ShowDayOfWeek = false
+
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+location = "~/Downloads"
+location-screenrecording = "~/Downloads"
+location-screenshot = "~/Downloads"
+save-selections = false
+
 # Hammerspoon manages gapSize. Empty shortcuts clear Rectangle's defaults.
 [bootstrap.settings.macos.defaults."com.knollsoft.Rectangle"]
 almostMaximize = { keyCode = 42, modifierFlags = 786432 }
@@ -122,6 +132,49 @@ domain = "NSGlobalDomain"
 host = "current"
 key = "com.apple.mouse.tapBehavior"
 value = 1
+
+# Menu bar icons: 2 shows, 8 hides and 18 always shows.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "BatteryShowPercentage"
+value = true
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "Bluetooth"
+value = 2
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "Display"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "FocusModes"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "NowPlaying"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "ScreenMirroring"
+value = 8
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+host = "current"
+key = "Sound"
+value = 18
 
 # Input source shortcuts: Control-Space & Control-Option-Space.
 [[bootstrap.settings.macos.defaults_entries]]
