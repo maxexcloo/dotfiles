@@ -53,6 +53,23 @@ AppleShowAllExtensions = true
 "com.apple.sound.beep.feedback" = 1
 NSCloseAlwaysConfirmsChanges = true
 
+[bootstrap.settings.macos.defaults."com.aone.keka"]
+DefaultFormat = "ZIP"
+
+[bootstrap.settings.macos.defaults."com.apple.TextEdit"]
+AddExtensionToNewPlainTextFiles = false
+CheckGrammarWithSpelling = true
+CorrectSpellingAutomatically = false
+HeightInChars = 24
+NSFixedPitchFont = "HackNFM-Regular"
+NSFixedPitchFontSize = "15"
+RichText = 0
+ShowRuler = false
+SmartDashes = false
+SmartSubstitutionsEnabledInRichTextOnly = false
+TextReplacement = false
+WidthInChars = 80
+
 [bootstrap.settings.macos.defaults."com.apple.WindowManager"]
 EnableStandardClickToShowDesktop = false
 EnableTiledWindowMargins = false
@@ -119,13 +136,22 @@ MenuBarIconType = 1
 ShowEventDays = 1
 ShowMonthInIcon = true
 
+[bootstrap.settings.macos.defaults."com.robinebers.openusage"]
+menuBarLimit = "upToOne"
+
 [bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
 AllowsBetaUpdates = true
 EnableAlwaysHiddenSection = true
 ShowOnScroll = false
 
+[bootstrap.settings.macos.defaults."com.utmapp.UTM"]
+PreventIdleSleep = true
+
 [bootstrap.settings.macos.defaults."info.marcel-dierkes.KeepingYouAwake"]
 "info.marcel-dierkes.KeepingYouAwake.ActivateOnExternalDisplayConnectedEnabled" = true
+
+[bootstrap.settings.macos.defaults."io.tailscale.ipn.macsys"]
+HideDockIcon = true
 
 [[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
