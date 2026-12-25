@@ -19,6 +19,7 @@ init = [
   "chezmoi apply",
 ]
 net = true
+overlay = 40
 
 [network]
 block_private = true
