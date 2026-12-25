@@ -17,12 +17,7 @@ if [ ! -d .github/workflows ]; then
   echo "No GitHub Actions workflows found; skipping."
   exit 0
 fi
-# Remove the Actionlint fallback once every repository installs Arbitre.
-if command -v arbitre >/dev/null; then
-  arbitre --profile correctness
-else
-  actionlint -ignore 'unexpected key "queue" for "concurrency" section'
-fi
+arbitre --profile correctness
 '''
 
 ["check:base"]
