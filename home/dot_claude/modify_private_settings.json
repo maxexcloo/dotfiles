@@ -1,12 +1,12 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config = omit $config "extraKnownMarketplaces" -}}
-{{- $preferences := dict "autoMemoryEnabled" false "disableClaudeAiConnectors" true "enableArtifact" false "feedbackSurveyRate" (int64 0) "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "skipWorkflowUsageWarning" true "spinnerTipsEnabled" false "theme" "dark-ansi" "tui" "fullscreen" -}}
+{{- $config = omit $config "extraKnownMarketplaces" "skipWorkflowUsageWarning" -}}
+{{- $preferences := dict "autoMemoryEnabled" false "disableClaudeAiConnectors" true "enableArtifact" false "feedbackSurveyRate" (int64 0) "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "spinnerTipsEnabled" false "theme" "dark-ansi" "tui" "fullscreen" -}}
 {{- $plugins := dict -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{- $_ := set $plugins "swift-lsp@claude-plugins-official" true -}}
 {{- end -}}
-{{- $_ := set $preferences "attribution" (dict "commit" "" "pr" "") -}}
+{{- $_ := set $preferences "attribution" false -}}
 {{- $_ := set $preferences "env" (dict "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC" "1" "DISABLE_AUTOUPDATER" "1") -}}
 {{- $_ := set $preferences "pluginConfigs" (dict "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}
 {{- $config = mergeOverwrite $config $preferences -}}

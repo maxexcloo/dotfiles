@@ -116,6 +116,7 @@ test("Antigravity CLI sets always-proceed preferences, drops allowlists and trus
       ? {
           agentMode: "default",
           allowNonWorkspaceAccess: true,
+          colorScheme: "dark",
           model: "fixture",
           notifications: true,
           permissions: {
@@ -123,20 +124,21 @@ test("Antigravity CLI sets always-proceed preferences, drops allowlists and trus
             deny: ["command(rm)"],
           },
           trustedWorkspaces: [homeDir, "/tmp/custom"],
+          verbosity: "low",
         }
       : {};
     const output = renderAntigravity(JSON.stringify(config));
     const result = JSON.parse(output);
     assert.equal(result.agentMode, undefined);
     assert.equal(result.allowNonWorkspaceAccess, undefined);
+    assert.equal(result.colorScheme, undefined);
     assert.equal(result.notifications, undefined);
     assert.equal(result.permissions, undefined);
+    assert.equal(result.verbosity, undefined);
     assert.equal(result.altScreenMode, "always");
-    assert.equal(result.colorScheme, "dark");
     assert.equal(result.toolPermission, "always-proceed");
     assert.equal(result.showTips, false);
     assert.equal(result.showFeedbackSurvey, false);
-    assert.equal(result.verbosity, "low");
     assert.equal(result.trustedWorkspaces.includes(homeDir), false);
     assert.ok(result.trustedWorkspaces.includes(`${homeDir}/Scratch`));
     if (existing) {
@@ -163,12 +165,18 @@ const renderClaudeSettings = (input, os = "darwin") =>
 
 test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-identical when already synced", () => {
   const darwinOutput = renderClaudeSettings(
-    JSON.stringify({ extraKnownMarketplaces: { maxexcloo: {} }, model: "opus" }),
+    JSON.stringify({
+      extraKnownMarketplaces: { maxexcloo: {} },
+      model: "opus",
+      skipWorkflowUsageWarning: true,
+    }),
     "darwin",
   );
   const darwinResult = JSON.parse(darwinOutput);
   assert.equal(darwinResult.feedbackSurveyRate, 0);
-  assert.equal(darwinResult.skipWorkflowUsageWarning, true);
+  assert.equal(darwinResult.outputStyle, "Concise");
+  assert.equal(darwinResult.attribution, false);
+  assert.equal(darwinResult.skipWorkflowUsageWarning, undefined);
   assert.equal(darwinResult.extraKnownMarketplaces, undefined);
   assert.equal(darwinResult.enabledPlugins["agents@maxexcloo"], undefined);
   assert.equal(darwinResult.enabledPlugins["swift-lsp@claude-plugins-official"], true);
@@ -180,7 +188,6 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
     tui: darwinResult.tui,
     theme: darwinResult.theme,
     spinnerTipsEnabled: darwinResult.spinnerTipsEnabled,
-    skipWorkflowUsageWarning: darwinResult.skipWorkflowUsageWarning,
     preferredNotifChannel: darwinResult.preferredNotifChannel,
     pluginConfigs: darwinResult.pluginConfigs,
     permissions: darwinResult.permissions,
