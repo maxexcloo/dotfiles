@@ -56,7 +56,7 @@ for (const [client, path, section] of [
         assert.equal(result.providers.bifrost.settings.baseURL, `${origin}/v1`);
         assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
         assert.match(result.providers.opencode.settings.apiKey, /^\S+$/);
-        assert.match(result.providers["vercel-ai-gateway"].settings.apiKey, /^\S+$/);
+        assert.match(result.providers.vercel.settings.apiKey, /^\S+$/);
         assert.deepEqual(
           result.permissions.filter((entry) => entry.action === "external_directory"),
           [{ action: "external_directory", effect: "deny", resource: "*" }],
