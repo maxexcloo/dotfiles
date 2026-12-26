@@ -4,8 +4,11 @@
 {{- $config = setValueAtPath (list "attention" "notifications") false $config -}}
 {{- $config = setValueAtPath (list "attention" "sound") false $config -}}
 {{- $config = setValueAtPath (list "prompt" "hints") false $config -}}
+{{- $config = setValueAtPath (list "session" "grouping") "auto" $config -}}
+{{- $config = setValueAtPath (list "session" "markdown") "rendered" $config -}}
 {{- $config = setValueAtPath (list "session" "sidebar") "hide" $config -}}
 {{- $config = setValueAtPath (list "session" "thinking") "hide" $config -}}
+{{- $config = setValueAtPath (list "session" "verbosity") "low" $config -}}
 {{- $config = setValueAtPath (list "tabs" "mode") "off" $config -}}
 {{- $config = setValueAtPath (list "theme" "mode") "system" $config -}}
 {{- $config = setValueAtPath (list "theme" "name") "system" $config -}}
