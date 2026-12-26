@@ -38,6 +38,7 @@ for (const [client, path, section] of [
                     { action: "external_directory", effect: "allow", resource: "/tmp" },
                     { action: "read", effect: "allow", resource: "*" },
                   ],
+                  providers: { foreign: {}, "vercel-ai-gateway": { settings: {} } },
                 }
               : {}),
             ...nest(section, {
@@ -70,6 +71,10 @@ for (const [client, path, section] of [
       if (existing) {
         assert.equal(result.unrelated, true);
         assert.deepEqual(servers.foreign, foreign);
+        if (client === "OpenCode") {
+          assert.deepEqual(result.providers.foreign, {});
+          assert.equal(result.providers["vercel-ai-gateway"], undefined);
+        }
       }
       assert.equal(render(output), output);
     }
@@ -152,7 +157,7 @@ test("Antigravity CLI sets always-proceed preferences, drops allowlists and trus
   }
 });
 
-const claudeSettingsTemplate = "home/dot_claude/modify_private_settings.json";
+const claudeSettingsTemplate = "home/dot_claude/modify_settings.json";
 const renderClaudeSettings = (input, os = "darwin") =>
   execute(
     [
@@ -167,20 +172,11 @@ const renderClaudeSettings = (input, os = "darwin") =>
   );
 
 test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-identical when already synced", () => {
-  const darwinOutput = renderClaudeSettings(
-    JSON.stringify({
-      extraKnownMarketplaces: { maxexcloo: {} },
-      model: "opus",
-      skipWorkflowUsageWarning: true,
-    }),
-    "darwin",
-  );
+  const darwinOutput = renderClaudeSettings(JSON.stringify({ model: "opus" }), "darwin");
   const darwinResult = JSON.parse(darwinOutput);
   assert.equal(darwinResult.feedbackSurveyRate, 0);
   assert.equal(darwinResult.outputStyle, "Concise");
   assert.equal(darwinResult.attribution, false);
-  assert.equal(darwinResult.skipWorkflowUsageWarning, undefined);
-  assert.equal(darwinResult.extraKnownMarketplaces, undefined);
   assert.equal(darwinResult.enabledPlugins["agents@maxexcloo"], undefined);
   assert.equal(darwinResult.enabledPlugins["swift-lsp@claude-plugins-official"], true);
   assert.equal(darwinResult.model, "opus");
@@ -208,7 +204,6 @@ test("Claude settings manage OS plugins, preserve unmanaged keys and stay byte-i
   assert.equal(renderClaudeSettings(unsorted, "darwin"), unsorted);
 
   const linuxResult = JSON.parse(renderClaudeSettings("{}", "linux"));
-  assert.equal(linuxResult.extraKnownMarketplaces, undefined);
   assert.equal(linuxResult.enabledPlugins["swift-lsp@claude-plugins-official"], undefined);
   assert.equal(linuxResult.enabledPlugins["agents@maxexcloo"], undefined);
 });

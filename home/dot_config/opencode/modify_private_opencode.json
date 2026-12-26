@@ -1,5 +1,6 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $config = deleteValueAtPath "providers.vercel-ai-gateway" $config -}}
 {{- $preferences := dict "$schema" "https://opencode.ai/config.json" "formatter" true "model" "bifrost/cloud/auto" "update" "disable" -}}
 {{- $config = mergeOverwrite $config $preferences -}}
 {{- $kept := list -}}
