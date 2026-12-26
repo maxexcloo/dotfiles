@@ -1,0 +1,29 @@
+{{- /* Render nothing once this Homelab revision has synced, so failed syncs retry on the next apply. */ -}}
+{{- $homelab := joinPath .chezmoi.workingTree ".." "homelab" -}}
+{{- $marker := joinPath .chezmoi.homeDir ".local/state/homelab-sync" -}}
+{{- if and (stat (joinPath $homelab ".git")) (lookPath "mise") -}}
+{{- $revision := output "git" "-C" $homelab "rev-parse" "HEAD" | trim -}}
+{{- $synced := "" -}}
+{{- if stat $marker -}}{{- $synced = include $marker | trim -}}{{- end -}}
+{{- if ne $revision $synced -}}
+#!/bin/sh
+set -eu
+
+# shellcheck disable=SC2016 # The detached shell expands these variables.
+nohup sh -c '
+  homelab=$1
+  marker=$2
+  revision=$3
+  failed=
+  for task in sync:ssh sync:clusters; do
+    if ! mise -C "$homelab" run "$task"; then
+      logger -t chezmoi-homelab "$task failed"
+      failed=1
+    fi
+  done
+  [ -z "$failed" ] || exit 1
+  mkdir -p "${marker%/*}"
+  printf "%s\n" "$revision" >"$marker"
+' sh {{ $homelab | quote }} {{ $marker | quote }} {{ $revision }} </dev/null >/dev/null 2>&1 &
+{{ end -}}
+{{- end -}}

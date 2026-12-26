@@ -1,0 +1,20 @@
+{{- /* Everything that decides the managed values in Orca's Claude profiles, read without fetching secrets. */ -}}
+{{- $inputs := list
+  (include "dot_claude/modify_settings.json")
+  (include "modify_private_dot_claude.json")
+  (include ".chezmoitemplates/merged-json")
+  (includeTemplate "trusted-workspaces" .) -}}
+{{- $profiles := concat
+  (glob (joinPath .chezmoi.homeDir "Library/Application Support/orca/claude-profiles/*/home"))
+  (glob (joinPath .chezmoi.homeDir ".orca/claude-profiles/*/home")) -}}
+{{- range $profiles -}}
+{{- $inputs = append $inputs . -}}
+{{- $settings := joinPath . "settings.json" -}}
+{{- if stat $settings -}}{{- $inputs = append $inputs (include $settings) -}}{{- end -}}
+{{- end -}}
+{{- /* The home copy is applied first, so it holds the current gateway key. */ -}}
+{{- range prepend $profiles .chezmoi.homeDir -}}
+{{- $config := joinPath . ".claude.json" -}}
+{{- if stat $config -}}{{- $inputs = append $inputs (get (include $config | fromJson) "mcpServers" | toJson) -}}{{- end -}}
+{{- end -}}
+{{- $inputs | join "\n" | sha256sum -}}

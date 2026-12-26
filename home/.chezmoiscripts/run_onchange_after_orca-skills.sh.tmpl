@@ -1,0 +1,16 @@
+{{- /* Prefer the installed CLI over the session's ORCA_CLI_COMMAND, which can name a
+version about to be replaced. Skip GNOME's screen reader (/usr/bin/orca) and the
+running version's launcher (~/.orca/cli/bin/orca), which goes stale until a restart. */ -}}
+{{- $skipped := list "" "/usr/bin/orca" (joinPath .chezmoi.homeDir ".orca/cli/bin/orca") -}}
+{{- $cli := "" -}}
+{{- range list (lookPath "orca-ide") (joinPath .chezmoi.homeDir ".local/bin/orca") (lookPath "orca") -}}
+{{- if and (not $cli) (not (has . $skipped)) (stat .) -}}{{- $cli = . -}}{{- end -}}
+{{- end -}}
+{{- if $cli -}}
+#!/bin/sh
+# Install Orca's skills with this host's Orca so they match its binary.
+# Orca {{ output $cli "--version" | trim }}
+set -eu
+
+{{ $cli | quote }} skills install --agent universal --skill orca-cli --skill orchestration
+{{ end -}}

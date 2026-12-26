@@ -1,5 +1,6 @@
 #!/bin/sh
 # Symlink shared and personal skills into ~/.claude/skills so Claude reads them live.
+# Skills: {{ glob (joinPath .chezmoi.homeDir ".agents/skills/{*,personal/*}/SKILL.md") | join " " | sha256sum }}
 set -eu
 
 skills=$HOME/.agents/skills

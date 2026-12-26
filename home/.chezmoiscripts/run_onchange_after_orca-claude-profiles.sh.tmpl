@@ -1,6 +1,7 @@
 #!/bin/sh
 # Orca gives each Claude account profile its own copies of settings.json and
 # .claude.json, so apply the same templates to every profile copy.
+# Inputs: {{ includeTemplate "claude-profile-inputs" . }}
 set -eu
 umask 077
 
@@ -23,6 +24,6 @@ sync() {
 
 for profile in "$HOME/Library/Application Support/orca/claude-profiles"/*/home "$HOME/.orca/claude-profiles"/*/home; do
   [ -d "$profile" ] || continue
-  sync dot_claude/modify_private_settings.json "$profile/settings.json"
+  sync dot_claude/modify_settings.json "$profile/settings.json"
   sync modify_private_dot_claude.json "$profile/.claude.json"
 done
