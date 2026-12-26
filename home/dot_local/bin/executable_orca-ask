@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pick an installed Orca agent and launch it in the current workspace with a named or inline prompt.
+# Pick an installed Orca agent and launch it in the current terminal with a named or inline prompt.
 set -eu
 
 resolve_orca() {
@@ -40,6 +40,7 @@ elif [ "$#" -gt 0 ]; then
   header=$(printf '%s' "$prompt" | tr '\n' ' ')
 elif [ ! -t 0 ]; then
   prompt=$(cat)
+  exec < /dev/tty
   header=$(printf '%s' "$prompt" | tr '\n' ' ')
 else
   prompt=""
@@ -60,8 +61,14 @@ set -- --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Ag
 selection=$(printf '%s\n' "$agents" | fzf "$@") || exit 0
 
 agent=$(printf '%s\n' "$selection" | cut -f1)
-if [ -n "$prompt" ]; then
-  "$orca" agent launch --agent "$agent" --prompt "$prompt" --focus >/dev/null
-else
-  "$orca" agent launch --agent "$agent" --focus >/dev/null
-fi
+settings="$(chezmoi source-path)/.chezmoitemplates/orca-settings.json"
+default_args=$(jq -r --arg agent "$agent" '.agentDefaultArgs[$agent] // ""' "$settings")
+
+# Orca cannot launch into an existing terminal, so run known agents directly.
+# shellcheck disable=SC2086
+case "$agent" in
+  antigravity) exec agy $default_args ${prompt:+--prompt-interactive "$prompt"} ;;
+  claude | pi) exec "$agent" $default_args ${prompt:+"$prompt"} ;;
+  opencode) exec opencode $default_args ${prompt:+--prompt "$prompt"} ;;
+  *) "$orca" agent launch --agent "$agent" ${prompt:+--prompt "$prompt"} --focus > /dev/null ;;
+esac
