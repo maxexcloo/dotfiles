@@ -5,6 +5,8 @@
   "defaultModel": "cloud/auto",
   "defaultProvider": "bifrost",
   "hideThinkingBlock": true,
+  // Pi has no setting to disable its post-update changelog notice; a sentinel version suppresses it.
+  "lastChangelogVersion": "999.0.0",
   "packages": [
     // renovate: datasource=npm depName=@juicesharp/rpiv-ask-user-question
     "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
