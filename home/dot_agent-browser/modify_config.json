@@ -4,9 +4,7 @@
 {{- if or (eq .chezmoi.os "darwin") (hasKey (includeTemplate "homelab-services" . | fromJson) "agent-browser") -}}
 {{- $config = omit $config "cdpHeaders" "executablePath" -}}
 {{- $_ := set $config "cdp" $cdp -}}
-{{- $config | toPrettyJson -}}
 {{- else if and (kindIs "map" $config) (deepEqual (index $config "cdp") $cdp) -}}
-{{- omit $config "cdp" | toPrettyJson -}}
-{{- else -}}
-{{- .chezmoi.stdin -}}
+{{- $config = omit $config "cdp" -}}
 {{- end -}}
+{{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

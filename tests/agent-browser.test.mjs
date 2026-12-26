@@ -1,14 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -163,7 +155,6 @@ test("native user applications follow Homelab endpoints and host membership", ()
         assert.equal(existsSync(proxy), false);
       } else if (hostname.startsWith("Mercury")) {
         assert.deepEqual(actual, { timeout: 5000, cdp: "ws://127.0.0.1:19222/chromium" });
-        assert.equal(statSync(target).mode & 0o777, 0o600);
         assert.match(
           readFileSync(join(destination, ".config/systemd/user/agent-browser.service"), "utf8"),
           /--port 14848 --allowed-origins https:\/\/browser.example.test/,

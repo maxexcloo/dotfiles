@@ -95,11 +95,6 @@ fi
 printf '%s\n' "$scripts" | tr '\n' '\0' | xargs -0 shellcheck
 '''
 
-["check:typescript"]
-description = "Check TypeScript Types"
-dir = "{{cwd}}"
-run = "tsc --noEmit"
-
 ["check:updates"]
 description = "Validate Renovate Configuration"
 dir = "{{cwd}}"

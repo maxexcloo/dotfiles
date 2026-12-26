@@ -109,7 +109,7 @@ test("OpenCode turns session tabs off and preserves unrelated CLI preferences", 
   }
 });
 
-const antigravityTemplate = "home/dot_gemini/antigravity-cli/modify_private_settings.json";
+const antigravityTemplate = "home/dot_gemini/antigravity-cli/modify_settings.json";
 const renderAntigravity = (input) =>
   execute(["execute-template", "--with-stdin", "--file", antigravityTemplate], input);
 
