@@ -60,7 +60,6 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "cat home/dot_gemini/config/modify_private_mcp_config.json",
     "cat home/dot_config/fnox/config.toml.tmpl",
     "jq .hooks ~/.claude/settings.json",
-    "cat <<'EOF'\ncat ~/.config/opencode/opencode.json\nprintenv\nEOF",
     "jq 'select(.path == \"~/.config/opencode/opencode.json\")' /tmp/example.json",
     "jq '.env' /tmp/example.json",
     "cat .env.example",
@@ -155,6 +154,9 @@ test("pre blocks any mention of a protected path or command outside literal text
     "printf '%s\\n' 'fnox get EXAMPLE'",
     "cat <<'EOF' > .env\nexample\nEOF",
     "cat <<'EOF'\nexample\nEOF\ncat .env",
+    "bash <<'EOF'\ncat ~/.config/opencode/opencode.json\nEOF",
+    "ssh mercury bash <<'EOF'\ncat .env\nEOF",
+    "cat <<'EOF'\nprintenv\nEOF",
   ])
     assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
 });
