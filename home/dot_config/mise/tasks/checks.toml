@@ -22,13 +22,7 @@ arbitre --profile correctness
 
 ["check:base"]
 description = "Run Base Repository Checks"
-depends = [
-  "check:actions",
-  "check:mise",
-  "check:oxfmt",
-  "check:updates",
-  "check:whitespace",
-]
+depends = ["check:actions", "check:mise", "check:oxfmt", "check:whitespace"]
 
 ["check:go"]
 description = "Vet Go & Check Formatting"

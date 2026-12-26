@@ -36,7 +36,13 @@ fi
 '''
 
 [tasks.check]
-depends = ["check:base", "check:templates", "hooks:check", "test"]
+depends = [
+  "check:base",
+  "check:templates",
+  "check:updates",
+  "hooks:check",
+  "test",
+]
 
 [tasks."check:mise"]
 run = '''
