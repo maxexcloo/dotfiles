@@ -48,8 +48,8 @@ adopt = true
 artifact = "Stremio.app"
 os = "macos/arm64"
 sha256 = "ad9b3b12523a3b3689b533c95094af8911180223656fbc944cecd029ba76404f"
-url = "https://dl.strem.io/apple/macos/release/Stremio-{{version}}-29-215-1-3e58bf705fe2.zip"
-version = "2.1.4"
+url = "https://dl.strem.io/apple/macos/release/Stremio-{{version}}-30-216-1-06067244446b.zip"
+version = "2.1.5"
 
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"
