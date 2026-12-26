@@ -56,6 +56,7 @@ for (const [client, path, section] of [
         assert.equal(result.providers.bifrost.settings.baseURL, `${origin}/v1`);
         assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
         assert.match(result.providers.opencode.settings.apiKey, /^\S+$/);
+        assert.match(result.providers["vercel-ai-gateway"].settings.apiKey, /^\S+$/);
         assert.deepEqual(
           result.permissions.filter((entry) => entry.action === "external_directory"),
           [{ action: "external_directory", effect: "deny", resource: "*" }],
@@ -218,7 +219,7 @@ test("Pi configures the gateway, native providers and Atuin", () => {
   assert.equal(bifrost.url, `${origin}/mcp`);
   assert.match(bifrost.headers.Authorization, /^Bearer \S/);
   const { providers } = render("private_models.json.tmpl");
-  for (const name of ["deepseek", "opencode", "opencode-go"]) {
+  for (const name of ["deepseek", "opencode", "opencode-go", "vercel-ai-gateway"]) {
     assert.match(providers[name].apiKey, /^\S+$/);
   }
 });

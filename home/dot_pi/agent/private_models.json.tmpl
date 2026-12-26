@@ -3,6 +3,7 @@
   "providers": {
     "deepseek": { "apiKey": {{ output "fnox" "get" "DEEPSEEK_API_KEY" | trim | quote }} },
     "opencode": { "apiKey": {{ $opencode }} },
-    "opencode-go": { "apiKey": {{ $opencode }} }
+    "opencode-go": { "apiKey": {{ $opencode }} },
+    "vercel-ai-gateway": { "apiKey": {{ output "fnox" "get" "VERCEL_API_KEY" | trim | quote }} }
   }
 }
