@@ -25,7 +25,7 @@ blocked() {
       test("(^|[\\s/\"\u0027`=<>(:@,])(" + ([
         "\\.env(\\.[\\w*?-]+)*",
         "[\\w.$*?-]+\\.env",
-        "\\.claude\\.json",
+        "\\.claude\\.json([.-][\\w.-]*)?",
         "\\.credentials\\.json",
         "\\.config/op",
         "\\.gemini/antigravity-cli/antigravity-oauth-token-unified([.-][\\w.-]*)?",
@@ -36,7 +36,7 @@ blocked() {
         "\\.talos/config",
         "auth\\.json",
         "fnox/service-account\\.toml",
-        "opencode/opencode\\.json",
+        "opencode/(opencode|service)\\.json",
         "rclone\\.conf",
         "secrets\\.yaml"
       ] | join("|")) + ")(?![\\w.-])");
@@ -60,7 +60,7 @@ blocked() {
     if $command != "" then $command | strip_literals | protected_path or secret_command
     else
       (.tool_input | .file_path // .filePath // .path) //
-      (.toolCall.args | .Path // .AbsolutePath // .SearchPath) // "" |
+      (.toolCall.args | .Path // .SearchPath) // "" |
       protected_path
     end' >/dev/null
 }

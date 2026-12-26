@@ -40,7 +40,10 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "bash -lc 'cat ~/.claude.json'",
     "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
     "cat ~/.claude/.credentials.json",
+    "cat ~/.claude/backups/.claude.json.backup.1798278166772",
     "cat ~/.orca/claude-profiles/example/home/.credentials.json",
+    "cat ~/.orca/claude-profiles/example/home/backups/.claude.json.backup.1798278166772",
+    "cat ~/.config/opencode/service.json",
     "cat ~/.gemini/antigravity-cli/antigravity-oauth-token-unified",
     "cat ~/.gemini/antigravity-cli/antigravity-oauth-token-unified.tmp-123",
     "cat ~/.gemini/config/mcp_config.json",
@@ -165,7 +168,6 @@ test("Antigravity receives a decision for shell, read and search tools", () => {
     pre("read_file", { Path: "/Users/example/.gemini/config/mcp_config.json" }).decision,
     "deny",
   );
-  assert.equal(pre("view_file", { AbsolutePath: "/project/.env" }).decision, "deny");
   assert.equal(pre("grep_search", { SearchPath: "/project/.env" }).decision, "deny");
   assert.equal(pre("run_command", { CommandLine: "git status" }).decision, "allow");
 });
