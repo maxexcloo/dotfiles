@@ -7,6 +7,8 @@ RUFF_CACHE_DIR = "{{xdg_cache_home}}/ruff"
 
 [settings]
 cache_prune_age = "1d"
+# CI does not load this file, so it keeps the default release cooldown.
+minimum_release_age = "0"
 trusted_config_paths = ["~/.local/share/orca/workspaces", "~/Projects"]
 
 [tools]
