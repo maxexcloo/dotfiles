@@ -1,5 +1,6 @@
 [env]
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+PI_SKIP_VERSION_CHECK = "1"
 
 [tools]
 antigravity-cli = "latest"
