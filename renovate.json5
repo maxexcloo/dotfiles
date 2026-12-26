@@ -4,12 +4,12 @@
   customManagers: [
     {
       customType: "regex",
-      datasourceTemplate: "git-tags",
-      depNameTemplate: "eden-ci/nightly",
+      datasourceTemplate: "gitea-releases",
       description: "Update Eden nightly AppImage tag",
       managerFilePatterns: ["home/.chezmoiexternal.toml.tmpl"],
       matchStrings: ['\\$eden := "(?<currentValue>v\\d+\\.[a-f0-9]+)"'],
-      packageNameTemplate: "https://git.eden-emu.dev/eden-ci/nightly",
+      packageNameTemplate: "eden-ci/nightly",
+      registryUrlTemplate: "https://git.eden-emu.dev",
       versioningTemplate: "regex:^v(?<patch>\\d+)\\.(?<build>[a-f0-9]+)$",
     },
     {
