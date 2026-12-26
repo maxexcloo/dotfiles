@@ -1,6 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $config = omit $config "extraKnownMarketplaces" "skipWorkflowUsageWarning" -}}
 {{- $preferences := dict "autoMemoryEnabled" false "disableClaudeAiConnectors" true "enableArtifact" false "feedbackSurveyRate" (int64 0) "outputStyle" "Concise" "preferredNotifChannel" "notifications_disabled" "spinnerTipsEnabled" false "theme" "dark-ansi" "tui" "fullscreen" -}}
 {{- $plugins := dict -}}
 {{- if eq .chezmoi.os "darwin" -}}

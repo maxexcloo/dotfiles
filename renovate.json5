@@ -4,11 +4,12 @@
   customManagers: [
     {
       customType: "regex",
-      datasourceTemplate: "custom.eden-nightly",
+      datasourceTemplate: "git-tags",
+      depNameTemplate: "eden-ci/nightly",
       description: "Update Eden nightly AppImage tag",
       managerFilePatterns: ["home/.chezmoiexternal.toml.tmpl"],
       matchStrings: ['\\$eden := "(?<currentValue>v\\d+\\.[a-f0-9]+)"'],
-      packageNameTemplate: "eden-ci/nightly",
+      packageNameTemplate: "https://git.eden-emu.dev/eden-ci/nightly",
       versioningTemplate: "regex:^v(?<patch>\\d+)\\.(?<build>[a-f0-9]+)$",
     },
     {
@@ -31,14 +32,19 @@
       packageNameTemplate: "{{{depName}}}#{{{asset}}}",
       versioningTemplate: "semver",
     },
+    {
+      customType: "regex",
+      datasourceTemplate: "custom.stremio-macos",
+      depNameTemplate: "stremio-macos",
+      description: "Update the Stremio macOS version and its download URL's build suffix together",
+      managerFilePatterns: ["home/dot_config/mise/conf.d/macos.toml"],
+      matchStrings: [
+        'url = "https://dl\\.strem\\.io/apple/macos/release/Stremio-\\{\\{version\\}\\}-(?<currentDigest>[^"/]+)\\.zip"\\r?\\nversion = "(?<currentValue>[^"\\r\\n]+)"',
+      ],
+      versioningTemplate: "semver",
+    },
   ],
   customDatasources: {
-    "eden-nightly": {
-      defaultRegistryUrlTemplate: "https://git.eden-emu.dev/api/v1/repos/{{{packageName}}}/releases?limit=20",
-      transformTemplates: [
-        '{"sourceUrl": "https://git.eden-emu.dev/{{{packageName}}}", "releases": [$[draft = false and prerelease = false and $contains(tag_name, /^v[0-9]+\\.[a-f0-9]+$/)].{"version": tag_name, "releaseTimestamp": published_at}]}',
-      ],
-    },
     "eglantine-daily": {
       defaultRegistryUrlTemplate: "https://api.github.com/repos/{{{packageName}}}/releases?per_page=20",
       transformTemplates: [
@@ -51,12 +57,26 @@
         '{"sourceUrl": "https://github.com/{{{lookup (split packageName "#") 0}}}", "releases": [$[draft = false and prerelease = false and $substring(tag_name, 0, 1) = "v"].($version := $substring(tag_name, 1); $asset := $replace("{{{lookup (split packageName "#") 1}}}", /\\x7b\\x7bversion\\x7d\\x7d/, $version); $published := published_at; assets[name = $asset and $contains($string(digest), /^sha256:[a-f0-9]{64}$/)].{"version": $version, "digest": $substringAfter(digest, "sha256:"), "releaseTimestamp": $published})]}',
       ],
     },
+    "stremio-macos": {
+      defaultRegistryUrlTemplate: "https://dl.strem.io/apple/macos/source.xml",
+      format: "plain",
+      transformTemplates: [
+        '{"releases": [releases[$contains(version, /Stremio-[0-9.]+-[^"]+\\.zip/)].($groups := $match(version, /Stremio-([0-9.]+)-([^"]+)\\.zip/).groups; {"version": $groups[0], "digest": $groups[1]})]}',
+      ],
+    },
   },
   packageRules: [
     {
-      matchDatasources: ["custom.macos-app"],
+      matchDatasources: ["custom.macos-app", "custom.stremio-macos"],
       matchUpdateTypes: ["digest"],
       enabled: false,
+    },
+    {
+      description: "Stremio's feed has no SHA-256, so the owner updates it before merging",
+      matchDatasources: ["custom.stremio-macos"],
+      automerge: false,
+      groupName: null,
+      prBodyNotes: ["Update `sha256` for the new Stremio archive before merging."],
     },
     {
       description: "RomM streaming tags prefix the RomM version and add the LinuxServer build",

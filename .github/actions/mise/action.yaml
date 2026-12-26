@@ -22,6 +22,8 @@ runs:
           echo "MISE_CONFIG_DIR=$SHARED_MISE_DIRECTORY"
           # Load the shared tools without the workstation configuration.
           echo "MISE_GLOBAL_CONFIG_FILE=$SHARED_MISE_DIRECTORY/conf.d/tools.toml"
+          # Match the npm cooldown in renovate/default.json5.
+          echo "MISE_MINIMUM_RELEASE_AGE=1d"
           # Source builds of fresh Python releases lack stdlib modules and stall CI setup.
           echo "MISE_PYTHON_COMPILE=false"
           echo "MISE_TASK_RUN_AUTO_INSTALL=false"

@@ -40,14 +40,22 @@ blocked() {
         "secrets\\.yaml"
       ] | join("|")) + ")(?![\\w.-])");
 
+    # Matches any flags between a command and its subcommand, given those that take a separate value.
+    def flags($valued):
+      "(?:[ \\t]|\\\\\\n)+" as $gap |
+      "(?:\"[^\"]*\"|\u0027[^\u0027]*\u0027|\\\\.|[^\\s;&|\"\u0027\\\\])+" as $word |
+      "(?:" + $gap + "(?:(?:" + $valued + ")" + $gap + $word + "|-" + $word + "))*" + $gap;
+
     def secret_command:
       . as $text |
       "(^|[;&|`\\n{]|(^|[\\s$])\\(|\\s-[a-z]*c\\s+[\"\u0027])\\s*((builtin|command|do|else|exec|sudo|then|time)\\s+)*(/usr/bin/)?" as $start |
       "\\s*($|[0-9]*[<>]|[;&|)`\\n\"\u0027])" as $end |
+      flags("-\\w*[Pc]|--(config|if-missing|profile|write-profile)") as $fnox_flags |
+      flags("-v|--(account|config|encoding|format|session|vault)") as $op_flags |
       any(
-        "\\bfnox\\s+get\\b",
-        "\\bop\\s+(read|inject)\\b",
-        "\\bop\\s+item\\s+get\\b[^;&|\\n]*\\s--(reveal|fields)\\b",
+        "\\bfnox" + $fnox_flags + "(get|env|export|ex)\\b",
+        "\\bop" + $op_flags + "(read|inject)\\b",
+        "\\bop(?=(?:[^;&|\\n]|\\\\\\n)*\\s--(reveal|fields)\\b)" + $op_flags + "item" + $op_flags + "get\\b",
         "\\bsecurity\\s+find-(generic|internet)-password\\b[^;&|\\n]*\\s-[aglsw]*[gw]",
         # Listing only the variable names is safe.
         $start + "env(?!\\s*\\|\\s*cut -d= -f1" + $end + ")(?>\\s+(-\\S+|\\w+=[^\\s;&|]*))*" + $end,
