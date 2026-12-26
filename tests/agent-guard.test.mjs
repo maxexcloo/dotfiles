@@ -40,6 +40,7 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "bash -lc 'cat ~/.claude.json'",
     "jq --rawfile config ~/.claude.json '$config' /tmp/example.json",
     "cat ~/.claude/.credentials.json",
+    "cat ~/.orca/claude-profiles/example/home/.credentials.json",
     "cat ~/.gemini/antigravity-cli/antigravity-oauth-token-unified",
     "cat ~/.gemini/antigravity-cli/antigravity-oauth-token-unified.tmp-123",
     "cat ~/.gemini/config/mcp_config.json",
