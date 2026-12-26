@@ -21,4 +21,5 @@ its meta-tools in a second interpreter. */ -}}
 {{- $config = setValueAtPath (list "providers" "bifrost") (dict "settings" (dict "apiKey" $key "baseURL" (printf "%s/v1" .bifrost.origin))) $config -}}
 {{- $config = setValueAtPath (list "providers" "deepseek" "settings" "apiKey") (output "fnox" "get" "DEEPSEEK_API_KEY" | trim) $config -}}
 {{- $config = setValueAtPath (list "providers" "opencode" "settings" "apiKey") (output "fnox" "get" "OPENCODE_API_KEY" | trim) $config -}}
+{{- $config = setValueAtPath (list "providers" "vercel-ai-gateway" "settings" "apiKey") (output "fnox" "get" "VERCEL_API_KEY" | trim) $config -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}
