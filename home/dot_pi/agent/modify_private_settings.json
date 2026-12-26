@@ -14,6 +14,8 @@
     "npm:@narumitw/pi-plan-mode@0.68.0",
     // renovate: datasource=npm depName=billion-context
     "npm:billion-context@0.1.219",
+    // renovate: datasource=npm depName=pi-compact-tools
+    "npm:pi-compact-tools@0.18.1",
     // renovate: datasource=npm depName=pi-subagents
     "npm:pi-subagents@0.91.0",
   ],
