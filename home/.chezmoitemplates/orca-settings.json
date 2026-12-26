@@ -21,7 +21,7 @@
   "editorInsertFinalNewline": true,
   "editorMinimapEnabled": true,
   "editorWordWrap": false,
-  "experimentalActivityCenter": false,
+  "experimentalActivityCenter": true,
   "experimentalNewWorktreeCardStyle": false,
   "experimentalThreadsView": true,
   "experimentalWorktreeCardV2": false,
