@@ -21,7 +21,7 @@ const load = async (signal: AbortSignal) => {
       // Local Qwen rejects Pi's default level, medium. Without it, Pi uses high.
       thinkingLevelMap: model.id.startsWith("local/") ? { medium: null } : undefined,
       input: ["text", "image"].filter(
-        (kind) => model.architecture?.input_modalities?.includes(kind) ?? true,
+        (kind) => model.architecture?.input_modalities?.includes(kind) ?? kind === "text",
       ),
       cost: {
         input: perMillion(model.pricing?.prompt),

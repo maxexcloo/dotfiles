@@ -53,9 +53,11 @@ for (const [client, path, section] of [
       assert.equal([servers.atuin.command].flat()[0], "atuin");
       if (client === "OpenCode") {
         assert.equal(servers.bifrost.codemode, false);
+        assert.deepEqual(result.websearch, { provider: "random" });
         assert.equal(result.providers.bifrost.settings.baseURL, `${origin}/v1`);
         assert.match(result.providers.deepseek.settings.apiKey, /^\S+$/);
         assert.match(result.providers.opencode.settings.apiKey, /^\S+$/);
+        assert.match(result.providers["opencode-go"].settings.apiKey, /^\S+$/);
         assert.match(result.providers.vercel.settings.apiKey, /^\S+$/);
         assert.deepEqual(
           result.permissions.filter((entry) => entry.action === "external_directory"),
