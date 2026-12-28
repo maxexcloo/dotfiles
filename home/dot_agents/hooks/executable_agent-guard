@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agent hook that blocks secret-revealing tool calls and redacts secrets from output.
+# Agent hook that blocks secret-revealing tool calls and global installs, and redacts secrets from output.
 #   pre [antigravity]  PreToolUse JSON on stdin; deny JSON for Antigravity, exit 2 otherwise
 #   post claude        PostToolUse JSON on stdin; replaces output that held a secret
 #   scrub              JSON value on stdin; prints scrubbed JSON only when a secret is found or withheld
@@ -10,11 +10,12 @@ directory="${0%/*}"
 config="$directory/gitleaks.toml"
 withheld="[agent-guard withheld this output because it could not be scanned for secrets]"
 
-# Succeeds when the tool call on stdin names a protected path or a secret-revealing command.
-# This matches text, not shell syntax, so even mentioning one in a command counts.
+# Prints why the tool call on stdin is denied, or fails with status 1 when it is allowed.
+# Secret checks match text, not shell syntax, so even mentioning one in a command counts.
+# Install checks match only where a command starts, so searching for or printing one passes.
 blocked() {
   # shellcheck disable=SC2016 # jq variables, not shell
-  jq -e '
+  jq -er '
     # Single-quoted jq filters are query expressions, not paths or commands.
     def strip_literals:
       gsub("\\bjq\\s+(-[[:alpha:]]+\\s+)*\u0027[^\u0027]*\u0027"; "jq ");
@@ -46,9 +47,13 @@ blocked() {
       "(?:\"[^\"]*\"|\u0027[^\u0027]*\u0027|\\\\.|[^\\s;&|\"\u0027\\\\])+" as $word |
       "(?:" + $gap + "(?:(?:" + $valued + ")" + $gap + $word + "|-" + $word + "))*" + $gap;
 
+    # Matches where a command starts.
+    def start:
+      "(^|[;&|`\\n{]|(^|[\\s$])\\(|\\s-[a-z]*c\\s+[\"\u0027])\\s*((builtin|command|do|else|exec|sudo|then|time)\\s+)*(/usr/bin/)?";
+
     def secret_command:
       . as $text |
-      "(^|[;&|`\\n{]|(^|[\\s$])\\(|\\s-[a-z]*c\\s+[\"\u0027])\\s*((builtin|command|do|else|exec|sudo|then|time)\\s+)*(/usr/bin/)?" as $start |
+      start as $start |
       "\\s*($|[0-9]*[<>]|[;&|)`\\n\"\u0027])" as $end |
       flags("-\\w*[Pc]|--(config|if-missing|profile|write-profile)") as $fnox_flags |
       flags("-v|--(account|config|encoding|format|session|vault)") as $op_flags |
@@ -63,13 +68,47 @@ blocked() {
         "\\bprintenv\\s[^;&|\\n]*(\\$|[\\s_](APIKEY|AUTH|CREDENTIALS?|KEY|PASS(WD|WORD)?|SECRET|TOKEN)(_|\\b))";
         . as $pattern | $text | test($pattern));
 
+    # Drops heredocs and quoted text that are only data, keeping shell -c scripts and substitutions.
+    def strip_data:
+      gsub("\\b(cat|gh|git|tee)\\b[^\\n;&|]*<<-?\\s*[\"\u0027]?(?<tag>\\w+)[\"\u0027]?[^\\n|]*\\n([\\s\\S]*?\\n)??\\s*\\k<tag>\\b"; "cat") |
+      "\u0027[^\u0027]*\u0027" as $single |
+      "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"" as $double |
+      gsub("(?<keep>\\\\[\\s\\S]|sh(\\s+-\\S+)*\\s+-\\w*c\\s+(" + $single + "|" + $double + "))|" + $single + "|(?<double>" + $double + ")";
+        .keep // (.double // "" | if test("\\$\\(|`") then . else "\"\"" end));
+
+    def global_install:
+      strip_data as $text |
+      (start + "((sudo|env)" + flags("-[gu]") + "|\\w+=[^\\s;&|]*\\s+)*([^\\s;&|()=\"\u0027]*/)?") as $start |
+      "(?:[^;&|\\n]|\\\\\\n)*" as $arguments |
+      "(?![\\w-])" as $end |
+      any(
+        "brew" + flags("") + "(install" + $end + "|tap[ \\t]+[^\\s;&|<>0-9])",
+        "cargo(\\s+\\+\\S+)?" + flags("-C|--(color|config)") + "install" + $end,
+        "dnf5?" + flags("-[cx]") + "install" + $end,
+        "go" + flags("-C") + "install" + $end,
+        "mise" + flags("-[CEj]|--(cd|env|jobs)") + "use\\b" + $arguments + "\\s(-\\w*g\\w*|--global)" + $end,
+        "(npm|pnpm|bun)(?=" + $arguments + "\\s(-\\w*g\\w*|--global)" + $end + ")" +
+          flags("-C|--(cwd|dir|prefix)") + "(add|i|install)" + $end,
+        "(pip[0-9.]*|python[0-9.]*\\s+-m\\s+pip|uv\\s+pip)" + flags("") + "install\\b" + $arguments +
+          "\\s--(break-system-packages|user)" + $end,
+        "pipx" + flags("") + "install" + $end,
+        "rpm-ostree" + flags("") + "install" + $end,
+        "uv" + flags("--(directory|project)") + "tool" + flags("") + "install" + $end;
+        . as $pattern | $text | test($start + $pattern));
+
     (.tool_input.command // .toolCall.args.CommandLine // "") as $command |
-    if $command != "" then $command | strip_literals | protected_path or secret_command
-    else
-      (.tool_input | .file_path // .filePath // .path) //
-      (.toolCall.args | .Path // .SearchPath) // "" |
-      protected_path
-    end' >/dev/null
+    if (
+      if $command != "" then $command | strip_literals | protected_path or secret_command
+      else
+        (.tool_input | .file_path // .filePath // .path) //
+        (.toolCall.args | .Path // .SearchPath) // "" |
+        protected_path
+      end
+    ) then
+      "this names a path or command that would expose a secret. Use fnox exec, or ask the user to run it."
+    elif $command | global_install then
+      "this installs a tool globally. Run one-off tools with `mise x` or `uvx`, or ask the user to run the install."
+    else null end'
 }
 
 # Prints the unique secrets gitleaks finds on stdin as a JSON array.
@@ -106,13 +145,10 @@ input=$(cat)
 case "${1:-}" in
   pre)
     status=0
-    blocked <<<"$input" || status=$?
+    reason=$(blocked <<<"$input") || status=$?
     if [ "$status" -ne 1 ]; then
-      if [ "$status" -eq 0 ]; then
-        reason="Blocked by agent-guard: this names a path or command that would expose a secret. Use fnox exec, or ask the user to run it."
-      else
-        reason="Blocked by agent-guard: the pre-tool check failed."
-      fi
+      [ "$status" -eq 0 ] || reason="the pre-tool check failed."
+      reason="Blocked by agent-guard: $reason"
       if [ "${2:-}" = antigravity ]; then
         jq -cn --arg reason "$reason" '{decision: "deny", $reason}'
         exit 0
