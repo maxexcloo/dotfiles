@@ -99,7 +99,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
     const saved = JSON.parse(row.payload);
     assert.equal(saved.agentPermissionDefault, "own");
     assert.equal(saved.experimentalWorktreeCardV2, false);
-    assert.equal(saved.floatingTerminalEnabled, false);
+    assert.equal(saved.floatingTerminalEnabled, true);
     assert.equal(saved.telemetry.installId, "keep-me");
     assert.deepEqual(saved.agentPermissionOverrides, {});
     assert.deepEqual(saved.nativeChatProviders, {});
