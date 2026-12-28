@@ -31,8 +31,10 @@ runs:
     - name: Set Up Tools
       uses: jdx/mise-action@v5
       with:
-        # Tools track latest; rebuild daily so runs reuse verified installs instead of refetching new releases.
-        cache_max_age_days: 1
+        # Tools track latest; rebuild weekly, as every run reinstalls the tools released since its cache was saved.
+        cache_max_age_days: 7
+        # Only main's caches can be restored by other branches and pull requests.
+        cache_save: ${{ github.ref == 'refs/heads/main' }}
         # Save at job end so project tools installed below are cached too.
         cache_save_post: true
         install_args: ${{ inputs.tools }}
