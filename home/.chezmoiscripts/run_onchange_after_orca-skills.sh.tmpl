@@ -9,8 +9,9 @@ running version's launcher (~/.orca/cli/bin/orca), which goes stale until a rest
 {{- if $cli -}}
 #!/bin/sh
 # Install Orca's skills with this host's Orca so they match its binary.
+# Orca reports Antigravity's skills as missing without its own links to them.
 # Orca {{ output $cli "--version" | trim }}
 set -eu
 
-{{ $cli | quote }} skills install --agent universal --skill orca-cli --skill orca-per-workspace-env --skill orchestration
+{{ $cli | quote }} skills install --agent universal,antigravity --skill orca-cli --skill orca-per-workspace-env --skill orchestration
 {{ end -}}
