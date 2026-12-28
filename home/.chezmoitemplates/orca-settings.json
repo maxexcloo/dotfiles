@@ -1,7 +1,5 @@
 {
-  "agentBrowserUseEnabled": true,
   "agentCliUpdateMode": "off",
-  "agentDefaultSurface": "terminal",
   "agentPermissionDefault": "own",
   "antigravityChatNaming": true,
   "artifactSharingEnabled": false,
@@ -41,7 +39,6 @@
   "keepScreenOn": true,
   "markdownDefaultViewMode": "source",
   "mobileAutoRestoreFitMs": 60000,
-  "mobileEmulatorEnabled": true,
   "mobileEmulatorIosClipboardSync": true,
   "nativeChatContinueInTerminalButton": true,
   "nativeChatMarkNewMessages": true,
@@ -61,26 +58,18 @@
   "skipDeleteWorktreeConfirm": true,
   "skipRemovePhoneConfirm": true,
   "tabAutoGenerateTitle": true,
-  "terminalAnimateSplits": false,
   "terminalBackgroundOpacity": 0.9,
   "terminalClipboardOnSelect": true,
-  "terminalEqualizeSplits": true,
   "terminalFontFamily": "Hack Nerd Font Mono",
   "terminalFontSize": 15,
   "terminalLinkActionPopoverEnabled": false,
   "terminalRemotePredictiveEcho": "auto",
-  "terminalRemotePredictiveEchoStyle": "underline",
   "terminalScrollOnUserInput": false,
   "terminalScrollbackRows": 25000,
   "terminalThemeDark": "custom:ghostty:modus-vivendi",
   "terminalUseSeparateLightTheme": false,
   "windowBackgroundBlur": true,
   "windowMaterial": "blur",
-  "agentDefaultArgs": {
-    "antigravity": "",
-    "claude": ""
-  },
-  "agentPermissionOverrides": {},
   "aiVaultSearch": {
     "enabled": true
   },
@@ -88,7 +77,6 @@
   "nativeChatAppearance": {
     "matchTerminalInterface": true
   },
-  "nativeChatProviders": {},
   "notifications": {
     "dockUnreadBadge": true,
     "terminalBell": true
@@ -136,11 +124,8 @@
       "enabled": true
     },
     "inactive": {
-      "action": "delete",
-      "afterDays": 30,
       "enabled": true
     },
-    "keepWhen": "uncommitted",
     "merged": {
       "enabled": true
     },
