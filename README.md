@@ -35,6 +35,8 @@ Run the platform's `update-*` task; `mise tasks` lists them.
 Run `mise run orca:sync` from this checkout with Orca closed to apply changed Orca
 settings or prompts.
 
+On macOS, run `mise run orca:plugins` with Orca open to install missing Orca plugins.
+
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
 

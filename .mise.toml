@@ -83,6 +83,32 @@ for config in .mise.toml home/dot_config/mise/*.toml home/dot_config/mise/*/*.to
 done
 '''
 
+[tasks."orca:plugins"]
+description = "Install Missing Orca Plugins While Orca Is Open"
+run = '''
+set -eu
+installed=$(orca plugin list | awk '{print $1}')
+# Plugins that run code carry the fingerprint of the reviewed release. Orca refuses
+# any other release, so review its source before updating the fingerprint here.
+while read -r plugin fingerprint; do
+  if printf '%s\n' "$installed" | grep -Fxq "$plugin"; then
+    continue
+  fi
+  orca plugin install "$plugin" ${fingerprint:+--approve "$fingerprint"} </dev/null
+done <<'EOF'
+0xnicholasy.git-tasks ap1-51a08e38724d57372203096b2051be05
+bahachammakhi.kube-panel ap1-53f43d7d69b8c0d231e65873d4109f38
+ellebam.context-meter ap1-2630d9d10b5229a7f7984b8ff57bfab1
+jxd-ltd.hcl
+mswdev.fleet-monitor ap1-5a6b61b92bccc2db420a743ace4a38ab
+nagell.toml-rich-syntax
+stablyai.orca-jinja
+stablyai.orca-midnight-theme
+stablyai.orca-sqlite-browser ap1-a88ce74d91023e5b32d8382cd004d4ec
+stablyai.orca-systemd
+EOF
+'''
+
 [tasks."orca:sync"]
 description = "Sync Orca Settings While Orca Is Closed"
 run = "node scripts/orca-sync.mjs"
