@@ -9,30 +9,36 @@ if [ "$#" -ne 1 ]; then
   exit 64
 fi
 
+# Git sets GIT_EDITOR to ":" when no editor opens, and then keeps comments and scissors lines.
+kept=0
+if [ "${GIT_EDITOR-}" = ":" ]; then
+  kept=1
+fi
+
 # The C locale matches bytewise, so emoji count as punctuation in every awk.
-LC_ALL=C awk '
+LC_ALL=C awk -v kept="$kept" '
   BEGIN {
-    # Claude is also a given name, so it counts only alone or before a product, model or version.
-    claude = "claude([ -]+(ai|agent|assistant|bot|cli|code|desktop|fable|haiku|opus|sonnet|v?[0-9][0-9.]*))*"
-    other = "(aider|anthropic|antigravity|chatgpt|codex|copilot|cursor|gemini|gpt-?[0-9][0-9a-z.]*|openai|windsurf)"
-    product = "([ -]+(agent|assistant|chat|cli|code|flash|ide|pro|v?[0-9][0-9a-z.]*))*"
-    vendor = "((anthropic|github|google|openai)(\047s)? +)?"
-    finish = "([ \t]*$|[ \t]*[](<*_`[]|[.,:;!]([ \t]|$)|[ \t]+([^a-z0-9 \t]|https?:))"
-    attribution = "^[^a-z0-9]*(generated|made)[ -](by|with)[^a-z0-9]+" vendor "(" claude "|" other product ")" finish
-    email = "(^|[^a-z0-9._+-])(noreply@(anthropic|openai)[.]com|copilot@github[.]com|cursoragent@cursor[.]com)([^a-z0-9.-]|$)"
+    # Some tools share a name with people, so a name counts only alone or before a product, model or version.
+    vendor = "((anthropic|github|google|google[ -]labs|openai)(\047s)?[ -]+)?"
+    tool = "(aider|amp|anthropic|antigravity|chatgpt|claude|codex|copilot|cursor|devin|gemini|gpt-?[0-9][0-9a-z.]*|grok|jules|openai|opencode|pi|windsurf)"
+    product = "([ -]+(agent|ai|assist|assistant|bot|chat|cli|code|codex|connector|desktop|fable|flash|haiku|ide|integration|mythos|opus|pro|sonnet|swe|v?[0-9][0-9a-z.]*))*"
+    finish = "([ \t]*$|[ \t]*[](<*_`\"[]|[.,:;!]([ \t]|$)|[ \t]+([^a-z0-9 \t]|and[ \t]|https?:))"
+    named = "[^a-z0-9]*" vendor tool product finish
+    attribution = "^[^a-z0-9]*(ai[ -])?(assisted|built|created|generated|made|written)[ -](by|using|with)[^a-z0-9]" named
+    email = "(^|[^a-z0-9._+-])(noreply@(anthropic|openai)[.]com|noreply@opencode[.]ai|copilot@github[.]com|cursoragent@cursor[.]com)([^a-z0-9.-]|$)"
   }
 
   { sub(/\r$/, "") }
-  $0 == "# ------------------------ >8 ------------------------" { exit }
-  /^#/ { next }
+  !kept && $0 == "# ------------------------ >8 ------------------------" { exit }
+  !kept && /^#/ { next }
   {
     line = tolower($0)
     matched = line ~ attribution
-    if (line ~ /^[ \t]*co-authored-by[ \t]*:/) {
+    if (line ~ /^[^a-z0-9]*co-authored-by[ \t]*:/) {
       name = line
       sub(/^[^:]*:[ \t]*/, "", name)
       sub(/[ \t]*<.*/, "", name)
-      matched = line ~ email || name ~ ("^" claude finish) || name ~ ("(^|[^a-z0-9])" other "([^a-z0-9]|$)")
+      matched = line ~ email || name ~ ("^" named)
     }
     if (matched) {
       print "Blocked by commit-msg-guard: remove this AI attribution line: " $0
