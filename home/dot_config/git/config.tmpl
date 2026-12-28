@@ -20,6 +20,10 @@ program = {{ .chezmoi.homeDir }}/.local/bin/git-ssh-sign
 command = gitleaks git --pre-commit --staged --redact --no-banner --log-level warn
 event = pre-commit
 
+[hook "no-ai-trailers"]
+command = {{ .chezmoi.homeDir }}/.agents/hooks/commit-msg-guard
+event = commit-msg
+
 [push]
 autoSetupRemote = true
 

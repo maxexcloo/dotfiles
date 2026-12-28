@@ -20,6 +20,26 @@ fi
 arbitre --profile correctness
 '''
 
+["check:agents"]
+description = "Check Project AGENTS.md Length"
+dir = "{{cwd}}"
+# The Agents repository sets its own limit for global/AGENTS.md.
+run = '''
+set -eu
+git -c core.quotePath=false ls-files -- 'AGENTS.md' '**/AGENTS.md' ':!global/AGENTS.md' | {
+  status=0
+  while IFS= read -r path; do
+    [ -f "$path" ] || continue
+    words=$(wc -w < "$path")
+    if [ "$words" -gt 400 ]; then
+      echo "$path has $((words)) words; the limit is 400." >&2
+      status=1
+    fi
+  done
+  exit "$status"
+}
+'''
+
 ["check:base"]
 description = "Run Base Repository Checks"
 depends = ["check:actions", "check:mise", "check:oxfmt", "check:whitespace"]
