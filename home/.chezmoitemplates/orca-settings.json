@@ -110,8 +110,14 @@
   ],
   "visibleTaskProviders": ["github"],
   "workspaceCleanupPolicy": {
-    "keepWhen": "any-local-files",
+    "automationRuns": {
+      "enabled": true
+    },
+    "keepWhen": "uncommitted",
     "merged": {
+      "enabled": true
+    },
+    "orchestrationWorkers": {
       "enabled": true
     },
     "unchanged": {
