@@ -12,5 +12,5 @@ running version's launcher (~/.orca/cli/bin/orca), which goes stale until a rest
 # Orca {{ output $cli "--version" | trim }}
 set -eu
 
-{{ $cli | quote }} skills install --agent universal --skill orca-cli --skill orchestration
+{{ $cli | quote }} skills install --agent universal --skill orca-cli --skill orca-per-workspace-env --skill orchestration
 {{ end -}}
