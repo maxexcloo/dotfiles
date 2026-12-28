@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -72,10 +72,22 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
     },
   );
   try {
+    // The template omits Orca defaults, so add the empty maps that exercise clearing.
+    const template = new URL("../home/.chezmoitemplates/orca-settings.json", import.meta.url);
+    const settingsPath = join(fixture.root, "orca-settings.json");
+    writeFileSync(
+      settingsPath,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(template, "utf8")),
+        agentPermissionOverrides: {},
+        nativeChatProviders: {},
+      }),
+    );
     const first = syncOrcaSettings({
       homeDir: fixture.homeDir,
       dataDir: fixture.dataDir,
       promptsDir: fixture.promptsDir,
+      settingsPath,
       now: () => 2000,
     });
     assert.equal(first.status, "updated");
@@ -123,6 +135,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
       homeDir: fixture.homeDir,
       dataDir: fixture.dataDir,
       promptsDir: fixture.promptsDir,
+      settingsPath,
     });
     assert.equal(second.status, "unchanged");
   } finally {
