@@ -1,0 +1,43 @@
+#!/bin/sh
+# Git commit-msg hook that rejects AI co-author trailers and attribution lines.
+#   commit-msg-guard <message file>
+# Prose that merely mentions an AI tool passes, as do people who share a name with one.
+set -eu
+
+if [ "$#" -ne 1 ]; then
+  echo "usage: commit-msg-guard <message file>" >&2
+  exit 64
+fi
+
+# The C locale matches bytewise, so emoji count as punctuation in every awk.
+LC_ALL=C awk '
+  BEGIN {
+    # Claude is also a given name, so it counts only alone or before a product, model or version.
+    claude = "claude([ -]+(ai|agent|assistant|bot|cli|code|desktop|fable|haiku|opus|sonnet|v?[0-9][0-9.]*))*"
+    other = "(aider|anthropic|antigravity|chatgpt|codex|copilot|cursor|gemini|gpt-?[0-9][0-9a-z.]*|openai|windsurf)"
+    product = "([ -]+(agent|assistant|chat|cli|code|flash|ide|pro|v?[0-9][0-9a-z.]*))*"
+    vendor = "((anthropic|github|google|openai)(\047s)? +)?"
+    finish = "([ \t]*$|[ \t]*[](<*_`[]|[.,:;!]([ \t]|$)|[ \t]+([^a-z0-9 \t]|https?:))"
+    attribution = "^[^a-z0-9]*(generated|made)[ -](by|with)[^a-z0-9]+" vendor "(" claude "|" other product ")" finish
+    email = "(^|[^a-z0-9._+-])(noreply@(anthropic|openai)[.]com|copilot@github[.]com|cursoragent@cursor[.]com)([^a-z0-9.-]|$)"
+  }
+
+  { sub(/\r$/, "") }
+  $0 == "# ------------------------ >8 ------------------------" { exit }
+  /^#/ { next }
+  {
+    line = tolower($0)
+    matched = line ~ attribution
+    if (line ~ /^[ \t]*co-authored-by[ \t]*:/) {
+      name = line
+      sub(/^[^:]*:[ \t]*/, "", name)
+      sub(/[ \t]*<.*/, "", name)
+      matched = line ~ email || name ~ ("^" claude finish) || name ~ ("(^|[^a-z0-9])" other "([^a-z0-9]|$)")
+    }
+    if (matched) {
+      print "Blocked by commit-msg-guard: remove this AI attribution line: " $0
+      status = 1
+    }
+  }
+  END { exit status }
+' "$1" >&2
