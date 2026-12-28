@@ -98,6 +98,7 @@ while read -r plugin fingerprint; do
 done <<'EOF'
 0xnicholasy.git-tasks ap1-51a08e38724d57372203096b2051be05
 bahachammakhi.kube-panel ap1-53f43d7d69b8c0d231e65873d4109f38
+choihjin.containers ap1-a6dae83eba7e9a4dc14f85241d7b5d59
 jxd-ltd.hcl
 mswdev.fleet-monitor ap1-5a6b61b92bccc2db420a743ace4a38ab
 nagell.toml-rich-syntax
