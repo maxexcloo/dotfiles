@@ -1,0 +1,6 @@
+[Unit]
+Description=Prune Unused Podman Images Weekly
+
+[Timer]
+OnCalendar=weekly
+Persistent=true

@@ -177,6 +177,52 @@ test("pre blocks any mention of a protected path or command outside literal text
     assert.throws(() => pre(command), { status: 2, stderr: /would expose a secret/ }, command);
 });
 
+test("pre blocks global installs but not project installs or mentions of them", () => {
+  const pre = (command) => run(["pre"], JSON.stringify({ tool_input: { command } }));
+  for (const command of [
+    "brew install jq",
+    "HOMEBREW_NO_AUTO_UPDATE=1 /opt/homebrew/bin/brew install --cask utm",
+    "brew tap example/tap",
+    "cd /tmp && mise use -g node",
+    "mise -C /tmp use node --global",
+    "npm install -g typescript",
+    "npm -g i typescript",
+    'npm install "typescript" \\\n  --global',
+    "pnpm add --global typescript",
+    "bun add -g typescript",
+    "uv tool install ruff",
+    "pipx install ruff",
+    "cargo +nightly install ripgrep",
+    "go install example.com/tool@latest",
+    "pip3 install --user ruff",
+    "python3 -m pip install ruff --break-system-packages",
+    "sudo -n rpm-ostree install htop",
+    "sudo dnf -y install htop",
+    "bash -lc 'brew install jq'",
+    'echo "$(brew install jq)"',
+    "ssh mercury bash <<'EOF'\nsudo dnf install htop\nEOF",
+  ])
+    assert.throws(() => pre(command), { status: 2, stderr: /installs a tool globally/ }, command);
+  for (const command of [
+    "grep -c 'brew install' README.md",
+    "rg 'brew install|npm install -g' .",
+    "echo brew install jq",
+    "git commit -m 'npm install -g typescript'",
+    "git commit -m \"$(cat <<'EOF'\nBlock installs\n\nbrew install jq\nEOF\n)\"",
+    "brew list && brew tap",
+    "npm install",
+    "npm install typescript && npm ls -g",
+    "mise install",
+    "mise use node",
+    "mise x npm:typescript -- tsc",
+    "uv sync",
+    "uvx ruff",
+    ".venv/bin/pip install ruff",
+    "go build ./...",
+  ])
+    assert.equal(pre(command), "", command);
+});
+
 test("Antigravity receives a decision for shell, read and search tools", () => {
   const pre = (name, args) =>
     JSON.parse(run(["pre", "antigravity"], JSON.stringify({ toolCall: { name, args } })));
@@ -187,6 +233,9 @@ test("Antigravity receives a decision for shell, read and search tools", () => {
     "deny",
   );
   assert.equal(pre("grep_search", { SearchPath: "/project/.env" }).decision, "deny");
+  const install = pre("run_command", { CommandLine: "brew install jq" });
+  assert.equal(install.decision, "deny");
+  assert.match(install.reason, /installs a tool globally/);
   assert.equal(pre("run_command", { CommandLine: "git status" }).decision, "allow");
 });
 

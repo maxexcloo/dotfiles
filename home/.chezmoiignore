@@ -5,6 +5,7 @@
 .config/services/onepassword-connect/*.container
 .config/systemd
 .config/traefik
+.config/user-tmpfiles.d
 {{- else if eq $role "workstation" }}
 .chezmoiscripts/vscode-extensions.sh
 .config/containers/systemd/romm-streaming.container

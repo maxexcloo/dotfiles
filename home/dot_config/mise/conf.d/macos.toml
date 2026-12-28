@@ -35,6 +35,13 @@ remove_orphans = false
 "mas:6759682551" = "latest"                        # HomeClaw
 "mas:6779991756" = "latest"                        # Punktfunk
 
+[bootstrap.packages."macos-app:idevice-pair"]
+artifact = "idevice_pair.app"
+os = "macos/arm64"
+sha256 = "b3a7039d5ea0b93b0c1ae931ddac15de68639d325bd16cbd654b0423e897a59e"
+url = "https://github.com/jkcoxson/idevice_pair/releases/download/v{{version}}/idevice_pair--macos-universal.dmg"
+version = "1.2.0"
+
 [bootstrap.packages."macos-app:keka"]
 adopt = true
 artifact = "Keka.app"
