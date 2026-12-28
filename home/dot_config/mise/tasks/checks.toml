@@ -26,7 +26,8 @@ dir = "{{cwd}}"
 # The Agents repository sets its own limit for global/AGENTS.md.
 run = '''
 set -eu
-git -c core.quotePath=false ls-files -- 'AGENTS.md' '**/AGENTS.md' ':!global/AGENTS.md' | {
+paths=$(git -c core.quotePath=false ls-files -- 'AGENTS.md' '**/AGENTS.md' ':(top,exclude)global/AGENTS.md')
+printf '%s\n' "$paths" | {
   status=0
   while IFS= read -r path; do
     [ -f "$path" ] || continue
