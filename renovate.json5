@@ -2,15 +2,8 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>maxexcloo/dotfiles//renovate/default.json5"],
   customManagers: [
-    {
-      customType: "regex",
-      datasourceTemplate: "custom.eden-nightly",
-      description: "Update Eden nightly AppImage tag",
-      managerFilePatterns: ["home/.chezmoiexternal.toml.tmpl"],
-      matchStrings: ['\\$eden := "(?<currentValue>v\\d+\\.[a-f0-9]+)"'],
-      packageNameTemplate: "eden-ci/nightly",
-      versioningTemplate: "regex:^v(?<patch>\\d+)\\.(?<build>[a-f0-9]+)$",
-    },
+    // Eden nightlies have no manager: Mend's hosted Renovate cannot look them up on git.eden-emu.dev or
+    // nightly.eden-emu.dev (both behind Cloudflare), and GitHub blocks Eden-CI/Nightly (DMCA).
     {
       customType: "regex",
       datasourceTemplate: "custom.eglantine-daily",
@@ -44,14 +37,6 @@
     },
   ],
   customDatasources: {
-    // Cloudflare on git.eden-emu.dev blocks Mend's hosted Renovate and GitHub blocks Eden-CI/Nightly (DMCA),
-    // so read the latest release feed from the host that serves the AppImages.
-    "eden-nightly": {
-      defaultRegistryUrlTemplate: "https://nightly.eden-emu.dev/latest/release.json",
-      transformTemplates: [
-        '{"releases": [$[$contains(tag_name, /^v[0-9]+\\.[a-f0-9]+$/)].($tag := tag_name; $published := published_at; assets[name = "Eden-Linux-" & $substringAfter($tag, ".") & "-amd64-clang-pgo.AppImage"].{"version": $tag, "releaseTimestamp": $published})]}',
-      ],
-    },
     "eglantine-daily": {
       defaultRegistryUrlTemplate: "https://api.github.com/repos/{{{packageName}}}/releases?per_page=20",
       transformTemplates: [
