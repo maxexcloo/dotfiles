@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -35,55 +35,23 @@ const yaml = (input) =>
   );
 const serviceRoot = "dot_config/services/onepassword-connect";
 
-test("Service configuration can bootstrap into a fresh home before credential templates", () => {
+test("macOS service configuration can bootstrap into a fresh home before credential templates", () => {
   const temp = mkdtempSync(join(tmpdir(), "dotfiles-services-"));
   try {
-    for (const platform of ["linux", "darwin"]) {
-      const destination = join(temp, platform);
-      mkdirSync(join(destination, ".config"), { recursive: true });
-      const dataFile = join(temp, `${platform}.json`);
-      writeFileSync(
-        dataFile,
-        JSON.stringify({
-          chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
-        }),
-      );
-      const config = join(temp, `${platform}.toml`);
-      const env = {
-        ...process.env,
-        PATH: `${root}tests/bin:${process.env.PATH}`,
-        HOMELAB_TEST_INVENTORY: JSON.stringify(mercuryInventory),
-      };
-      const chezmoi = (args) =>
-        execFileSync(
-          "chezmoi",
-          ["--source", root, "--config", config, "--override-data-file", dataFile, ...args],
-          { encoding: "utf8", env, stdio: "pipe" },
-        );
-      // `chezmoi init` renders the config template with the real OS, ignoring override data.
-      writeFileSync(
-        config,
-        chezmoi(["execute-template", "--init", "--file", `${root}home/.chezmoi.toml.tmpl`]),
-      );
-      chezmoi([
-        "--destination",
-        destination,
-        "--persistent-state",
-        join(destination, "state.boltdb"),
-        "--cache",
-        join(temp, "cache"),
-        "apply",
-        join(destination, ".config/services"),
-      ]);
-      const connect = join(destination, ".config/services/onepassword-connect");
-      assert.equal(existsSync(join(connect, "compose.yaml")), platform === "darwin");
-      for (const service of ["api", "sync"]) {
-        assert.equal(
-          existsSync(join(connect, `onepassword-connect-${service}.container`)),
-          platform === "linux",
-        );
-      }
-    }
+    mkdirSync(join(temp, ".config"));
+    execute([
+      "--override-data",
+      JSON.stringify({ chezmoi: { os: "darwin" } }),
+      "--destination",
+      temp,
+      "--persistent-state",
+      join(temp, "state.boltdb"),
+      "--cache",
+      join(temp, "cache"),
+      "apply",
+      join(temp, ".config/services"),
+    ]);
+    assert.ok(existsSync(join(temp, ".config/services/onepassword-connect/compose.yaml")));
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
@@ -107,24 +75,9 @@ test("Connect keeps its macOS project, named volume and read-only credential mou
   }
 });
 
-test("Connect Quadlets reuse the rootful volume and secret and keep the API on loopback", () => {
-  const services = { connect: { port: 18080 } };
-  for (const component of ["api", "sync"]) {
-    const unit = render(
-      `${serviceRoot}/onepassword-connect-${component}.container.tmpl`,
-      "linux",
-      services,
-    );
-    assert.equal(unit.includes("\nPublishPort=127.0.0.1:18080:8080\n"), component === "api");
-    assert.match(unit, /\nVolume=onepassword-connect:\/home\/opuser\/\.op\/data\n/);
-    assert.match(
-      unit,
-      /\nSecret=onepassword-connect-credentials,target=\/home\/opuser\/\.op\/1password-credentials\.json,uid=999,mode=0400\n/,
-    );
-    assert.match(unit, /\nExecStartPre=\/usr\/bin\/podman volume exists onepassword-connect\n/);
-  }
+test("Linux workstations reach the host's Connect server on loopback", () => {
   assert.match(
-    render("dot_config/fish/config.fish.tmpl", "linux", services),
+    render("dot_config/fish/config.fish.tmpl", "linux", { connect: { port: 18080 } }),
     /set -gx OP_CONNECT_HOST http:\/\/127\.0\.0\.1:18080\n/,
   );
 });

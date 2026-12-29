@@ -1,6 +1,11 @@
 {{- $opencode := output "fnox" "get" "OPENCODE_API_KEY" | trim | quote -}}
 {
   "providers": {
+    "bifrost": {
+      "api": "openai-completions",
+      "apiKey": {{ includeTemplate "bifrost-key" "pi" | quote }},
+      "baseUrl": "{{ .bifrost.origin }}/v1"
+    },
     "deepseek": { "apiKey": {{ output "fnox" "get" "DEEPSEEK_API_KEY" | trim | quote }} },
     "opencode": { "apiKey": {{ $opencode }} },
     "opencode-go": { "apiKey": {{ $opencode }} },

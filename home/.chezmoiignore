@@ -2,19 +2,16 @@
 {{- if eq .chezmoi.os "darwin" }}
 .config/containers
 .config/mise/conf.d/linux.toml
-.config/services/onepassword-connect/*.container
 .config/systemd
 .config/traefik
 .config/user-tmpfiles.d
 {{- else if eq $role "workstation" }}
 .chezmoiscripts/vscode-extensions.sh
 .config/containers/systemd/romm-streaming.container
+.config/ios-review
 .config/mise/conf.d/macos-settings.toml
 .config/mise/conf.d/macos.toml
-.config/mise/ios-review.json
-.config/mise/ios-review.swift
-.config/services/browserless
-.config/services/onepassword-connect/compose.yaml
+.config/services
 .config/systemd/user/syncthingy.service
 .hammerspoon
 .local/bin/homeclaw-cli
