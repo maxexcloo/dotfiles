@@ -16,9 +16,8 @@ From this checkout, run `mise trust`, then `mise run setup` to clone the sibling
 install tools and render the service configuration.
 
 - **macOS** — Start OrbStack, then run `mise bootstrap compose apply`.
-- **Mercury** — Install the Connect Quadlets from
-  `~/.config/services/onepassword-connect` into `/etc/containers/systemd`, reload
-  systemd, and start `onepassword-connect-api` and `onepassword-connect-sync`.
+- **Mercury** — The [Homelab repository](https://github.com/maxexcloo/homelab)
+  installs and starts 1Password Connect.
 - **Mars** — No local services to start; `setup` installs only the core CLI tools.
 
 Run `mise run setup:finish` after starting the services. On macOS this also sets
@@ -28,7 +27,11 @@ settings changed, run `killall Dock`.
 ## Updates
 
 Run `mise exec -- chezmoi apply --init` after pulling dotfiles. On Linux,
-`--init` refreshes the Homelab inventory snapshot that templates read.
+`--init` refreshes the Homelab inventory snapshot that templates read, from
+`../homelab/inventory.json` when that checkout exists and GitHub otherwise.
+
+Run `mise run homelab:sync` after pulling Homelab to update its SSH aliases,
+kubeconfig and talosconfig on this machine.
 
 Run the platform's `update-*` task; `mise tasks` lists them.
 
@@ -43,8 +46,8 @@ Linux hosts, use the distribution's updater for OS updates.
 ### iOS & iPadOS
 
 Unlock the Xcode-paired device and run the task. The apps live in
-`home/dot_config/mise/ios-review.json`; set `sync` to keep an app open until you
-confirm the step.
+`home/dot_config/ios-review/ios-review.json`; set `sync` to keep an
+app open until you confirm the step.
 
 ## Shared Tools & Tasks
 

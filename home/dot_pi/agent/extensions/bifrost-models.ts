@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+
 // Pi has no built-in gateway discovery, so list the Bifrost key's models here.
-const apiKey = {{ includeTemplate "bifrost-key" "pi" | toJson }};
-const baseUrl = {{ printf "%s/v1" .bifrost.origin | toJson }};
+// Chezmoi renders the key into Pi's private models.json, so this file holds no secret.
+const config = JSON.parse(readFileSync(new URL("../models.json", import.meta.url), "utf8"));
+const { apiKey, baseUrl } = config.providers.bifrost;
 // Bifrost prices in USD per token. Pi uses USD per million tokens.
 const perMillion = (value = "0") => Number(value) * 1_000_000;
 

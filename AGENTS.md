@@ -14,7 +14,7 @@
   here. Homelab owns infrastructure, public hostnames and protected host secret
   placement; derive host membership and URLs from its public inventory at chezmoi
   apply, without a second inventory.
-- Preserve Connect’s existing rootful Podman secret and volume on Linux; keep the `onepassword-connect` Compose project, named volume and OrbStack hostname on macOS. A runtime migration must not recreate credentials or data.
+- Homelab owns Mercury's rootful Connect Quadlets; their loopback port must match `services.connect.port`. Keep the `onepassword-connect` Compose project, named volume and OrbStack hostname on macOS. A runtime migration must not recreate credentials or data.
 - Keep application-managed hooks, caches, history, account state and generated host inventories outside this repository.
 - Preserve application destination paths when changing source attributes or templates.
 - Use chezmoi's normal conflict handling for apply; do not force routine updates.

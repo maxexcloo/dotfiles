@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -50,7 +52,7 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
     ".config/mise/conf.d/workstation.toml",
     ".config/mise/conf.d/tools.toml",
     ".config/mise/tasks/checks.toml",
-    ".config/services/onepassword-connect/onepassword-connect-api.container",
+    ".config/services",
     ".local/bin/orca-ask",
     ".ssh/config",
   ]) {
@@ -82,7 +84,9 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
       services: {},
     },
   });
-  assert.equal(linuxWorkstationEntries.includes(".local/bin/homeclaw-cli"), false);
+  for (const forbidden of [".config/ios-review", ".config/services", ".local/bin/homeclaw-cli"]) {
+    assert.equal(linuxWorkstationEntries.includes(forbidden), false, `unexpected ${forbidden}`);
+  }
   assert.equal(linuxWorkstationEntries.includes(".chezmoiscripts/vscode-extensions.sh"), false);
 });
 
@@ -99,10 +103,48 @@ test("non-workstation ucore hosts get only the minimal base without Connect, age
     ".config/containers/systemd/romm-streaming.container",
     ".config/fnox/config.toml",
     ".config/mise/conf.d/workstation.toml",
-    ".config/services/onepassword-connect/onepassword-connect-api.container",
+    ".config/services",
     ".config/systemd/user/syncthingy.service",
   ]) {
     assert.equal(entries.includes(forbidden), false, `unexpected ${forbidden}`);
   }
   assert.equal(render(".chezmoiexternal.toml.tmpl", override).trim(), "");
+});
+
+test("Linux init reads a sibling Homelab checkout's inventory before GitHub's", () => {
+  const temp = mkdtempSync(join(tmpdir(), "dotfiles-inventory-"));
+  try {
+    const inventory = (name) => JSON.stringify({ machines: { [name]: {} }, services: {} });
+    const workingTree = join(temp, "dotfiles");
+    const template = join(root, "home/.chezmoi.toml.tmpl");
+    const override = JSON.stringify({ chezmoi: { os: "linux", workingTree } });
+    const env = {
+      ...process.env,
+      HOMELAB_TEST_INVENTORY: inventory("remote"),
+      PATH: `${root}tests/bin:${process.env.PATH}`,
+    };
+    const machines = () => {
+      const config = execFileSync(
+        "chezmoi",
+        [...base, "--override-data", override, "execute-template", "--init", "--file", template],
+        { encoding: "utf8", env },
+      );
+      const parse = "{{ (.chezmoi.stdin | fromToml).data.homelabInventory.machines | toJson }}";
+      return Object.keys(
+        JSON.parse(
+          execFileSync("chezmoi", [...base, "execute-template", "--with-stdin", parse], {
+            encoding: "utf8",
+            input: config,
+          }),
+        ),
+      );
+    };
+    mkdirSync(workingTree);
+    assert.deepEqual(machines(), ["remote"]);
+    mkdirSync(join(temp, "homelab"));
+    writeFileSync(join(temp, "homelab/inventory.json"), inventory("local"));
+    assert.deepEqual(machines(), ["local"]);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 });

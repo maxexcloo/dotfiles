@@ -32,7 +32,6 @@ blocked() {
         "\\.gemini/config/mcp_config\\.json",
         "\\.kube/config",
         "\\.pi/agent/(mcp|models)\\.json",
-        "\\.pi/agent/extensions/bifrost-models\\.ts",
         "\\.talos/config",
         "auth\\.json",
         "fnox/service-account\\.toml",

@@ -49,7 +49,6 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "cat ~/.gemini/config/mcp_config.json",
     "cat ~/.pi/agent/mcp.json",
     "cat ~/.pi/agent/models.json",
-    "cat ~/.pi/agent/extensions/bifrost-models.ts",
     "cat ~/.config/fnox/service-account.toml",
     "git status && cat ~/.claude.json",
   ])
@@ -59,6 +58,7 @@ test("pre blocks agent configs that hold credentials but not their chezmoi sourc
     "cat home/dot_pi/agent/private_mcp.json.tmpl",
     "cat home/dot_gemini/config/modify_private_mcp_config.json",
     "cat home/dot_config/fnox/config.toml.tmpl",
+    "cat ~/.pi/agent/extensions/bifrost-models.ts",
     "jq .hooks ~/.claude/settings.json",
     "jq 'select(.path == \"~/.config/opencode/opencode.json\")' /tmp/example.json",
     "jq '.env' /tmp/example.json",

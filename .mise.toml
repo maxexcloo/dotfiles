@@ -19,7 +19,10 @@ if [ "$(uname -s)" = Darwin ]; then
   mise bootstrap packages apply
 fi
 if [ "$role" = workstation ]; then
-  mise exec -- chezmoi apply "$HOME/.config/fnox" "$HOME/.config/services"
+  mise exec -- chezmoi apply "$HOME/.config/fnox"
+fi
+if [ "$(uname -s)" = Darwin ]; then
+  mise exec -- chezmoi apply "$HOME/.config/services"
 fi
 '''
 
@@ -58,20 +61,11 @@ done
 exit "$status"
 '''
 
-# Oxfmt and ShellCheck skip templated code, so check its rendered output.
+# ShellCheck skips templated scripts, so check their rendered output.
 [tasks."check:templates"]
-env = { PATH = "{{config_root}}/tests/bin:{{env.PATH}}" }
 run = '''
 set -eu
 status=0
-for template in $(git ls-files '*.js.tmpl' '*.ts.tmpl'); do
-  rendered=$(chezmoi --source . --config /dev/null --config-format toml execute-template --file "$template")
-  formatted=$(printf '%s\n' "$rendered" | oxfmt --stdin-filepath "${template%.tmpl}")
-  if [ "$rendered" != "$formatted" ]; then
-    echo "$template renders unformatted code"
-    status=1
-  fi
-done
 for template in $(git ls-files '*.sh.tmpl'); do
   rendered=$(chezmoi --source . --config /dev/null --config-format toml execute-template --file "$template")
   # Scripts for other hosts render empty.
@@ -91,6 +85,13 @@ for config in .mise.toml home/dot_config/mise/*.toml home/dot_config/mise/*/*.to
   printf '%s\n' "$formatted" > "$config"
 done
 '''
+
+[tasks."homelab:sync"]
+description = "Install SSH Aliases & Cluster Configs From the Sibling Homelab Checkout"
+run = [
+  "mise -C ../homelab run sync:ssh",
+  "mise -C ../homelab run sync:clusters",
+]
 
 [tasks."orca:plugins"]
 description = "Install Missing Orca Plugins While Orca Is Open"

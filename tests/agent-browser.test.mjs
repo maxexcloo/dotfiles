@@ -98,10 +98,10 @@ test("native user applications follow Homelab endpoints and host membership", ()
               },
             }),
             "apply",
-            ...(isWorkstation ? [directory, join(destination, ".config/services")] : []),
+            ...(isWorkstation ? [directory] : []),
             join(destination, ".config/mise/conf.d"),
             ...(platform === "darwin"
-              ? []
+              ? [join(destination, ".config/services")]
               : [
                   ...(isWorkstation || hostname === "mars"
                     ? [join(destination, ".config/systemd/user")]
