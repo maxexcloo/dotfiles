@@ -1,0 +1,101 @@
+description: Build a container image and push it to GHCR with provenance and an SBOM.
+name: Publish Container Image
+
+inputs:
+  build-args:
+    default: ""
+    description: Newline-separated build arguments.
+  cache-from:
+    default: ""
+    description: Newline-separated external cache sources, such as `type=gha`.
+  context:
+    default: .
+    description: Build context.
+  file:
+    default: ""
+    description: Dockerfile path. Omit to use the context's Dockerfile.
+  image:
+    default: ghcr.io/${{ github.repository }}
+    description: Image to publish, without a tag.
+  platforms:
+    default: ""
+    description: Comma-separated target platforms. Omit to build for the runner's.
+  push-latest:
+    default: "true"
+    description: Also tag the image `latest`.
+  target:
+    default: ""
+    description: Build stage to publish. Omit to use the last one.
+  token:
+    default: ${{ github.token }}
+    description: Token that can write the package.
+  version:
+    default: ""
+    description: Version tag. Omit to use the UTC date and run number, such as `2026.1.2-34`.
+
+outputs:
+  digest:
+    description: Digest of the pushed image.
+    value: ${{ steps.push.outputs.digest }}
+  version:
+    description: Version tag of the pushed image.
+    value: ${{ steps.version.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: version
+      name: Set Version
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        PUSH_LATEST: ${{ inputs.push-latest }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [[ -z "$IMAGE" ]]; then
+          echo "::error::The image input is empty."
+          exit 1
+        fi
+        version=${VERSION:-$(date -u +%Y.%-m.%-d)-$GITHUB_RUN_NUMBER}
+        if [[ ! "$version" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+          echo "::error::The version input isn't a valid image tag."
+          exit 1
+        fi
+        {
+          echo "version=$version"
+          echo "tags<<EOF"
+          echo "type=raw,value=$version"
+          if [[ "$PUSH_LATEST" == true ]]; then
+            echo "type=raw,value=latest"
+          fi
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+    - id: metadata
+      name: Extract Metadata
+      uses: docker/metadata-action@v6
+      with:
+        images: ${{ inputs.image }}
+        tags: ${{ steps.version.outputs.tags }}
+    - name: Set Up Docker Buildx
+      uses: docker/setup-buildx-action@v4
+    - name: Log In to GHCR
+      uses: docker/login-action@v4
+      with:
+        password: ${{ inputs.token }}
+        registry: ghcr.io
+        username: ${{ github.actor }}
+    - id: push
+      name: Push Image
+      uses: docker/build-push-action@v7
+      with:
+        build-args: ${{ inputs.build-args }}
+        cache-from: ${{ inputs.cache-from }}
+        context: ${{ inputs.context }}
+        file: ${{ inputs.file }}
+        labels: ${{ steps.metadata.outputs.labels }}
+        platforms: ${{ inputs.platforms }}
+        provenance: mode=max
+        push: true
+        sbom: true
+        tags: ${{ steps.metadata.outputs.tags }}
+        target: ${{ inputs.target }}

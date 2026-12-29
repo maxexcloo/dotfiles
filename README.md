@@ -78,6 +78,29 @@ For other jobs, use `maxexcloo/dotfiles/.github/actions/mise@main`. Both take:
 The tools `check:base` needs are always included; the action skips them with
 `base-tools: false`.
 
+To publish an image from a checked-out repository and deploy it, call both of these
+from a job with `packages: write`:
+
+```yaml
+- id: image
+  name: Publish Image
+  uses: maxexcloo/dotfiles/.github/actions/publish-image@main
+- name: Deploy Through Kubelab
+  uses: maxexcloo/dotfiles/.github/actions/deploy-kubelab@main
+  with:
+    token: ${{ secrets.KUBELAB_TOKEN }}
+    version: ${{ steps.image.outputs.version }}
+```
+
+- `publish-image` pushes `ghcr.io/<repository>` to GHCR, tagged `latest` and with the
+  UTC date and run number. It outputs `version` and `digest`.
+- `deploy-kubelab` updates the image's tag through a Kubelab pull request, then merges
+  it and waits. It does nothing when Kubelab already deploys that version or newer.
+  `extra-images` takes more `repository=tag` lines, and `automerge: false` leaves
+  merging to you. It outputs `changed` and `pr`.
+
+Each `action.yaml` describes the other inputs.
+
 Run `mise run hooks:install` in a repository to install its `hk.pkl` hooks, or a
 staged formatting check when it has none.
 
