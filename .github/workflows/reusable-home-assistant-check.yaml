@@ -1,0 +1,39 @@
+name: Reusable Home Assistant Check
+
+on:
+  workflow_call:
+    inputs:
+      tools:
+        default: ""
+        description: Space-separated tools to install besides Ruff, uv and those check:base needs.
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/reusable-check.yaml
+    with:
+      tools: ruff uv ${{ inputs.tools }}
+
+  validate-hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate With HACS
+        uses: hacs/action@main
+        with:
+          category: integration
+
+  validate-hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate With Hassfest
+        uses: home-assistant/actions/hassfest@master

@@ -1,0 +1,34 @@
+name: Reusable Check
+
+on:
+  workflow_call:
+    inputs:
+      project-tools:
+        default: false
+        description: Also install every tool declared in the repository's own Mise configuration.
+        type: boolean
+      tools:
+        default: ""
+        description: Space-separated tools to install besides those check:base needs.
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # A local path would resolve to the calling repository.
+      - name: Set Up Shared Tools & Tasks
+        uses: maxexcloo/dotfiles/.github/actions/mise@main
+        with:
+          project-tools: ${{ inputs.project-tools }}
+          tools: ${{ inputs.tools }}
+      - name: Run Checks
+        run: mise run check

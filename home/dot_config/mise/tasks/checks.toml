@@ -98,6 +98,19 @@ ruff check --extend-select I .
 ruff format --check .
 '''
 
+["check:secrets"]
+description = "Scan Tracked Files for Secrets"
+dir = "{{cwd}}"
+# Scan an export of the index, as Gitleaks would also read ignored files.
+run = '''
+set -eu
+export_directory=$(mktemp -d)
+trap 'rm -rf -- "$export_directory"' EXIT
+git checkout-index --all --prefix="$export_directory/"
+cd "$export_directory"
+gitleaks dir . --log-level warn --no-banner --redact
+'''
+
 ["check:shell"]
 description = "Check Shell Scripts"
 dir = "{{cwd}}"
@@ -116,6 +129,27 @@ fi
 printf '%s\n' "$scripts" | tr '\n' '\0' | xargs -0 shellcheck
 '''
 
+["check:staged"]
+description = "Check Staged Go & File Formatting"
+dir = "{{cwd}}"
+# Check an export of the index, as stashes are shared by every worktree.
+run = '''
+set -eu
+export_directory=$(mktemp -d)
+trap 'rm -rf -- "$export_directory"' EXIT
+git checkout-index --all --prefix="$export_directory/"
+cd "$export_directory"
+oxfmt --check --no-error-on-unmatched-pattern . '!**/{.mise.toml,mise.toml,.mise/config.toml,mise/config.toml,.config/mise.toml,.config/mise/config.toml}'
+if [ -n "$(find . -name '*.go' -print -quit)" ]; then
+  unformatted=$(gofmt -l .)
+  if [ -n "$unformatted" ]; then
+    echo "Files require gofmt:"
+    echo "$unformatted"
+    exit 1
+  fi
+fi
+'''
+
 ["check:updates"]
 description = "Validate Renovate Configuration"
 dir = "{{cwd}}"
@@ -131,5 +165,5 @@ renovate-config-validator --no-global --strict renovate.json5 $(git ls-files -- 
 ["check:whitespace"]
 description = "Check Tracked File Whitespace"
 dir = "{{cwd}}"
-# Compare with the empty tree so clean checkouts still check every tracked file.
+# This also finds merge conflict markers. Compare with the empty tree so clean checkouts still check every tracked file.
 run = 'git diff --check "$(git hash-object -t tree /dev/null)"'

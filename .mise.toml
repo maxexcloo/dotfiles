@@ -38,9 +38,10 @@ fi
 [tasks.check]
 depends = [
   "check:base",
+  "check:secrets",
+  "check:shell",
   "check:templates",
   "check:updates",
-  "hooks:check",
   "test",
 ]
 
@@ -57,7 +58,7 @@ done
 exit "$status"
 '''
 
-# Oxfmt skips templated code, so check its rendered output.
+# Oxfmt and ShellCheck skip templated code, so check its rendered output.
 [tasks."check:templates"]
 env = { PATH = "{{config_root}}/tests/bin:{{env.PATH}}" }
 run = '''
@@ -68,6 +69,14 @@ for template in $(git ls-files '*.js.tmpl' '*.ts.tmpl'); do
   formatted=$(printf '%s\n' "$rendered" | oxfmt --stdin-filepath "${template%.tmpl}")
   if [ "$rendered" != "$formatted" ]; then
     echo "$template renders unformatted code"
+    status=1
+  fi
+done
+for template in $(git ls-files '*.sh.tmpl'); do
+  rendered=$(chezmoi --source . --config /dev/null --config-format toml execute-template --file "$template")
+  # Scripts for other hosts render empty.
+  if [ -n "$rendered" ] && ! printf '%s\n' "$rendered" | shellcheck -; then
+    echo "$template renders a script that fails ShellCheck"
     status=1
   fi
 done

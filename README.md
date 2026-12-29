@@ -50,8 +50,33 @@ confirm the step.
 
 To install only the shared Mise tools, apply `~/.config/mise` with chezmoi and run
 `mise install`.
-In GitHub Actions, use `maxexcloo/dotfiles/.github/actions/mise@main` with
-`with.tools`. Set `project-tools: true` to also install project tools.
+
+In GitHub Actions, call a reusable workflow to run `mise run check`:
+
+```yaml
+jobs:
+  check:
+    name: Check
+    uses: maxexcloo/dotfiles/.github/workflows/reusable-check.yaml@main
+    with:
+      tools: ruff shellcheck
+```
+
+`reusable-home-assistant-check.yaml` also installs Ruff and uv, and runs the HACS
+and Hassfest validators. Callers set their own triggers, permissions and
+concurrency.
+
+For other jobs, use `maxexcloo/dotfiles/.github/actions/mise@main`. Both take:
+
+- `tools` — Extra tools. The action installs every configured tool when this is
+  omitted.
+- `project-tools: true` — Also install the project's own tools.
+
+The tools `check:base` needs are always included; the action skips them with
+`base-tools: false`.
+
+Run `mise run hooks:install` in a repository to install its `hk.pkl` hooks, or a
+staged formatting check when it has none.
 
 ## Dependency Updates
 
