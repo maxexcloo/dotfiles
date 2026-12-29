@@ -21,7 +21,6 @@ remove_orphans = false
 "brew-cask:idevice-pair" = "latest"
 "brew-cask:itsycal" = "latest"
 "brew-cask:keepingyouawake" = "latest"
-"brew-cask:keka" = "latest"
 "brew-cask:openusage" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:rectangle" = "latest"
@@ -36,6 +35,15 @@ remove_orphans = false
 "mas:497799835" = "latest"                         # Xcode
 "mas:6759682551" = "latest"                        # HomeClaw
 "mas:6779991756" = "latest"                        # Punktfunk
+
+# The vendor ZIP; mise drops four of Keka's binaries when extracting the cask's DMG.
+[bootstrap.packages."macos-app:keka"]
+adopt = true
+artifact = "Keka.app"
+os = "macos/arm64"
+sha256 = "9878b94156fdd1c7e83f0e1a8a8e2114e057070f628569c705637c2f800a2f28"
+url = "https://github.com/aonez/Keka/releases/download/v{{version}}/Keka-{{version}}.zip"
+version = "1.6.8"
 
 # The native app; `brew-cask:stremio` is the separate Stremio Shell.
 [bootstrap.packages."macos-app:stremio"]
