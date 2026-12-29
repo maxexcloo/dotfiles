@@ -43,7 +43,13 @@ printf '%s\n' "$paths" | {
 
 ["check:base"]
 description = "Run Base Repository Checks"
-depends = ["check:actions", "check:mise", "check:oxfmt", "check:whitespace"]
+depends = [
+  "check:actions",
+  "check:agents",
+  "check:mise",
+  "check:oxfmt",
+  "check:whitespace",
+]
 
 ["check:go"]
 description = "Vet Go & Check Formatting"
