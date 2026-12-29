@@ -4,8 +4,8 @@
 - Secrets that only local tools read belong in the 1Password Automation vault, through the `automation` fnox provider.
 - Keep credential-bearing targets private and merge their preferences with native chezmoi modify templates.
 - Keep shared agent instructions and self-written skills in `../agents`. Manage their workstation links and skill discovery configuration here. Install upstream skills through native chezmoi externals; keep personal rules in the Agents repository rather than patching upstream packages. Let a tool that ships its own skills and refreshes them install those itself, so its copies keep matching the binary; `orca-cli`, `orca-per-workspace-env` and `orchestration` work that way.
-- Other repositories consume the shared Mise tasks and `.github/actions/mise` at `@main` (an accepted risk, as the owner controls every consumer). Check their `.mise.toml` and workflows before changing or removing shared behaviour; keep changes backwards compatible.
-- Every tool a CI job runs must be in its `with.tools` or declared by the repository with `project-tools: true`.
+- Other repositories consume the shared Mise tasks, `.github/actions/mise` and the reusable workflows at `@main` (an accepted risk, as the owner controls every consumer). Check their `.mise.toml` and workflows before changing or removing shared behaviour; keep changes backwards compatible.
+- The shared Mise action installs the tools `check:base` needs; every other tool a CI job runs must be in its `with.tools` or declared by the repository with `project-tools: true`. Update the action's base tools when `check:base` changes.
 - Linux hosts apply this source too: limit macOS-only targets with `.chezmoiignore` or `.chezmoi.os` blocks.
 - On Linux, `chezmoi init` stores the Homelab inventory snapshot in the chezmoi config's data; templates read it from there.
 - Keep personal user application runtimes here: native systemd user units and

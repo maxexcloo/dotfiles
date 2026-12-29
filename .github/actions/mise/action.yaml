@@ -2,12 +2,15 @@ description: Load shared tools and tasks without applying workstation preference
 name: Set Up Shared Mise
 
 inputs:
+  base-tools:
+    default: "true"
+    description: Also install the tools check:base needs, unless `tools` already lists them.
   project-tools:
     default: "false"
     description: Also install every tool declared in the repository's own Mise configuration.
   tools:
-    default: ""
-    description: Space-separated tools to install from the shared and repository configurations.
+    default: all
+    description: Space-separated extra tools to install from the shared and repository configurations. Omit to install every configured tool.
 
 runs:
   using: composite
@@ -28,6 +31,34 @@ runs:
           echo "MISE_PYTHON_COMPILE=false"
           echo "MISE_TASK_RUN_AUTO_INSTALL=false"
         } >> "$GITHUB_ENV"
+    - id: tools
+      name: Select Tools
+      shell: bash
+      env:
+        BASE_TOOLS: ${{ inputs.base-tools }}
+        TOOLS: ${{ inputs.tools }}
+      run: |
+        read -rd '' -a tools <<< "$TOOLS" || true
+        if [ "${tools[*]}" = all ]; then
+          # Mise installs everything configured when no tool is named.
+          tools=()
+          install=true
+        else
+          if [ "$BASE_TOOLS" = true ]; then
+            # Oxfmt runs on Node.
+            for base in arbitre node oxfmt; do
+              case " ${tools[*]} " in
+                *" $base "* | *" $base@"*) ;;
+                *) tools+=("$base") ;;
+              esac
+            done
+          fi
+          install=$([ "${#tools[@]}" -gt 0 ] && echo true || echo false)
+        fi
+        {
+          echo "install=$install"
+          echo "install_args=${tools[*]}"
+        } >> "$GITHUB_OUTPUT"
     - name: Set Up Tools
       uses: jdx/mise-action@v5
       with:
@@ -37,7 +68,8 @@ runs:
         cache_save: ${{ github.ref == 'refs/heads/main' }}
         # Save at job end so project tools installed below are cached too.
         cache_save_post: true
-        install_args: ${{ inputs.tools }}
+        install: ${{ steps.tools.outputs.install }}
+        install_args: ${{ steps.tools.outputs.install_args }}
     - if: inputs.project-tools == 'true'
       name: Install Project Tools
       shell: bash

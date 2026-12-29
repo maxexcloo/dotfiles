@@ -1,9 +1,27 @@
 ["hooks:check"]
 description = "Run All Configured Git Checks"
 dir = "{{cwd}}"
-run = "hk check --all"
+run = '''
+set -eu
+root=$(git rev-parse --show-toplevel)
+if [ ! -f "$root/hk.pkl" ]; then
+  echo "No Hk configuration found; skipping."
+  exit 0
+fi
+hk check --all
+'''
 
 ["hooks:install"]
 description = "Install Git Hooks"
 dir = "{{cwd}}"
-run = "hk install --mise"
+# Repositories without their own Hk steps check staged formatting before each commit.
+run = '''
+set -eu
+root=$(git rev-parse --show-toplevel)
+if [ -f "$root/hk.pkl" ]; then
+  hk install --mise
+  exit 0
+fi
+git config set --local hook.check-staged.command "mise run --quiet check:staged"
+git config set --local hook.check-staged.event pre-commit
+'''
