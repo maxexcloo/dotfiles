@@ -1,27 +1,12 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { chezmoi, render, root } from "./helpers.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const base = ["--source", root, "--config", "/dev/null", "--config-format", "toml"];
-const execute = (args) => execFileSync("chezmoi", [...base, ...args], { encoding: "utf8" });
 const managed = (override) =>
-  execute(["--override-data", JSON.stringify(override), "managed", "--include=all"])
-    .trim()
-    .split("\n")
-    .filter(Boolean);
-const render = (path, override) =>
-  execute([
-    "--override-data",
-    JSON.stringify(override),
-    "execute-template",
-    "--file",
-    join(root, "home", path),
-  ]);
+  chezmoi(["managed", "--include=all"], { override }).trim().split("\n").filter(Boolean);
 
 test("bazzite hosts get core CLI, gaming services and AppImages without dev or agent stack", () => {
   const override = {
@@ -117,26 +102,16 @@ test("Linux init reads a sibling Homelab checkout's inventory before GitHub's", 
     const inventory = (name) => JSON.stringify({ machines: { [name]: {} }, services: {} });
     const workingTree = join(temp, "dotfiles");
     const template = join(root, "home/.chezmoi.toml.tmpl");
-    const override = JSON.stringify({ chezmoi: { os: "linux", workingTree } });
-    const env = {
-      ...process.env,
-      HOMELAB_TEST_INVENTORY: inventory("remote"),
-      PATH: `${root}tests/bin:${process.env.PATH}`,
-    };
+    const override = { chezmoi: { os: "linux", workingTree } };
+    const env = { HOMELAB_TEST_INVENTORY: inventory("remote") };
     const machines = () => {
-      const config = execFileSync(
-        "chezmoi",
-        [...base, "--override-data", override, "execute-template", "--init", "--file", template],
-        { encoding: "utf8", env },
-      );
+      const config = chezmoi(["execute-template", "--init", "--file", template], {
+        env,
+        override,
+      });
       const parse = "{{ (.chezmoi.stdin | fromToml).data.homelabInventory.machines | toJson }}";
       return Object.keys(
-        JSON.parse(
-          execFileSync("chezmoi", [...base, "execute-template", "--with-stdin", parse], {
-            encoding: "utf8",
-            input: config,
-          }),
-        ),
+        JSON.parse(chezmoi(["execute-template", "--with-stdin", parse], { input: config })),
       );
     };
     mkdirSync(workingTree);

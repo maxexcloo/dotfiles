@@ -1,56 +1,39 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { chezmoi, parseYaml, render } from "./helpers.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const base = ["--source", root, "--config", "/dev/null", "--config-format", "toml"];
-const execute = (args, input = "") =>
-  execFileSync("chezmoi", [...base, ...args], { input, encoding: "utf8" });
 const mercuryInventory = {
   machines: { mercury: { platform: "ucore", type: "workstation" } },
   services: {},
 };
-const render = (path, platform = "darwin", services) =>
-  execute([
-    "--override-data",
-    JSON.stringify({
-      chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
-      ...(platform === "linux" ? { homelabInventory: mercuryInventory } : {}),
-      ...(services ? { services } : {}),
-    }),
-    "execute-template",
-    "--file",
-    `home/${path}`,
-  ]);
-const yaml = (input) =>
-  JSON.parse(
-    execute(
-      ["execute-template", "--with-stdin", "{{ .chezmoi.stdin | fromYaml | toJson }}"],
-      input,
-    ),
-  );
+const renderFor = (path, platform = "darwin", services) =>
+  render(path, {
+    chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
+    ...(platform === "linux" ? { homelabInventory: mercuryInventory } : {}),
+    ...(services ? { services } : {}),
+  });
 const serviceRoot = "dot_config/services/onepassword-connect";
 
 test("macOS service configuration can bootstrap into a fresh home before credential templates", () => {
   const temp = mkdtempSync(join(tmpdir(), "dotfiles-services-"));
   try {
     mkdirSync(join(temp, ".config"));
-    execute([
-      "--override-data",
-      JSON.stringify({ chezmoi: { os: "darwin" } }),
-      "--destination",
-      temp,
-      "--persistent-state",
-      join(temp, "state.boltdb"),
-      "--cache",
-      join(temp, "cache"),
-      "apply",
-      join(temp, ".config/services"),
-    ]);
+    chezmoi(
+      [
+        "--destination",
+        temp,
+        "--persistent-state",
+        join(temp, "state.boltdb"),
+        "--cache",
+        join(temp, "cache"),
+        "apply",
+        join(temp, ".config/services"),
+      ],
+      { override: { chezmoi: { os: "darwin" } } },
+    );
     assert.ok(existsSync(join(temp, ".config/services/onepassword-connect/compose.yaml")));
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -58,7 +41,7 @@ test("macOS service configuration can bootstrap into a fresh home before credent
 });
 
 test("Connect keeps its macOS project, named volume and read-only credential mount", () => {
-  const config = yaml(render(`${serviceRoot}/compose.yaml.tmpl`));
+  const config = parseYaml(renderFor(`${serviceRoot}/compose.yaml.tmpl`));
   assert.equal(config.name, "onepassword-connect");
   assert.deepEqual(config.volumes, { data: {} });
   for (const name of ["connect-api", "connect-sync"]) {
@@ -77,7 +60,7 @@ test("Connect keeps its macOS project, named volume and read-only credential mou
 
 test("Linux workstations reach the host's Connect server on loopback", () => {
   assert.match(
-    render("dot_config/fish/config.fish.tmpl", "linux", { connect: { port: 18080 } }),
+    renderFor("dot_config/fish/config.fish.tmpl", "linux", { connect: { port: 18080 } }),
     /set -gx OP_CONNECT_HOST http:\/\/127\.0\.0\.1:18080\n/,
   );
 });

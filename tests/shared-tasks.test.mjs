@@ -1,17 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
 import { test } from "node:test";
-
-const script = (file, task) =>
-  readFileSync(new URL(`../home/dot_config/mise/tasks/${file}.toml`, import.meta.url), "utf8")
-    .split(`["${task}"]\n`)[1]
-    .match(/^run = (?:'''\n([\s\S]*?)'''|'(.*)')/m)
-    .slice(1)
-    .find(Boolean);
+import { taskScript } from "./helpers.mjs";
 
 const repository = (t) => {
   const directory = mkdtempSync(join(tmpdir(), "shared-tasks-"));
@@ -22,7 +16,7 @@ const repository = (t) => {
   return {
     git,
     run: (file, task) =>
-      spawnSync("sh", ["-c", script(file, task)], { cwd: directory, encoding: "utf8", env }),
+      spawnSync("sh", ["-c", taskScript(file, task)], { cwd: directory, encoding: "utf8", env }),
     write: (path, content) => writeFileSync(join(directory, path), content),
   };
 };

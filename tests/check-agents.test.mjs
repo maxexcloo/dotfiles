@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
 import { test } from "node:test";
+import { taskScript } from "./helpers.mjs";
 
-const tasks = readFileSync(
-  new URL("../home/dot_config/mise/tasks/checks.toml", import.meta.url),
-  "utf8",
-);
-const [, script] = tasks.match(/\["check:agents"\][^[]*?run = '''\n([\s\S]*?)'''/);
+const script = taskScript("checks", "check:agents");
 
 test("limits project AGENTS.md files to 400 words", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "check-agents-"));

@@ -5,14 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
 import { test } from "node:test";
+import { stepScript } from "./helpers.mjs";
 
-const action = readFileSync(
-  new URL("../.github/actions/publish-image/action.yaml", import.meta.url),
-  "utf8",
-);
-const script = action
-  .match(/name: Set Version[\s\S]*?run: \|\n([\s\S]*?)\n {4}- /)[1]
-  .replace(/^ {8}/gm, "");
+const script = stepScript("publish-image", "Set Version");
 
 const setVersion = (t, inputs = {}) => {
   const directory = mkdtempSync(join(tmpdir(), "publish-image-"));
