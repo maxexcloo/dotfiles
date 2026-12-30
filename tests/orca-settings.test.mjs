@@ -143,6 +143,29 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
   }
 });
 
+test("fails without writing when a prompt has no title", () => {
+  for (const content of ["", "Body\n", "# \nBody\n"]) {
+    const fixture = createFixture({}, { prompts: { "untitled.md": content } });
+    try {
+      assert.throws(
+        () =>
+          syncOrcaSettings({
+            homeDir: fixture.homeDir,
+            dataDir: fixture.dataDir,
+            promptsDir: fixture.promptsDir,
+          }),
+        /untitled\.md has no "# Title" line/,
+      );
+      const db = new DatabaseSync(fixture.dbPath, { readOnly: true });
+      const row = db.prepare("SELECT revision FROM profile_state_documents").get();
+      db.close();
+      assert.equal(row.revision, 10);
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  }
+});
+
 test("skips writing while Orca lock holds a live process", () => {
   const fixture = createFixture({ experimentalWorktreeCardV2: true }, { lockPid: process.pid });
   try {
