@@ -10,19 +10,24 @@ type = "1password"
 vault = "Automation"
 token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
 
+# op:// rejects ':' in titles, so items are referenced by ID with their titles in comments.
 [secrets]
-# Bifrost virtual keys for the agents' MCP access; copies of 1Password "Bifrost" (Kubelab SYD), update both together.
-BIFROST_ANTIGRAVITY_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-antigravity" }
-BIFROST_CLAUDE_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-claude" }
-BIFROST_OPENCODE_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-opencode" }
-BIFROST_PI_KEY = { env = false, provider = "automation", value = "Bifrost Agents/virtual-key-pi" }
-CODEBERG_TOKEN = { env = false, provider = "automation", value = "Codeberg/credential" }
-DEEPSEEK_API_KEY = { env = false, provider = "automation", value = "AI Providers/provider-deepseek-api-key" }
-GIT_SIGNING_KEY = { env = false, provider = "automation", value = "Signing Key/private key?ssh-format=openssh" }
-OPENCODE_API_KEY = { env = false, provider = "automation", value = "AI Providers/provider-opencode-api-key" }
-VERCEL_API_KEY = { env = false, provider = "automation", value = "AI Providers/provider-vercel-api-key" }
+# "Bifrost: Agents": virtual keys for the agents' MCP access; copies of 1Password "App: Bifrost" (Kubelab SYD), update both together.
+BIFROST_ANTIGRAVITY_KEY = { env = false, provider = "automation", value = "yz5chliklipy7ml3mptprsyrru/virtual-key-antigravity" }
+BIFROST_CLAUDE_KEY = { env = false, provider = "automation", value = "yz5chliklipy7ml3mptprsyrru/virtual-key-claude" }
+BIFROST_OPENCODE_KEY = { env = false, provider = "automation", value = "yz5chliklipy7ml3mptprsyrru/virtual-key-opencode" }
+BIFROST_PI_KEY = { env = false, provider = "automation", value = "yz5chliklipy7ml3mptprsyrru/virtual-key-pi" }
+# "Codeberg: Max"
+CODEBERG_TOKEN = { env = false, provider = "automation", value = "tnhh4w4g7kvswa2cxnyyhsblqa/credential" }
+# "AI Providers: Agents"
+DEEPSEEK_API_KEY = { env = false, provider = "automation", value = "3rvck576c26dmnt5h3xuxgmwou/provider-deepseek-api-key" }
+# "SSH Key: Git Signing"
+GIT_SIGNING_KEY = { env = false, provider = "automation", value = "jtaligxmpro5doh5w6mkf6klc4/private key?ssh-format=openssh" }
+# "AI Providers: Agents"
+OPENCODE_API_KEY = { env = false, provider = "automation", value = "3rvck576c26dmnt5h3xuxgmwou/provider-opencode-api-key" }
+VERCEL_API_KEY = { env = false, provider = "automation", value = "3rvck576c26dmnt5h3xuxgmwou/provider-vercel-api-key" }
 
-# This host's Connect server token, for projects that select the profile; op:// rejects ':' in titles, so these are item IDs.
+# This host's Connect server token, for projects that select the profile.
 [profiles.connect.secrets]
 {{- if $linux }}
 # "Connect Token: mercury.mbk.excloo.net"
