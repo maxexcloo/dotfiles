@@ -9,8 +9,8 @@ inputs:
     default: "false"
     description: Also install every tool declared in the repository's own Mise configuration.
   tools:
-    default: all
-    description: Space-separated extra tools to install from the shared and repository configurations. Omit to install every configured tool.
+    default: ""
+    description: Space-separated extra tools to install from the shared and repository configurations.
 
 runs:
   using: composite
@@ -39,22 +39,16 @@ runs:
         TOOLS: ${{ inputs.tools }}
       run: |
         read -rd '' -a tools <<< "$TOOLS" || true
-        if [ "${tools[*]}" = all ]; then
-          # Mise installs everything configured when no tool is named.
-          tools=()
-          install=true
-        else
-          if [ "$BASE_TOOLS" = true ]; then
-            # Oxfmt runs on Node.
-            for base in arbitre node oxfmt; do
-              case " ${tools[*]} " in
-                *" $base "* | *" $base@"*) ;;
-                *) tools+=("$base") ;;
-              esac
-            done
-          fi
-          install=$([ "${#tools[@]}" -gt 0 ] && echo true || echo false)
+        if [ "$BASE_TOOLS" = true ]; then
+          # Oxfmt runs on Node.
+          for base in arbitre node oxfmt; do
+            case " ${tools[*]} " in
+              *" $base "* | *" $base@"*) ;;
+              *) tools+=("$base") ;;
+            esac
+          done
         fi
+        install=$([ "${#tools[@]}" -gt 0 ] && echo true || echo false)
         {
           echo "install=$install"
           echo "install_args=${tools[*]}"

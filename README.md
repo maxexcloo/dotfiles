@@ -73,8 +73,7 @@ concurrency.
 
 For other jobs, use `maxexcloo/dotfiles/.github/actions/mise@main`. Both take:
 
-- `tools` — Extra tools. The action installs every configured tool when this is
-  omitted.
+- `tools` — Extra tools.
 - `project-tools: true` — Also install the project's own tools.
 
 The tools `check:base` needs are always included; the action skips them with
