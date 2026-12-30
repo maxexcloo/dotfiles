@@ -23,17 +23,15 @@ fi
 header=""
 if [ "$#" -eq 1 ] && [ -f "$HOME/.agents/prompts/$1.md" ]; then
   prompt_file="$HOME/.agents/prompts/$1.md"
-  IFS= read -r first_line < "$prompt_file" || first_line=""
+  IFS= read -r first_line < "$prompt_file" || :
   case "$first_line" in
-    '# '*)
-      header=${first_line#'# '}
-      body=$(awk 'NR == 1 { next } NR == 2 && $0 == "" { next } { print }' "$prompt_file")
-      ;;
+    '# '*[![:space:]]*) header=${first_line#'# '} ;;
     *)
-      header=$1
-      body=$(cat "$prompt_file")
+      echo "orca-ask: $prompt_file has no \"# Title\" line" >&2
+      exit 1
       ;;
   esac
+  body=$(awk 'NR == 1 { next } NR == 2 && $0 == "" { next } { print }' "$prompt_file")
   prompt=$(printf '%s\n\n%s' 'Run as a standalone task. Leave this Orca session open for inspection.' "$body")
 elif [ "$#" -gt 0 ]; then
   prompt=$*

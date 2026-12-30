@@ -5,14 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
 import { test } from "node:test";
+import { stepScript } from "./helpers.mjs";
 
-const action = readFileSync(
-  new URL("../.github/actions/mise/action.yaml", import.meta.url),
-  "utf8",
-);
-const script = action
-  .match(/name: Select Tools[\s\S]*?run: \|\n([\s\S]*?)\n {4}- /)[1]
-  .replace(/^ {8}/gm, "");
+const script = stepScript("mise", "Select Tools");
 
 test("adds each base tool once to the tools a job names", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "mise-action-"));

@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-
-const root = fileURLToPath(new URL("..", import.meta.url));
+import { chezmoi, parseYaml } from "./helpers.mjs";
 
 test("native user applications follow Homelab endpoints and host membership", () => {
   const temp = mkdtempSync(join(tmpdir(), "dotfiles-user-apps-"));
@@ -71,32 +68,14 @@ test("native user applications follow Homelab endpoints and host membership", ()
       writeFileSync(target, JSON.stringify(existing));
       const isWorkstation = platform === "darwin" || hostname.startsWith("Mercury");
       const apply = (services) => {
-        execFileSync(
-          "chezmoi",
+        chezmoi(
           [
-            "--source",
-            root,
-            "--config",
-            "/dev/null",
-            "--config-format",
-            "toml",
             "--destination",
             destination,
             "--persistent-state",
             join(destination, "state.boltdb"),
             "--cache",
             join(temp, "cache"),
-            "--override-data",
-            JSON.stringify({
-              chezmoi: { os: platform, hostname },
-              ...(platform === "linux" ? { homelabInventory: { ...inventory, services } } : {}),
-              services: {
-                "agent-browser": { port: 14848 },
-                browserless: { port: 19222 },
-                syncthing: { port: 18384 },
-                traefik: { port: 18443 },
-              },
-            }),
             "apply",
             ...(isWorkstation ? [directory] : []),
             join(destination, ".config/mise/conf.d"),
@@ -111,11 +90,16 @@ test("native user applications follow Homelab endpoints and host membership", ()
                 ]),
           ],
           {
-            env: {
-              ...process.env,
-              PATH: `${root}tests/bin:${process.env.PATH}`,
+            override: {
+              chezmoi: { os: platform, hostname },
+              ...(platform === "linux" ? { homelabInventory: { ...inventory, services } } : {}),
+              services: {
+                "agent-browser": { port: 14848 },
+                browserless: { port: 19222 },
+                syncthing: { port: 18384 },
+                traefik: { port: 18443 },
+              },
             },
-            stdio: "pipe",
           },
         );
       };
@@ -129,22 +113,7 @@ test("native user applications follow Homelab endpoints and host membership", ()
       const proxy = join(destination, ".config/containers/systemd/traefik.container");
       const streaming = join(destination, ".config/containers/systemd/romm-streaming.container");
       assert.equal(existsSync(streaming), platform === "linux" && hostname === "mars");
-      const yaml = (path) =>
-        JSON.parse(
-          execFileSync(
-            "chezmoi",
-            [
-              "--config",
-              "/dev/null",
-              "--config-format",
-              "toml",
-              "execute-template",
-              "--with-stdin",
-              "{{ .chezmoi.stdin | fromYaml | toJson }}",
-            ],
-            { input: readFileSync(path), encoding: "utf8" },
-          ),
-        );
+      const yaml = (path) => parseYaml(readFileSync(path, "utf8"));
       if (platform === "darwin") {
         assert.deepEqual(actual, { timeout: 5000, cdp: "ws://127.0.0.1:19222/chromium" });
         const browserless = yaml(browserlessCompose).services.browserless;

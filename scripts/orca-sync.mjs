@@ -56,7 +56,8 @@ const loadQuickCommands = (promptsDir) => {
     if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
     const id = basename(entry.name, ".md");
     const firstLine = readFileSync(join(promptsDir, entry.name), "utf8").split(/\r?\n/, 1)[0] ?? "";
-    const label = firstLine.startsWith("# ") ? firstLine.slice(2).trim() : id;
+    const label = firstLine.startsWith("# ") ? firstLine.slice(2).trim() : "";
+    if (!label) throw new Error(`Prompt ${entry.name} has no "# Title" line`);
     commands.push({
       id,
       label,
