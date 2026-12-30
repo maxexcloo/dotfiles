@@ -30,6 +30,7 @@ scheme = "https"
 selfSigned = true
 
 [services.syncthing]
+passHostHeader = false
 port = 8384
 scheme = "http"
 

@@ -16,8 +16,8 @@
 {{- $_ := set $transports $name (dict "insecureSkipVerify" true) -}}
 {{- $_ := set $backend "serversTransport" $name -}}
 {{- end -}}
-{{- if eq $name "syncthing" -}}
-{{- $_ := set $backend "passHostHeader" false -}}
+{{- if hasKey $runtime "passHostHeader" -}}
+{{- $_ := set $backend "passHostHeader" $runtime.passHostHeader -}}
 {{- end -}}
 {{- $_ := set $backends $name (dict "loadBalancer" $backend) -}}
 {{- end -}}
