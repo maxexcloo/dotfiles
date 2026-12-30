@@ -60,4 +60,4 @@ set -- --delimiter='\t' --with-nth=2 --layout=reverse --height=~40% --prompt='Ag
 selection=$(printf '%s\n' "$agents" | fzf "$@") || exit 0
 
 agent=$(printf '%s\n' "$selection" | cut -f1)
-"$orca" agent launch --agent "$agent" --surface terminal ${prompt:+--prompt "$prompt"} --focus >/dev/null
+"$orca" agent launch --agent "$agent" --surface chat ${prompt:+--prompt "$prompt"} --focus >/dev/null
