@@ -2,6 +2,7 @@
 .Trashes/
 .claude/
 .mypy_cache/
+.orca/
 .pytest_cache/
 .ruff_cache/
 .stfolder/
