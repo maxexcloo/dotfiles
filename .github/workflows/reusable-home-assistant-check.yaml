@@ -21,6 +21,7 @@ jobs:
   validate-hacs:
     name: HACS
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Validate With HACS
         uses: hacs/action@main
@@ -30,6 +31,7 @@ jobs:
   validate-hassfest:
     name: Hassfest
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7

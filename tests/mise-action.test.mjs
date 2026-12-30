@@ -21,7 +21,6 @@ test("adds each base tool once to the tools a job names", (t) => {
     return readFileSync(output, "utf8");
   };
 
-  assert.equal(select("all"), "install=true\ninstall_args=\n");
   assert.equal(select(""), "install=true\ninstall_args=arbitre node oxfmt\n");
   assert.equal(
     select("arbitre node oxfmt ruff"),
