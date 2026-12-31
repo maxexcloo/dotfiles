@@ -5,7 +5,7 @@ on:
     inputs:
       tools:
         default: ""
-        description: Space-separated tools to install besides Ruff, uv and those check:base needs.
+        description: Space-separated tools to install besides jq, Ruff, uv and those check:base needs.
         type: string
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
     name: Check
     uses: ./.github/workflows/reusable-check.yaml
     with:
-      tools: ruff uv ${{ inputs.tools }}
+      tools: jq ruff uv ${{ inputs.tools }}
 
   validate-hacs:
     name: HACS
