@@ -45,6 +45,7 @@ fi`,
   assert.equal(titled.status, 0, titled.stderr);
   assert.match(titled.stderr, /^--header=Example Title$/m);
   assert.match(titled.stderr, /^Body$/m);
+  assert.doesNotMatch(titled.stderr, /^--surface$/m);
   for (const content of ["", "Body\n", "# \nBody\n"]) {
     const untitled = ask(content);
     assert.equal(untitled.status, 1);
