@@ -1,7 +1,8 @@
 -- Keep Rectangle's global gap in sync with the connected display layout.
-local appliedGap
 local automation = { sleeping = false }
 local bundleID = 'com.knollsoft.Rectangle'
+-- Start from the saved gap, so reloading Hammerspoon doesn't restart Rectangle.
+local appliedGap = tonumber((hs.execute('/usr/bin/defaults read ' .. bundleID .. ' gapSize')))
 local logger = hs.logger.new('rectangleGap', 'info')
 local targetDisplayName = 'P40WD-40'
 

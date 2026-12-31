@@ -38,7 +38,7 @@ const kubelab = (t) => {
   const directory = mkdtempSync(join(tmpdir(), "deploy-kubelab-"));
   t.after(() => rmSync(directory, { force: true, recursive: true }));
   const path = (...parts) => join(directory, ...parts);
-  const remote = path("remotes/example/kubelab.git");
+  const remote = path("remotes/maxexcloo/kubelab.git");
   const gitEnv = {
     ...env,
     GIT_CONFIG_COUNT: "1",
@@ -76,7 +76,6 @@ const kubelab = (t) => {
         encoding: "utf8",
         env: {
           ...gitEnv,
-          AUTOMERGE: "true",
           BODY: "",
           BRANCH: "",
           EXTRA_IMAGES: "",
@@ -89,10 +88,8 @@ const kubelab = (t) => {
           GITHUB_REPOSITORY: "example/app",
           GITHUB_SHA: "0123456789abcdef",
           IMAGE: "ghcr.io/example/app",
-          KUBELAB_REPOSITORY: "example/kubelab",
           PATH: `${path("bin")}:${env.PATH}`,
           RUNNER_TEMP: path("runner"),
-          TIMEOUT_SECONDS: "600",
           TITLE: "",
           VERSION: "2026.1.2-10",
           WAIT: "true",
@@ -126,14 +123,14 @@ test("updates the image through a new pull request and waits for it to merge", (
     "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> Deploy app 2026.1.2-10",
   );
   const view =
-    'pr view 12 --repo example/kubelab --json mergeStateStatus,state --jq .state + " " + .mergeStateStatus';
+    'pr view 12 --repo maxexcloo/kubelab --json mergeStateStatus,state --jq .state + " " + .mergeStateStatus';
   assert.deepEqual(calls, [
-    "api repos/example/kubelab/pulls --method GET -f head=example:app-release --jq .[0].number // empty",
-    "api repos/example/kubelab/pulls --method POST -f base=main -f body=Deploy ghcr.io/example/app:2026.1.2-10 from example/app@0123456. -f head=app-release -f title=Deploy app 2026.1.2-10 --jq .number",
-    "pr merge 12 --repo example/kubelab --auto --squash",
+    "api repos/maxexcloo/kubelab/pulls --method GET -f head=maxexcloo:app-release --jq .[0].number // empty",
+    "api repos/maxexcloo/kubelab/pulls --method POST -f base=main -f body=Deploy ghcr.io/example/app:2026.1.2-10 from example/app@0123456. -f head=app-release -f title=Deploy app 2026.1.2-10 --jq .number",
+    "pr merge 12 --repo maxexcloo/kubelab --auto --squash",
     view,
     view,
-    "pr merge 12 --repo example/kubelab --squash",
+    "pr merge 12 --repo maxexcloo/kubelab --squash",
     view,
   ]);
 });
@@ -164,8 +161,8 @@ test("replaces the branch and details of an open pull request", (t) => {
   assert.equal(output, "changed=true\npr=7\n");
   assert.equal(show("apps/app.yaml", "release"), release("ghcr.io/example/app", "2026.1.2-11"));
   assert.deepEqual(calls.slice(1), [
-    "api repos/example/kubelab/pulls/7 --method PATCH -f body=Body -f title=Title --silent",
-    "pr merge 7 --repo example/kubelab --auto --squash",
+    "api repos/maxexcloo/kubelab/pulls/7 --method PATCH -f body=Body -f title=Title --silent",
+    "pr merge 7 --repo maxexcloo/kubelab --auto --squash",
   ]);
 });
 
@@ -186,7 +183,6 @@ test("fails before pushing when an input is missing, malformed or unknown to Kub
   for (const [inputs, message] of [
     [{ GH_TOKEN: "" }, /token input is empty/],
     [{ VERSION: "" }, /version input is empty/],
-    [{ TIMEOUT_SECONDS: "10m" }, /isn't a whole number/],
     [{ IMAGE: "" }, /isn't a repository=tag pair/],
     [{ EXTRA_IMAGES: "ghcr.io/example/app-agent" }, /isn't a repository=tag pair/],
     [{ EXTRA_IMAGES: "ghcr.io/example/app-agent=" }, /isn't a repository=tag pair/],
@@ -209,20 +205,10 @@ test("fails when the pull request closes or doesn't merge in time", (t) => {
   const { deploy } = kubelab(t);
   const closed = deploy({ states: ["OPEN BLOCKED", "CLOSED UNKNOWN"] });
   assert.equal(closed.status, 1);
-  assert.match(closed.stdout, /example\/kubelab#12 was closed/);
+  assert.match(closed.stdout, /maxexcloo\/kubelab#12 was closed/);
   assert.equal(closed.output, "changed=true\npr=12\n");
 
-  const late = deploy({ TIMEOUT_SECONDS: "0", states: ["OPEN BLOCKED"] });
+  const late = deploy({ states: ["OPEN BLOCKED"] });
   assert.equal(late.status, 1);
-  assert.match(late.stdout, /example\/kubelab#12 hasn't merged after 0 seconds/);
-});
-
-test("leaves merging to a person when automerge is false", (t) => {
-  const { deploy } = kubelab(t);
-  const { calls, status } = deploy({ AUTOMERGE: "false", states: ["OPEN CLEAN", "MERGED CLEAN"] });
-  assert.equal(status, 0);
-  assert.deepEqual(
-    calls.filter((call) => call.startsWith("pr merge")),
-    [],
-  );
+  assert.match(late.stdout, /maxexcloo\/kubelab#12 hasn't merged after 10 minutes/);
 });

@@ -2,6 +2,8 @@
 # Update image tags in Kubelab through a pull request. action.yaml sets the environment.
 set -euo pipefail
 
+kubelab=maxexcloo/kubelab
+
 fail() {
   echo "::error::$1"
   exit 1
@@ -19,7 +21,6 @@ set_tag() {
 
 [[ -n "$GH_TOKEN" ]] || fail "The token input is empty."
 [[ -n "$VERSION" ]] || fail "The version input is empty."
-[[ "$TIMEOUT_SECONDS" =~ ^[0-9]+$ ]] || fail "The timeout-seconds input isn't a whole number."
 
 images=("$IMAGE=$VERSION")
 while read -r line; do
@@ -40,16 +41,16 @@ directory=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/kubelab.XXXXXX")
 trap 'rm -rf "$directory"' EXIT
 # Keep the credentials in this clone's configuration rather than the runner's.
 git clone --config credential.helper= --config credential.helper='!gh auth git-credential' \
-  --depth 1 --quiet "https://github.com/$KUBELAB_REPOSITORY.git" "$directory"
+  --depth 1 --quiet "https://github.com/$kubelab.git" "$directory"
 cd "$directory"
 
 for entry in "${images[@]}"; do
-  [[ -n "$(deployed_tags "${entry%%=*}")" ]] || fail "$KUBELAB_REPOSITORY has no tag for ${entry%%=*}."
+  [[ -n "$(deployed_tags "${entry%%=*}")" ]] || fail "$kubelab has no tag for ${entry%%=*}."
 done
 
 deployed=$(deployed_tags "$IMAGE" | sort -V | tail -n 1)
 if [[ "$(printf '%s\n' "$deployed" "$VERSION" | sort -V | tail -n 1)" == "$deployed" ]]; then
-  echo "::notice::$KUBELAB_REPOSITORY already deploys $IMAGE:$deployed."
+  echo "::notice::$kubelab already deploys $IMAGE:$deployed."
   printf '%s\n' changed=false pr= >> "$GITHUB_OUTPUT"
   exit 0
 fi
@@ -64,37 +65,28 @@ git switch --create "$BRANCH" --quiet
 git commit --all --message "$TITLE" --quiet
 git push --force --quiet origin "$BRANCH"
 
-pr=$(gh api "repos/$KUBELAB_REPOSITORY/pulls" --method GET -f head="${KUBELAB_REPOSITORY%/*}:$BRANCH" --jq '.[0].number // empty')
+pr=$(gh api "repos/$kubelab/pulls" --method GET -f head="${kubelab%/*}:$BRANCH" --jq '.[0].number // empty')
 if [[ -n "$pr" ]]; then
-  gh api "repos/$KUBELAB_REPOSITORY/pulls/$pr" --method PATCH -f body="$BODY" -f title="$TITLE" --silent
+  gh api "repos/$kubelab/pulls/$pr" --method PATCH -f body="$BODY" -f title="$TITLE" --silent
 else
-  pr=$(gh api "repos/$KUBELAB_REPOSITORY/pulls" --method POST -f base=main -f body="$BODY" -f head="$BRANCH" -f title="$TITLE" --jq .number)
+  pr=$(gh api "repos/$kubelab/pulls" --method POST -f base=main -f body="$BODY" -f head="$BRANCH" -f title="$TITLE" --jq .number)
 fi
 printf '%s\n' changed=true "pr=$pr" >> "$GITHUB_OUTPUT"
 
-if [[ "$AUTOMERGE" == true ]]; then
-  # GitHub refuses auto-merge when the pull request can already merge; the wait below merges it.
-  gh pr merge "$pr" --repo "$KUBELAB_REPOSITORY" --auto --squash || true
-fi
+# GitHub refuses auto-merge when the pull request can already merge; the wait below merges it.
+gh pr merge "$pr" --repo "$kubelab" --auto --squash || true
 if [[ "$WAIT" != true ]]; then
   exit 0
 fi
 
-deadline=$((SECONDS + TIMEOUT_SECONDS))
-while true; do
-  # A failed lookup is retried until the deadline.
-  state=$(gh pr view "$pr" --repo "$KUBELAB_REPOSITORY" --json mergeStateStatus,state --jq '.state + " " + .mergeStateStatus') || true
+# Wait about 10 minutes, retrying failed lookups.
+for ((attempt = 0; attempt < 120; attempt++)); do
+  state=$(gh pr view "$pr" --repo "$kubelab" --json mergeStateStatus,state --jq '.state + " " + .mergeStateStatus') || true
   case "$state" in
     MERGED*) exit 0 ;;
-    CLOSED*) fail "$KUBELAB_REPOSITORY#$pr was closed." ;;
-    *CLEAN)
-      if [[ "$AUTOMERGE" == true ]]; then
-        gh pr merge "$pr" --repo "$KUBELAB_REPOSITORY" --squash || true
-      fi
-      ;;
+    CLOSED*) fail "$kubelab#$pr was closed." ;;
+    *CLEAN) gh pr merge "$pr" --repo "$kubelab" --squash || true ;;
   esac
-  if ((SECONDS >= deadline)); then
-    fail "$KUBELAB_REPOSITORY#$pr hasn't merged after $TIMEOUT_SECONDS seconds; check its Check run."
-  fi
-  sleep 3
+  sleep 5
 done
+fail "$kubelab#$pr hasn't merged after 10 minutes; check its Check run."

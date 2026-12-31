@@ -10,10 +10,20 @@ go test -vet=off ./...
 '''
 
 ["test:python"]
-description = "Run Python Unit Tests"
+description = "Run Python Tests"
 dir = "{{cwd}}"
 run = '''
 set -eu
+# Home Assistant integrations need pytest and the runtime requirements in their manifest.
+if [ -n "$(git ls-files -- 'custom_components/*/manifest.json')" ]; then
+  requirements=$(jq -r '.requirements[]?' custom_components/*/manifest.json)
+  # Match the Python version supported by Home Assistant's pinned test dependencies.
+  set -- uv run --no-project --python 3.14 --with-requirements requirements-test.txt
+  for requirement in $requirements; do
+    set -- "$@" "--with=$requirement"
+  done
+  exec "$@" python -B -m pytest
+fi
 if [ ! -d tests ]; then
   echo "No tests found; skipping."
   exit 0

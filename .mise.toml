@@ -93,6 +93,7 @@ run = [
   "mise -C ../homelab run sync:clusters",
 ]
 
+# This only runs on macOS, where `orca` on PATH is always Orca's CLI.
 [tasks."orca:plugins"]
 description = "Install Missing Orca Plugins While Orca Is Open"
 run = '''
