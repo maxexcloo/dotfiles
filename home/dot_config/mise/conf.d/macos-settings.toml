@@ -136,7 +136,7 @@ resetDisplayMode = "relative"
 timeFormat = "auto"
 
 [bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
-AllowsBetaUpdates = true
+AllowsBetaUpdates = false
 AutoRehide = true
 EnableAlwaysHiddenSection = true
 EnableNativeAppHiding = true
@@ -157,6 +157,7 @@ ShowOnHover = false
 ShowOnHoverDelay = 0.2
 ShowOnScroll = false
 SimpleMode = true
+UpdateChannel = "stable"
 UseDoubleClickToShowAlwaysHiddenSection = true
 UseIceBar = false
 UseIceBarOnlyOnNotchedDisplay = false
@@ -180,7 +181,10 @@ PreventIdleSleep = true
 ShowMenuIcon = false
 
 [bootstrap.settings.macos.defaults."com.zeroonetwenty.BlueHarvest5"]
+logDeletions = true
+scheduledCleaningEnabled = true
 statusItemVisible = false
+StorageCleanerSchedule_minimumSize = 0.5
 
 [bootstrap.settings.macos.defaults."dev.kdrag0n.MacVirt"]
 global_holdToQuit = true
@@ -196,6 +200,8 @@ terminal_theme = "default"
 
 [bootstrap.settings.macos.defaults."io.tailscale.ipn.macsys"]
 HideDockIcon = true
+TailscaleStartOnLogin = true
+UnstableUpdatesEnabled = false
 
 [bootstrap.settings.macos.defaults."io.unom.punktfunk"]
 "punktfunk.audioChannels" = 2
@@ -210,7 +216,9 @@ HideDockIcon = true
 "punktfunk.width" = 3024
 
 [bootstrap.settings.macos.defaults."org.hammerspoon.Hammerspoon"]
+HSUploadCrashData = false
 MJShowMenuIconKey = false
+MJSkipDockMenuIconProblemAlertKey = true
 
 [[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
