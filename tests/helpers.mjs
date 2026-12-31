@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
 // Runs chezmoi on this source, without the host's configuration and with curl and fnox stubbed.
-export const chezmoi = (args, { env = {}, input = "", override = {} } = {}) =>
+// The working tree has no sibling Homelab checkout by default, so its inventory comes from curl.
+export const chezmoi = (args, { env = {}, input = "", inventory, override = {} } = {}) =>
   execFileSync(
     "chezmoi",
     [
@@ -17,19 +18,27 @@ export const chezmoi = (args, { env = {}, input = "", override = {} } = {}) =>
       "--config-format",
       "toml",
       "--override-data",
-      JSON.stringify(override),
+      JSON.stringify({
+        ...override,
+        chezmoi: { workingTree: "/nonexistent/dotfiles", ...override.chezmoi },
+      }),
       ...args,
     ],
     {
       encoding: "utf8",
-      env: { ...process.env, PATH: `${root}tests/bin:${process.env.PATH}`, ...env },
+      env: {
+        ...process.env,
+        PATH: `${root}tests/bin:${process.env.PATH}`,
+        ...(inventory && { HOMELAB_TEST_INVENTORY: JSON.stringify(inventory) }),
+        ...env,
+      },
       input,
       stdio: "pipe",
     },
   );
 
-export const render = (path, override) =>
-  chezmoi(["execute-template", "--file", join(root, "home", path)], { override });
+export const render = (path, override, inventory) =>
+  chezmoi(["execute-template", "--file", join(root, "home", path)], { inventory, override });
 
 // Renders a modify template, which reads the existing file from stdin.
 export const modify = (path, input, override) =>

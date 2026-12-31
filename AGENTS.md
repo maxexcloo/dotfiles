@@ -7,7 +7,7 @@
 - Other repositories consume the shared Mise tasks, `.github/actions` and the reusable workflows at `@main` (an accepted risk, as the owner controls every consumer). Check their `.mise.toml` and workflows before changing or removing shared behaviour; keep changes backwards compatible.
 - The shared Mise action installs the tools `check:base` needs; every other tool a CI job runs must be in its `with.tools` or declared by the repository with `project-tools: true`. Update the action's base tools when `check:base` changes.
 - Linux hosts apply this source too: limit macOS-only targets with `.chezmoiignore` or `.chezmoi.os` blocks.
-- On Linux, `chezmoi init` stores the Homelab inventory snapshot in the chezmoi config's data; templates read it from there.
+- On Linux, templates read the Homelab inventory through the `homelab-inventory` template on every run, from the sibling checkout or GitHub; do not store a copy in the chezmoi config.
 - Keep personal user application runtimes here: native systemd user units and
   rootless Quadlets on Linux, workstation Compose under `.config/services` where
   needed, including user HTTPS proxies. Keep runtime ports and image versions

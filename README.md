@@ -28,9 +28,9 @@ settings changed, run `killall Dock`.
 
 ## Updates
 
-Run `mise exec -- chezmoi apply --init` after pulling dotfiles. On Linux,
-`--init` refreshes the Homelab inventory snapshot that templates read, from
-`../homelab/inventory.json` when that checkout exists and GitHub otherwise.
+Run `mise exec -- chezmoi apply` after pulling dotfiles. On Linux, templates read
+the current Homelab inventory from `../homelab/inventory.json` when that checkout
+exists and GitHub otherwise, so other hosts need a connection.
 
 Run `mise run homelab:sync` after pulling Homelab to update its SSH aliases,
 kubeconfig and talosconfig on this machine.

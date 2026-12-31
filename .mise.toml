@@ -30,7 +30,7 @@ fi
 description = "Apply Workstation Preferences"
 run = '''
 set -eu
-mise exec -- chezmoi apply --init
+mise exec -- chezmoi apply
 if [ "$(uname -s)" = Darwin ]; then
   # Mise writes the same power settings for battery and mains.
   sudo pmset -c sleep 0
