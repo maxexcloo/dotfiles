@@ -47,7 +47,8 @@ Linux hosts, use the distribution's updater for OS updates.
 
 ### iOS, iPadOS & tvOS
 
-Unlock the Xcode-paired device and run the task. The apps live in
+Unlock the Xcode-paired device and run the task; it reviews every reachable
+device of that type in turn. The apps live in
 `home/dot_config/ios-review/ios-review.json`; set `sync` to keep an
 app open until you confirm the step.
 
