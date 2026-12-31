@@ -80,6 +80,7 @@
   "iPadOS": [
     { "name": "1Password", "bundle": "com.1password.1password" },
     { "name": "ABC iView", "bundle": "au.net.abc.ABCiView" },
+    { "name": "Conduit", "bundle": "app.cogwheel.conduit" },
     { "name": "Djay", "bundle": "com.algoriddim.djay-iphone-free" },
     { "name": "Google Maps", "bundle": "com.google.Maps" },
     { "name": "Home Assistant", "bundle": "io.robbie.HomeAssistant" },
@@ -102,7 +103,6 @@
     { "name": "Stremio", "bundle": "com.stremio.pal.3T36B3S78M" },
     { "name": "Tailscale", "bundle": "io.tailscale.ipn.ios" },
     { "name": "uBlock Origin Lite", "bundle": "net.raymondhill.uBlock-Origin-Lite" },
-    { "name": "World Of Goo 2", "bundle": "com.2dboy.worldofgoo2ios" },
     { "name": "YouTube", "bundle": "com.google.ios.youtube" },
     { "name": "App Store", "bundle": "com.apple.AppStore" },
     { "name": "Calculator", "bundle": "com.apple.calculator" },
