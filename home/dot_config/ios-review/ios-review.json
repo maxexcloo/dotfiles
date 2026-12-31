@@ -132,11 +132,7 @@
     { "name": "Weather", "bundle": "com.apple.weather" }
   ],
   "tvOS": [
-    { "name": "Channel 3", "bundle": "games.channel3.atv" },
-    { "name": "JapanRural", "bundle": "jp.gamestart.japaneserural" },
     { "name": "Punktfunk", "bundle": "io.unom.punktfunk" },
-    { "name": "Pusheen's Place", "bundle": "com.lively.pawpaw" },
-    { "name": "Sasquatch", "bundle": "com.rac7.SneakySasquatch" },
     { "name": "Stremio", "bundle": "com.stremio.pal.3T36B3S78M" },
     { "name": "Tailscale", "bundle": "io.tailscale.ipn.ios" },
     { "name": "TestFlight", "bundle": "com.apple.TestFlight" },
