@@ -373,6 +373,7 @@ test("claude manages only its guard commands in hook groups", (t) => {
   const command = (value) => ({ type: "command", command: value });
   const pre = command("$HOME/.agents/hooks/agent-guard pre");
   const post = command("$HOME/.agents/hooks/agent-guard post claude");
+  const results = command("$HOME/.agents/hooks/claude-tool-results");
   const separate = {
     matcher: "Bash",
     hooks: [command("$HOME/.agents/hooks/agent-guard-metrics")],
@@ -401,6 +402,7 @@ test("claude manages only its guard commands in hook groups", (t) => {
   assert.deepEqual(JSON.parse(output).hooks, {
     PreToolUse: [
       { matcher, hooks: [pre] },
+      { matcher: "Bash", hooks: [results] },
       separate,
       { matcher: mixed.matcher, hooks: mixed.hooks.filter((hook) => hook.command !== pre.command) },
     ],
