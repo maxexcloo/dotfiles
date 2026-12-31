@@ -70,6 +70,12 @@
       schedule: ["* * * * 1"],
     },
     {
+      description: "Orca releases daily and updates itself, so move its pin on Mondays only",
+      matchDatasources: ["custom.macos-app"],
+      matchDepNames: ["stablyai/orca"],
+      schedule: ["* * * * 1"],
+    },
+    {
       description: "Stremio's feed has no SHA-256, so the owner updates it before merging",
       matchDatasources: ["custom.stremio-macos"],
       automerge: false,
