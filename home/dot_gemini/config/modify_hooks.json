@@ -1,6 +1,11 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $hook := dict "command" "$HOME/.agents/hooks/agent-guard pre antigravity" -}}
-{{- $entry := dict "matcher" "run_command|read_file|grep_search" "hooks" (list $hook) -}}
-{{- $config = setValueAtPath (list "agent-guard" "PreToolUse") (list $entry) $config -}}
+{{- $guard := "$HOME/.agents/hooks/agent-guard" -}}
+{{- $entries := dict
+  "PreToolUse" (dict "matcher" "run_command|read_file|grep_search" "command" (printf "%s pre antigravity" $guard))
+  "PostToolUse" (dict "matcher" "*" "command" (printf "%s post antigravity" $guard)) -}}
+{{- range $event, $entry := $entries -}}
+{{- $group := dict "matcher" $entry.matcher "hooks" (list (dict "command" $entry.command)) -}}
+{{- $config = setValueAtPath (list "agent-guard" $event) (list $group) $config -}}
+{{- end -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}
