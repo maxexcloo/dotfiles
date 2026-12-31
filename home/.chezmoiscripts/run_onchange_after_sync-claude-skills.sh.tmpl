@@ -1,5 +1,6 @@
 #!/bin/sh
 # Symlink shared and personal skills into ~/.claude/skills so Claude reads them live.
+# Prune stale links there and in Antigravity's skills, which Orca links but never removes.
 # Skills: {{ glob (joinPath .chezmoi.homeDir ".agents/skills/{*,personal/*}/SKILL.md") | join " " | sha256sum }}
 set -eu
 
@@ -8,12 +9,11 @@ target=$HOME/.claude/skills
 [ -d "$skills" ] || exit 0
 mkdir -p "$target"
 
-for entry in "$target"/*; do
+for entry in "$target"/* "$HOME/.gemini/config/skills"/*; do
   [ -L "$entry" ] || continue
-  dest=$(readlink "$entry")
-  case "$dest" in
-  "$skills"/*)
-    [ -f "$dest/SKILL.md" ] || rm -f "$entry"
+  case "$(readlink "$entry")" in
+  "$skills"/* | ../../../.agents/skills/*)
+    [ -f "$entry/SKILL.md" ] || rm -f "$entry"
     ;;
   esac
 done
