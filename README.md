@@ -47,8 +47,9 @@ Linux hosts, use the distribution's updater for OS updates.
 
 ### iOS, iPadOS & tvOS
 
-Unlock the Xcode-paired device and run the task. The apps live in
-`home/dot_config/ios-review/ios-review.json`; set `sync` to keep an
+Unlock the Xcode-paired device and run the task; it reviews every reachable
+device of that type in turn. The apps live in
+`home/dot_config/device-review/device-review.json`; set `sync` to keep an
 app open until you confirm the step.
 
 Wake the Apple TV first: it refuses to open apps while asleep. The tvOS review

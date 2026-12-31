@@ -64,7 +64,11 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
     { chezmoi: { os: "linux", hostname: "mercury" } },
     { machines: { mercury: { platform: "ucore", type: "workstation" } }, services: {} },
   );
-  for (const forbidden of [".config/ios-review", ".config/services", ".local/bin/homeclaw-cli"]) {
+  for (const forbidden of [
+    ".config/device-review",
+    ".config/services",
+    ".local/bin/homeclaw-cli",
+  ]) {
     assert.equal(linuxWorkstationEntries.includes(forbidden), false, `unexpected ${forbidden}`);
   }
   assert.equal(linuxWorkstationEntries.includes(".chezmoiscripts/vscode-extensions.sh"), false);
