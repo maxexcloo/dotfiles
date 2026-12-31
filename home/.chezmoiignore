@@ -8,7 +8,7 @@
 {{- else if eq $role "workstation" }}
 .chezmoiscripts/vscode-extensions.sh
 .config/containers/systemd/romm-streaming.container
-.config/ios-review
+.config/device-review
 .config/mise/conf.d/macos-settings.toml
 .config/mise/conf.d/macos.toml
 .config/services

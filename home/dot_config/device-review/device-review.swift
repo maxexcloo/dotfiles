@@ -210,7 +210,7 @@ func run() throws {
     let arguments = Array(CommandLine.arguments.dropFirst())
     let deviceTypes = ["iOS": "iPhone", "iPadOS": "iPad", "tvOS": "appleTV"]
     guard arguments.count == 3, let deviceType = deviceTypes[arguments[2]] else {
-        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <pauses.json> <iOS|iPadOS|tvOS>")
+        throw ReviewError(message: "Usage: device-review.swift <apps.json> <pauses.json> <iOS|iPadOS|tvOS>")
     }
     let deviceName = deviceType == "appleTV" ? "Apple TV" : deviceType
     try readSingleKeys()
