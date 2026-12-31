@@ -1,0 +1,7 @@
+{{- /* Homelab's current inventory, from its sibling checkout when there is one and GitHub otherwise. */ -}}
+{{- $local := joinPath .chezmoi.workingTree ".." "homelab" "inventory.json" -}}
+{{- if stat $local -}}
+{{ include $local }}
+{{- else -}}
+{{ output "curl" "-fsSL" "https://raw.githubusercontent.com/maxexcloo/homelab/main/inventory.json" }}
+{{- end -}}

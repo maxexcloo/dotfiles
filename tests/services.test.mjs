@@ -10,11 +10,14 @@ const mercuryInventory = {
   services: {},
 };
 const renderFor = (path, platform = "darwin", services) =>
-  render(path, {
-    chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
-    ...(platform === "linux" ? { homelabInventory: mercuryInventory } : {}),
-    ...(services ? { services } : {}),
-  });
+  render(
+    path,
+    {
+      chezmoi: { os: platform, ...(platform === "linux" ? { hostname: "mercury" } : {}) },
+      ...(services ? { services } : {}),
+    },
+    mercuryInventory,
+  );
 const serviceRoot = "dot_config/services/onepassword-connect";
 
 test("macOS service configuration can bootstrap into a fresh home before credential templates", () => {

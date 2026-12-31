@@ -90,9 +90,9 @@ test("native user applications follow Homelab endpoints and host membership", ()
                 ]),
           ],
           {
+            inventory: { ...inventory, services },
             override: {
               chezmoi: { os: platform, hostname },
-              ...(platform === "linux" ? { homelabInventory: { ...inventory, services } } : {}),
               services: {
                 "agent-browser": { port: 14848 },
                 browserless: { port: 19222 },
