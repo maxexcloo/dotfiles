@@ -45,11 +45,15 @@ On macOS, run `mise run orca:plugins` with Orca open to install missing Orca plu
 On rpm-ostree hosts, reboot when ready to activate the staged image. On other
 Linux hosts, use the distribution's updater for OS updates.
 
-### iOS & iPadOS
+### iOS, iPadOS & tvOS
 
 Unlock the Xcode-paired device and run the task. The apps live in
 `home/dot_config/ios-review/ios-review.json`; set `sync` to keep an
 app open until you confirm the step.
+
+Wake the Apple TV first: it refuses to open apps while asleep. The tvOS review
+skips the update pages, which tvOS cannot open, so check
+Settings > System > Software Updates on the Apple TV.
 
 ## Shared Tools & Tasks
 

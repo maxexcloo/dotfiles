@@ -79,9 +79,9 @@
   ],
   "iPadOS": [
     { "name": "1Password", "bundle": "com.1password.1password" },
-    { "name": "ABC iView", "bundle": "au.net.abc.ABCiView" },
+    { "name": "ABC iview", "bundle": "au.net.abc.ABCiView" },
     { "name": "Conduit", "bundle": "app.cogwheel.conduit" },
-    { "name": "Djay", "bundle": "com.algoriddim.djay-iphone-free" },
+    { "name": "djay", "bundle": "com.algoriddim.djay-iphone-free" },
     { "name": "Google Maps", "bundle": "com.google.Maps" },
     { "name": "Home Assistant", "bundle": "io.robbie.HomeAssistant" },
     { "name": "Mixcloud", "bundle": "com.mixcloud.iphone" },
@@ -130,5 +130,27 @@
     { "name": "TV", "bundle": "com.apple.tv" },
     { "name": "Voice Memos", "bundle": "com.apple.VoiceMemos" },
     { "name": "Weather", "bundle": "com.apple.weather" }
+  ],
+  "tvOS": [
+    { "name": "Channel 3", "bundle": "games.channel3.atv" },
+    { "name": "JapanRural", "bundle": "jp.gamestart.japaneserural" },
+    { "name": "Punktfunk", "bundle": "io.unom.punktfunk" },
+    { "name": "Pusheen's Place", "bundle": "com.lively.pawpaw" },
+    { "name": "Sasquatch", "bundle": "com.rac7.SneakySasquatch" },
+    { "name": "Stremio", "bundle": "com.stremio.pal.3T36B3S78M" },
+    { "name": "Tailscale", "bundle": "io.tailscale.ipn.ios" },
+    { "name": "TestFlight", "bundle": "com.apple.TestFlight" },
+    { "name": "YouTube", "bundle": "com.google.ios.youtube" },
+    { "name": "App Store", "bundle": "com.apple.TVAppStore" },
+    { "name": "Arcade", "bundle": "com.apple.Arcade" },
+    { "name": "Computers", "bundle": "com.apple.TVHomeSharing" },
+    { "name": "FaceTime", "bundle": "com.apple.facetime" },
+    { "name": "Fitness", "bundle": "com.apple.Fitness" },
+    { "name": "Music", "bundle": "com.apple.TVMusic" },
+    { "name": "Photos", "bundle": "com.apple.TVPhotos" },
+    { "name": "Podcasts", "bundle": "com.apple.podcasts" },
+    { "name": "Search", "bundle": "com.apple.TVSearch" },
+    { "name": "Settings", "bundle": "com.apple.TVSettings" },
+    { "name": "TV", "bundle": "com.apple.TVWatchList" }
   ]
 }
