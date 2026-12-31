@@ -47,7 +47,7 @@
     { "name": "WhatsApp", "bundle": "net.whatsapp.WhatsApp" },
     { "name": "Wise", "bundle": "com.transferwise.Transferwise" },
     { "name": "Withings", "bundle": "com.withings.wiScaleNG", "sync": "Let it sync" },
-    { "name": "YouTube", "bundle": "com.google.ios.youtube" },
+    { "name": "YouTube", "bundle": "com.google.ios.youtube.3T36B3S78M" },
     { "name": "App Store", "bundle": "com.apple.AppStore" },
     { "name": "Calculator", "bundle": "com.apple.calculator" },
     { "name": "Calendar", "bundle": "com.apple.mobilecal" },
