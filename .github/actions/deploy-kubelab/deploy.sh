@@ -9,14 +9,22 @@ fail() {
   exit 1
 }
 
-# Tags on the line after each use of an image. Only manifests count, as Kubelab's tests hold sample ones.
-deployed_tags() {
-  { git grep -h -A1 -e "repository: ${1//./\\.}\$" -- '*.yaml' || true; } | sed -n 's/^ *tag: //p'
+# Prints the file, line and value of each tag set beside an image's repository. Only manifests count, as Kubelab's
+# tests hold sample ones. yq only finds the tags, as saving a file with it would reformat the rest.
+image_tags() {
+  local files
+  files=$(git grep -lF -e "$1" -- '*.yaml') || return 0
+  xargs -d '\n' env image="$1" yq --no-doc '
+    .. | select(kind == "map" and .repository == strenv(image)) | .tag | select(. != null) |
+    filename + " " + (line | tostring) + " " + tostring' <<<"$files"
 }
 
 set_tag() {
-  local pattern="repository: ${1//./\\.}\$"
-  git grep -lz -e "$pattern" -- '*.yaml' | xargs -0 sed -i "\#$pattern#{n;s/tag: .*/tag: $2/;}"
+  local file line
+  while read -r file line _; do
+    # Keep any quotes and trailing comment.
+    sed -i -E "$line s/(\btag: *[\"']?)[^\"' ,}]+/\1$2/" "$file"
+  done < <(image_tags "$1")
 }
 
 [[ -n "$GH_TOKEN" ]] || fail "The token input is empty."
@@ -45,10 +53,10 @@ git clone --config credential.helper= --config credential.helper='!gh auth git-c
 cd "$directory"
 
 for entry in "${images[@]}"; do
-  [[ -n "$(deployed_tags "${entry%%=*}")" ]] || fail "$kubelab has no tag for ${entry%%=*}."
+  [[ -n "$(image_tags "${entry%%=*}")" ]] || fail "$kubelab has no tag for ${entry%%=*}."
 done
 
-deployed=$(deployed_tags "$IMAGE" | sort -V | tail -n 1)
+deployed=$(image_tags "$IMAGE" | cut -d " " -f 3 | sort -V | tail -n 1)
 if [[ "$(printf '%s\n' "$deployed" "$VERSION" | sort -V | tail -n 1)" == "$deployed" ]]; then
   echo "::notice::$kubelab already deploys $IMAGE:$deployed."
   printf '%s\n' changed=false pr= >> "$GITHUB_OUTPUT"
