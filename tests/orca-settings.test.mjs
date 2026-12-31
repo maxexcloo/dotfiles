@@ -67,7 +67,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
       environments: [{ id: "mercury-id", name: "Mercury" }],
       prompts: {
         "catch-me-up.md": "# Catch Me Up\nBody\n",
-        "clean-up-orca-git.md": "# Clean Up Git & Orca\nBody\n",
+        "clean-up-orca-git.md": "# Clean Up Git, Orca & System\nBody\n",
       },
     },
   );
@@ -126,7 +126,7 @@ test("merges managed settings, clears empty maps, derives quick commands and pre
     );
     assert.deepEqual(
       saved.terminalQuickCommands.map((item) => item.label),
-      ["Catch Me Up", "Clean Up Git & Orca"],
+      ["Catch Me Up", "Clean Up Git, Orca & System"],
     );
 
     assert.equal(saved.defaultWorktreeHostId, "runtime:mercury-id");
