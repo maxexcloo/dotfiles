@@ -114,36 +114,100 @@ topRightSixth = { keyCode = 14, modifierFlags = 786432 }
 windowSnapping = 2                                          # Off
 
 [bootstrap.settings.macos.defaults."com.mowglii.ItsycalApp"]
-HighlightedDOWs = 65   # Saturday & Sunday
+HideIcon = false
+HighlightedDOWs = 65                 # Saturday & Sunday
 MenuBarIconType = 1
+ShowDaysWithNoEventsInAgenda = false
 ShowEventDays = 1
+ShowLocation = false
 ShowMonthInIcon = true
+SizePreference = 0.0
 
 [bootstrap.settings.macos.defaults."com.robinebers.openusage"]
+appearance = "system"
+betaUpdatesEnabled = false
+defaultDashboardTab = "priority"
 menuBarLimit = "upToOne"
+meterStyle = "remaining"
+paceMarks = false
+priorityCritical = 10
+priorityWarning = 20
+resetDisplayMode = "relative"
+timeFormat = "auto"
 
 [bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
 AllowsBetaUpdates = true
+AutoRehide = true
 EnableAlwaysHiddenSection = true
+EnableNativeAppHiding = true
+EnableSecondaryContextMenu = false
+HideApplicationMenus = true
+IceBarLocation = 0
+ItemSpacingOffset = 0.0
+NewItemsSection = "visible"
+RehideInterval = 15.0
+RehideStrategy = 0
+SectionDividerStyle = 0
+ShowAllSectionsOnUserDrag = true
+ShowIceIcon = true
+ShowMenuBarTooltips = false
+ShowOnClick = true
+ShowOnDoubleClick = false
+ShowOnHover = false
+ShowOnHoverDelay = 0.2
 ShowOnScroll = false
+SimpleMode = true
+UseDoubleClickToShowAlwaysHiddenSection = true
+UseIceBar = false
+UseIceBarOnlyOnNotchedDisplay = false
+UseOptionClickToShowAlwaysHiddenSection = true
 
 [bootstrap.settings.macos.defaults."com.toolbunch.KeyPad"]
+autoConnectMouse = true
+autoLaunchApp = false
+enableBluetoothOnStart = true
 hideAppIconInDock = true
+holdConnection = true
+keepAwakeWhenConnected = true
+mouseHotKey = 0
 
 [bootstrap.settings.macos.defaults."com.utmapp.UTM"]
+HideDockIcon = false
+KeepRunningAfterLastWindowClosed = false
+NoQuitConfirmation = false
+NoUsbPrompt = false
 PreventIdleSleep = true
+ShowMenuIcon = false
 
 [bootstrap.settings.macos.defaults."com.zeroonetwenty.BlueHarvest5"]
 statusItemVisible = false
 
 [bootstrap.settings.macos.defaults."dev.kdrag0n.MacVirt"]
+global_holdToQuit = true
+global_showMenubarExtra = true
+global_stayInBackground2 = true
 terminal_defaultApp = "com.mitchellh.ghostty"
+terminal_theme = "default"
 
 [bootstrap.settings.macos.defaults."info.marcel-dierkes.KeepingYouAwake"]
 "info.marcel-dierkes.KeepingYouAwake.ActivateOnExternalDisplayConnectedEnabled" = true
+"info.marcel-dierkes.KeepingYouAwake.ActivateOnLaunch" = false
+"info.marcel-dierkes.KeepingYouAwake.TimeInterval" = 0
 
 [bootstrap.settings.macos.defaults."io.tailscale.ipn.macsys"]
 HideDockIcon = true
+
+[bootstrap.settings.macos.defaults."io.unom.punktfunk"]
+"punktfunk.audioChannels" = 2
+"punktfunk.fullscreenAlways" = false
+"punktfunk.fullscreenWhileStreaming" = false
+"punktfunk.gamepadUIMode" = "connected"
+"punktfunk.height" = 1964
+"punktfunk.hz" = 120
+"punktfunk.librarySort" = "host"
+"punktfunk.micEnabled" = false
+"punktfunk.screens" = "this"
+"punktfunk.width" = 3024
 
 [bootstrap.settings.macos.defaults."org.hammerspoon.Hammerspoon"]
 MJShowMenuIconKey = false
