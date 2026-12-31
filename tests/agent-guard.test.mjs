@@ -272,6 +272,20 @@ test("post redacts secrets in place and passes clean output through", () => {
   );
 });
 
+test("post replaces Antigravity's output only when it held a secret or the guard fails", () => {
+  const antigravity = (input) => JSON.parse(run(["post", "antigravity"], input));
+  const result = (text) =>
+    antigravity(JSON.stringify({ result: text, toolCall: { name: "run_command", args: {} } }));
+  assert.deepEqual(result(`Command output:\ntoken=${token}\r\n`), {
+    overwriteResult: "Command output:\ntoken=[REDACTED]\r\n",
+  });
+  assert.deepEqual(result("nothing to see"), {});
+  assert.deepEqual(result(""), {});
+  assert.deepEqual(antigravity(JSON.stringify({ error: "failed" })), {});
+  // Antigravity keeps the original output when a hook exits with an error or prints invalid JSON.
+  assert.match(antigravity("not JSON").overwriteResult, /withheld/);
+});
+
 test("output is withheld when gitleaks cannot scan it", () => {
   // Expose only the tools the guard needs besides gitleaks.
   const bin = mkdtempSync(join(tmpdir(), "agent-guard-"));
@@ -285,6 +299,13 @@ test("output is withheld when gitleaks cannot scan it", () => {
       JSON.parse(run(["scrub"], JSON.stringify(`token=${token}`), environment)),
       /withheld/,
     );
+    const antigravity = () =>
+      JSON.parse(
+        run(["post", "antigravity"], JSON.stringify({ result: `token=${token}` }), environment),
+      );
+    assert.match(antigravity().overwriteResult, /withheld/);
+    rmSync(join(bin, "jq"));
+    assert.match(antigravity().overwriteResult, /withheld/);
   } finally {
     rmSync(bin, { force: true, recursive: true });
   }

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Agent hook that blocks secret-revealing tool calls and global installs, and redacts secrets from output.
 #   pre [antigravity]  PreToolUse JSON on stdin; deny JSON for Antigravity, exit 2 otherwise
+#   post antigravity   PostToolUse JSON on stdin; replaces output that held a secret, or {}
 #   post claude        PostToolUse JSON on stdin; replaces output that held a secret
 #   scrub              JSON value on stdin; prints scrubbed JSON only when a secret is found or withheld
 # Output that gitleaks cannot scan is withheld rather than passed through.
@@ -118,13 +119,16 @@ secrets() {
 # Scans string leaves of JSON on stdin and prints scrubbed JSON only when needed.
 scrub_json() {
   local mode="$1" text scanned=true found
-  if [ "$mode" = claude ]; then
-    text=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$input")
-  else
-    text=$(jq -r '[.. | strings] | join("\n")' <<<"$input")
-  fi
+  case "$mode" in
+    antigravity) text=$(jq -r '.result // ""' <<<"$input") ;;
+    claude) text=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$input") ;;
+    *) text=$(jq -r '[.. | strings] | join("\n")' <<<"$input") ;;
+  esac
   found=$(secrets <<<"$text") || { scanned=false; found="[]"; }
-  [ "$scanned" = false ] || [ "$found" != "[]" ] || return 0
+  if [ "$scanned" = true ] && [ "$found" = "[]" ]; then
+    [ "$mode" != antigravity ] || echo '{}'
+    return 0
+  fi
   # shellcheck disable=SC2016 # jq variables, not shell
   jq -c --arg mode "$mode" --argjson scanned "$scanned" --argjson secrets "$found" --arg withheld "$withheld" '
     def scrub: if $scanned then reduce $secrets[] as $secret (.; split($secret) | join("[REDACTED]")) else $withheld end;
@@ -135,11 +139,17 @@ scrub_json() {
       {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $note,
         (if (.tool_name // "") | startswith("mcp__") then "updatedMCPToolOutput" else "updatedToolOutput" end):
           (.tool_response | clean)}}
+    elif $mode == "antigravity" then
+      {overwriteResult: (.result // "" | clean)}
     else
       clean
     end' <<<"$input"
 }
 
+if [ "$*" = "post antigravity" ]; then
+  # Antigravity keeps the original output when a hook fails, so replace it instead.
+  trap '[ "$?" -eq 0 ] || { printf "{\"overwriteResult\":\"%s\"}\n" "$withheld"; exit 0; }' EXIT
+fi
 input=$(cat)
 case "${1:-}" in
   pre)
@@ -161,11 +171,11 @@ case "${1:-}" in
     ;;
   post)
     case "${2:-}" in
-      claude) ;;
-      *) echo "usage: agent-guard post claude" >&2; exit 64 ;;
+      antigravity | claude) ;;
+      *) echo "usage: agent-guard post antigravity|claude" >&2; exit 64 ;;
     esac
     scrub_json "$2"
     ;;
   scrub) scrub_json json ;;
-  *) echo "usage: agent-guard pre [antigravity] | post claude | scrub" >&2; exit 64 ;;
+  *) echo "usage: agent-guard pre [antigravity] | post antigravity|claude | scrub" >&2; exit 64 ;;
 esac

@@ -43,3 +43,22 @@ test("Antigravity CLI sets always-proceed preferences, drops allowlists and trus
     assert.equal(render(output), output);
   }
 });
+
+test("Antigravity checks tool calls and output with the guard, and keeps other hooks", () => {
+  const other = { Stop: [{ command: "other" }] };
+  const output = modify(
+    "dot_gemini/config/modify_hooks.json",
+    JSON.stringify({ "agent-guard": { PreToolUse: [] }, other }),
+  );
+  const entry = (matcher, mode) => [
+    { hooks: [{ command: `$HOME/.agents/hooks/agent-guard ${mode} antigravity` }], matcher },
+  ];
+  assert.deepEqual(JSON.parse(output), {
+    "agent-guard": {
+      PostToolUse: entry("*", "post"),
+      PreToolUse: entry("run_command|read_file|grep_search", "pre"),
+    },
+    other,
+  });
+  assert.equal(modify("dot_gemini/config/modify_hooks.json", output), output);
+});
