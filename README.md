@@ -67,9 +67,13 @@ jobs:
       tools: ruff shellcheck
 ```
 
-`reusable-home-assistant-check.yaml` also installs Ruff and uv, and runs the HACS
+`reusable-home-assistant-check.yaml` also installs jq, Ruff and uv, and runs the HACS
 and Hassfest validators. Callers set their own triggers, permissions and
 concurrency.
+
+`test:python` runs a repository's tests with unittest. In a Home Assistant
+integration it runs pytest instead, with `requirements-test.txt` and the manifest's
+`requirements`.
 
 For other jobs, use `maxexcloo/dotfiles/.github/actions/mise@main`. Both take:
 
@@ -97,8 +101,7 @@ from a job with `packages: write`:
   UTC date and run number. It outputs `version` and `digest`.
 - `deploy-kubelab` updates the image's tag through a Kubelab pull request, then merges
   it and waits. It does nothing when Kubelab already deploys that version or newer.
-  `extra-images` takes more `repository=tag` lines, and `automerge: false` leaves
-  merging to you. It outputs `changed` and `pr`.
+  `extra-images` takes more `repository=tag` lines. It outputs `changed` and `pr`.
 
 Each `action.yaml` describes the other inputs.
 

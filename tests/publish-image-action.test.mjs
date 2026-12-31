@@ -20,8 +20,6 @@ const setVersion = (t, inputs = {}) => {
       ...env,
       GITHUB_OUTPUT: output,
       GITHUB_RUN_NUMBER: "34",
-      IMAGE: "ghcr.io/example/app",
-      PUSH_LATEST: "true",
       VERSION: "",
       ...inputs,
     },
@@ -40,35 +38,18 @@ test("versions an image by UTC date and run number", (t) => {
   const version = output.match(/^version=(.*)$/m)[1];
   // The date can change while the script runs.
   assert.ok([before, today()].includes(version), version);
-  assert.equal(
-    output,
-    `version=${version}\ntags<<EOF\ntype=raw,value=${version}\ntype=raw,value=latest\nEOF\n`,
-  );
+  assert.equal(output, `version=${version}\n`);
 });
 
 test("uses the version it is given", (t) => {
-  assert.equal(
-    setVersion(t, { VERSION: "v1.2.3" }).output,
-    "version=v1.2.3\ntags<<EOF\ntype=raw,value=v1.2.3\ntype=raw,value=latest\nEOF\n",
-  );
+  assert.equal(setVersion(t, { VERSION: "v1.2.3" }).output, "version=v1.2.3\n");
 });
 
-test("leaves latest alone when push-latest is false", (t) => {
-  assert.equal(
-    setVersion(t, { PUSH_LATEST: "false", VERSION: "v1.2.3" }).output,
-    "version=v1.2.3\ntags<<EOF\ntype=raw,value=v1.2.3\nEOF\n",
-  );
-});
-
-test("fails on an empty image or an invalid version", (t) => {
-  for (const [inputs, message] of [
-    [{ IMAGE: "" }, /image input is empty/],
-    [{ VERSION: "feature/one" }, /isn't a valid image tag/],
-    [{ VERSION: "1.0\ntype=raw,value=other" }, /isn't a valid image tag/],
-  ]) {
-    const { output, status, stdout } = setVersion(t, inputs);
+test("fails on an invalid version", (t) => {
+  for (const VERSION of ["feature/one", "1.0\ntype=raw,value=other"]) {
+    const { output, status, stdout } = setVersion(t, { VERSION });
     assert.equal(status, 1);
-    assert.match(stdout, message);
+    assert.match(stdout, /isn't a valid image tag/);
     assert.equal(output, "");
   }
 });

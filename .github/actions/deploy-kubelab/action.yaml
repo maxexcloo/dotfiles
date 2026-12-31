@@ -2,9 +2,6 @@ description: Update an image's tag in Kubelab through a pull request and wait fo
 name: Deploy Through Kubelab
 
 inputs:
-  automerge:
-    default: "true"
-    description: Merge the pull request once its checks pass. Otherwise it waits for a manual merge.
   body:
     default: ""
     description: Pull request body. Omit to name the image, version and source commit.
@@ -17,12 +14,6 @@ inputs:
   image:
     default: ghcr.io/${{ github.repository }}
     description: Image to deploy, without a tag. Nothing changes when Kubelab already deploys this version or newer.
-  repository:
-    default: maxexcloo/kubelab
-    description: Kubelab repository.
-  timeout-seconds:
-    default: "600"
-    description: How long to wait for the merge before failing.
   title:
     default: ""
     description: Commit and pull request title. Omit to name the repository and version.
@@ -51,14 +42,11 @@ runs:
       name: Update Kubelab
       shell: bash
       env:
-        AUTOMERGE: ${{ inputs.automerge }}
         BODY: ${{ inputs.body }}
         BRANCH: ${{ inputs.branch }}
         EXTRA_IMAGES: ${{ inputs.extra-images }}
         GH_TOKEN: ${{ inputs.token }}
         IMAGE: ${{ inputs.image }}
-        KUBELAB_REPOSITORY: ${{ inputs.repository }}
-        TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
         TITLE: ${{ inputs.title }}
         VERSION: ${{ inputs.version }}
         WAIT: ${{ inputs.wait }}
