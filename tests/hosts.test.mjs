@@ -69,7 +69,12 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
   }
   assert.equal(linuxWorkstationEntries.includes(".chezmoiscripts/vscode-extensions.sh"), false);
   // The per-kind file must share the general one's name to replace it.
-  for (const unit of ["scope", "orca-daemon-.scope", "orca-terminal-host-.scope", "orca-serve-.service"]) {
+  for (const unit of [
+    "scope",
+    "orca-daemon-.scope",
+    "orca-terminal-host-.scope",
+    "orca-serve-.service",
+  ]) {
     const limits = `.config/systemd/user/${unit}.d/limits.conf`;
     assert.ok(linuxWorkstationEntries.includes(limits), `missing ${limits}`);
     assert.equal(entries.includes(limits), false, `unexpected ${limits}`);
