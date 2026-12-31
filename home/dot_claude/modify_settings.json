@@ -13,21 +13,22 @@
 {{- $config = setValueAtPath (list "permissions" "defaultMode") "auto" $config -}}
 {{- $config = setValueAtPath (list "permissions" "blockWritesOutsideWorkingDirectories") true $config -}}
 {{- $hooks := get $config "hooks" | default dict -}}
-{{- $guard := "$HOME/.agents/hooks/agent-guard" -}}
-{{- $entries := dict
-  "PreToolUse" (dict "matcher" "Bash|Read|Grep" "command" (printf "%s pre" $guard))
-  "PostToolUse" (dict "matcher" ".*" "command" (printf "%s post claude" $guard)) -}}
-{{- range $event, $entry := $entries -}}
+{{- $directory := "$HOME/.agents/hooks" -}}
+{{- $entries := list
+  (dict "event" "PreToolUse" "matcher" "Bash" "command" (printf "%s/claude-tool-results" $directory))
+  (dict "event" "PreToolUse" "matcher" "Bash|Read|Grep" "command" (printf "%s/agent-guard pre" $directory))
+  (dict "event" "PostToolUse" "matcher" ".*" "command" (printf "%s/agent-guard post claude" $directory)) -}}
+{{- range $entry := $entries -}}
 {{- $managed := dict "type" "command" "command" $entry.command -}}
 {{- $groups := list (dict "matcher" $entry.matcher "hooks" (list $managed)) -}}
-{{- range get $hooks $event | default list -}}
+{{- range get $hooks $entry.event | default list -}}
 {{- $others := list -}}
 {{- range get . "hooks" | default list -}}
 {{- if ne (get . "command") $entry.command -}}{{- $others = append $others . -}}{{- end -}}
 {{- end -}}
 {{- if $others -}}{{- $groups = append $groups (set . "hooks" $others) -}}{{- end -}}
 {{- end -}}
-{{- $_ := set $hooks $event $groups -}}
+{{- $_ := set $hooks $entry.event $groups -}}
 {{- end -}}
 {{- $_ := set $config "hooks" $hooks -}}
 {{ includeTemplate "merged-json" (dict "stdin" .chezmoi.stdin "config" $config) -}}

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Claude PreToolUse hook that names the session's own saved tool output by its real path.
+# Orca profiles reach it through a symlink, which Claude Code can mistake for an edit and prompt.
+# It grants nothing: Claude Code checks the rewritten command as usual.
+set -euo pipefail
+
+input=$(cat)
+transcript=$(jq -r '.transcript_path // ""' <<<"$input")
+directory="${transcript%.jsonl}/tool-results"
+real=$(cd -P "$directory" 2>/dev/null && pwd) || exit 0
+[ "$real" != "$directory" ] || exit 0
+# shellcheck disable=SC2016 # jq variables, not shell
+jq -c --arg directory "$directory/" --arg real "$real/" '
+  .tool_input | select((.command // "") | contains($directory)) |
+  .command |= (split($directory) | join($real)) |
+  {hookSpecificOutput: {hookEventName: "PreToolUse", updatedInput: .}}' <<<"$input"
