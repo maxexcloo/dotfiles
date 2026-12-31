@@ -2,6 +2,7 @@
 # Pick an installed Orca agent and launch it in the current workspace with a named or inline prompt.
 set -eu
 
+# Prefer the CLI of the session this runs in, unlike the skills script, which wants the installed one.
 resolve_orca() {
   for candidate in "${ORCA_CLI_COMMAND:-}" orca-ide "$HOME/.local/bin/orca" orca; do
     [ -n "$candidate" ] || continue
