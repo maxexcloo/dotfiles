@@ -1,11 +1,1 @@
 sourceDir = {{ .chezmoi.workingTree | quote }}
-{{- if eq .chezmoi.os "linux" }}
-{{- $local := joinPath .chezmoi.workingTree ".." "homelab" "inventory.json" }}
-{{- $inventory := "" }}
-{{- if stat $local }}
-{{- $inventory = include $local }}
-{{- else }}
-{{- $inventory = output "curl" "-fsSL" "https://raw.githubusercontent.com/maxexcloo/homelab/main/inventory.json" }}
-{{- end }}
-{{ dict "data" (dict "homelabInventory" (mustFromJson $inventory)) | toToml }}
-{{- end }}

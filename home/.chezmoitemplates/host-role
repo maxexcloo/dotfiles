@@ -2,7 +2,8 @@
 workstation
 {{- else -}}
 {{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
-{{- $machine := get .homelabInventory.machines $host | default dict -}}
+{{- $inventory := includeTemplate "homelab-inventory" . | fromJson -}}
+{{- $machine := get $inventory.machines $host | default dict -}}
 {{- if eq (get $machine "platform") "bazzite" -}}
 bazzite
 {{- else if and (eq (get $machine "platform") "ucore") (eq (get $machine "type") "workstation") -}}

@@ -1,4 +1,4 @@
-{{- $inventory := .homelabInventory -}}
+{{- $inventory := includeTemplate "homelab-inventory" . | fromJson -}}
 {{- $host := .chezmoi.hostname | splitList "." | first | lower -}}
 {{- $services := dict -}}
 {{- if hasKey $inventory.machines $host -}}

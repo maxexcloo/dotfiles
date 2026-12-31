@@ -1,4 +1,4 @@
-description: Update an image's tag in Kubelab through a pull request and wait for it to merge.
+description: Update an image's tag in Kubelab through a pull request and wait for it to merge. Needs yq, which GitHub's Linux runners include.
 name: Deploy Through Kubelab
 
 inputs:

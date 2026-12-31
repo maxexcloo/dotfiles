@@ -5,18 +5,16 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { chezmoi, render, root } from "./helpers.mjs";
 
-const managed = (override) =>
-  chezmoi(["managed", "--include=all"], { override }).trim().split("\n").filter(Boolean);
+const managed = (override, inventory) =>
+  chezmoi(["managed", "--include=all"], { inventory, override }).trim().split("\n").filter(Boolean);
 
 test("bazzite hosts get core CLI, gaming services and AppImages without dev or agent stack", () => {
-  const override = {
-    chezmoi: { os: "linux", hostname: "mars" },
-    homelabInventory: {
-      machines: { mars: { platform: "bazzite", type: "workstation" } },
-      services: {},
-    },
+  const override = { chezmoi: { os: "linux", hostname: "mars" } };
+  const inventory = {
+    machines: { mars: { platform: "bazzite", type: "workstation" } },
+    services: {},
   };
-  const entries = managed(override);
+  const entries = managed(override, inventory);
 
   for (const expected of [
     ".config/atuin/config.toml",
@@ -44,10 +42,10 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
     assert.equal(entries.includes(forbidden), false, `unexpected ${forbidden}`);
   }
 
-  const fish = render("dot_config/fish/config.fish.tmpl", override);
+  const fish = render("dot_config/fish/config.fish.tmpl", override, inventory);
   assert.doesNotMatch(fish, /http:\/\/127\.0\.0\.1:|ORCA_USER_DATA_PATH/);
 
-  const marsExternals = render(".chezmoiexternal.toml.tmpl", override);
+  const marsExternals = render(".chezmoiexternal.toml.tmpl", override, inventory);
   assert.match(marsExternals, /\["AppImages\/eden\.appimage"\]/);
   assert.match(marsExternals, /\["AppImages\/eglantine\.appimage"\]/);
   assert.doesNotMatch(marsExternals, /\.agents\/skills/);
@@ -62,13 +60,10 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
   assert.ok(macEntries.includes(".local/bin/homeclaw-cli"));
   assert.ok(macEntries.includes(".chezmoiscripts/vscode-extensions.sh"));
 
-  const linuxWorkstationEntries = managed({
-    chezmoi: { os: "linux", hostname: "mercury" },
-    homelabInventory: {
-      machines: { mercury: { platform: "ucore", type: "workstation" } },
-      services: {},
-    },
-  });
+  const linuxWorkstationEntries = managed(
+    { chezmoi: { os: "linux", hostname: "mercury" } },
+    { machines: { mercury: { platform: "ucore", type: "workstation" } }, services: {} },
+  );
   for (const forbidden of [".config/ios-review", ".config/services", ".local/bin/homeclaw-cli"]) {
     assert.equal(linuxWorkstationEntries.includes(forbidden), false, `unexpected ${forbidden}`);
   }
@@ -76,11 +71,9 @@ test("bazzite hosts get core CLI, gaming services and AppImages without dev or a
 });
 
 test("non-workstation ucore hosts get only the minimal base without Connect, agents or gaming units", () => {
-  const override = {
-    chezmoi: { os: "linux", hostname: "pluto" },
-    homelabInventory: { machines: { pluto: { platform: "ucore", type: "backup" } }, services: {} },
-  };
-  const entries = managed(override);
+  const override = { chezmoi: { os: "linux", hostname: "pluto" } };
+  const inventory = { machines: { pluto: { platform: "ucore", type: "backup" } }, services: {} };
+  const entries = managed(override, inventory);
   assert.ok(entries.includes(".config/mise/config.toml"));
   assert.ok(entries.includes(".config/mise/conf.d/linux.toml"));
   assert.ok(entries.includes(".config/fish/config.fish"));
@@ -93,33 +86,43 @@ test("non-workstation ucore hosts get only the minimal base without Connect, age
   ]) {
     assert.equal(entries.includes(forbidden), false, `unexpected ${forbidden}`);
   }
-  assert.equal(render(".chezmoiexternal.toml.tmpl", override).trim(), "");
+  assert.equal(render(".chezmoiexternal.toml.tmpl", override, inventory).trim(), "");
 });
 
-test("Linux init reads a sibling Homelab checkout's inventory before GitHub's", () => {
+test("Linux reads the current inventory on every run, from a sibling checkout before GitHub", (t) => {
   const temp = mkdtempSync(join(tmpdir(), "dotfiles-inventory-"));
-  try {
-    const inventory = (name) => JSON.stringify({ machines: { [name]: {} }, services: {} });
-    const workingTree = join(temp, "dotfiles");
-    const template = join(root, "home/.chezmoi.toml.tmpl");
-    const override = { chezmoi: { os: "linux", workingTree } };
-    const env = { HOMELAB_TEST_INVENTORY: inventory("remote") };
-    const machines = () => {
-      const config = chezmoi(["execute-template", "--init", "--file", template], {
-        env,
-        override,
-      });
-      const parse = "{{ (.chezmoi.stdin | fromToml).data.homelabInventory.machines | toJson }}";
-      return Object.keys(
-        JSON.parse(chezmoi(["execute-template", "--with-stdin", parse], { input: config })),
-      );
-    };
-    mkdirSync(workingTree);
-    assert.deepEqual(machines(), ["remote"]);
-    mkdirSync(join(temp, "homelab"));
-    writeFileSync(join(temp, "homelab/inventory.json"), inventory("local"));
-    assert.deepEqual(machines(), ["local"]);
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
-  }
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const workingTree = join(temp, "dotfiles");
+  const inventory = (platform) => ({ machines: { mars: { platform } }, services: {} });
+  const override = {
+    chezmoi: { os: "linux", hostname: "mars", workingTree },
+    // Configs written by an older init still hold a copy.
+    homelabInventory: inventory("stale"),
+  };
+  const role = (remote) =>
+    chezmoi(["execute-template", '{{ includeTemplate "host-role" . }}'], {
+      inventory: inventory(remote),
+      override,
+    });
+  mkdirSync(workingTree);
+  assert.equal(role("bazzite"), "bazzite");
+  assert.equal(role("other"), "minimal");
+  mkdirSync(join(temp, "homelab"));
+  const checkout = (platform) =>
+    writeFileSync(join(temp, "homelab/inventory.json"), JSON.stringify(inventory(platform)));
+  checkout("bazzite");
+  assert.equal(role("other"), "bazzite");
+  checkout("other");
+  assert.equal(role("bazzite"), "minimal");
+});
+
+test("templates that need the inventory fail when it can't be read", () => {
+  assert.throws(
+    () =>
+      chezmoi(["execute-template", '{{ includeTemplate "host-role" . }}'], {
+        env: { HOMELAB_TEST_INVENTORY: "Not Found" },
+        override: { chezmoi: { os: "linux", hostname: "mars" } },
+      }),
+    /host-role/,
+  );
 });

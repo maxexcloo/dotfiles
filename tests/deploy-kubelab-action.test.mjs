@@ -34,7 +34,7 @@ const files = {
   "tests/sample.py": release("ghcr.io/example/app", "2030.1.1-1"),
 };
 
-const kubelab = (t) => {
+const kubelab = (t, extraFiles = {}) => {
   const directory = mkdtempSync(join(tmpdir(), "deploy-kubelab-"));
   t.after(() => rmSync(directory, { force: true, recursive: true }));
   const path = (...parts) => join(directory, ...parts);
@@ -54,7 +54,7 @@ const kubelab = (t) => {
   }
   writeFileSync(path("bin/gh"), gh, { mode: 0o755 });
   writeFileSync(path("bin/sleep"), "#!/bin/sh\n", { mode: 0o755 });
-  for (const [file, content] of Object.entries(files)) {
+  for (const [file, content] of Object.entries({ ...files, ...extraFiles })) {
     writeFileSync(path("seed", file), content);
   }
   git("init", "--bare", "--initial-branch=main", "--quiet", remote);
@@ -143,6 +143,33 @@ test("updates extra images in the same pull request", (t) => {
   assert.equal(status, 0, stderr);
   assert.equal(show("apps/app.yaml"), release("ghcr.io/example/app", "2026.1.2-10"));
   assert.equal(show("apps/agent.yaml"), release("ghcr.io/example/app-agent", "2026.1.2-8"));
+});
+
+test("finds tags by structure and leaves the rest of each file alone", (t) => {
+  const manifest = (tag) => `# First document
+kind: Namespace
+---
+defaults: &defaults { a: 1 }
+spec: { <<: *defaults, image: { repository: ghcr.io/example/app, tag: ${tag} } }
+other:
+  # The tag can come first, be quoted or follow a comment.
+  - tag: "${tag}" # Deployed by CI
+
+    repository: "ghcr.io/example/app"
+  - repository: ghcr.io/example/app
+    # Pinned
+    tag: ${tag}
+  - repository: ghcr.io/example/app
+  - repository: ghcr.io/example/app-agent
+    tag: 2026.1.2-3
+text: |
+  repository: ghcr.io/example/app
+  tag: 2026.1.2-1
+`;
+  const { deploy, show } = kubelab(t, { "apps/mixed.yaml": manifest("2026.1.2-9") });
+  const { status, stderr } = deploy();
+  assert.equal(status, 0, stderr);
+  assert.equal(show("apps/mixed.yaml"), manifest("2026.1.2-10"));
 });
 
 test("replaces the branch and details of an open pull request", (t) => {

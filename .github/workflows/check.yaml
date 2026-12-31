@@ -27,6 +27,6 @@ jobs:
       - name: Set Up Shared Tools & Tasks
         uses: ./.github/actions/mise
         with:
-          tools: chezmoi gitleaks jq npm:renovate shellcheck
+          tools: chezmoi gitleaks jq npm:renovate shellcheck yq
       - name: Run Checks
         run: mise run check
