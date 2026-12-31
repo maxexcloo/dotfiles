@@ -103,7 +103,7 @@
     { "name": "Stremio", "bundle": "com.stremio.pal.3T36B3S78M" },
     { "name": "Tailscale", "bundle": "io.tailscale.ipn.ios" },
     { "name": "uBlock Origin Lite", "bundle": "net.raymondhill.uBlock-Origin-Lite" },
-    { "name": "YouTube", "bundle": "com.google.ios.youtube" },
+    { "name": "YouTube", "bundle": "com.google.ios.youtube.3T36B3S78M" },
     { "name": "App Store", "bundle": "com.apple.AppStore" },
     { "name": "Calculator", "bundle": "com.apple.calculator" },
     { "name": "Calendar", "bundle": "com.apple.mobilecal" },
