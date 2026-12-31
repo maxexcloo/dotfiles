@@ -203,10 +203,11 @@ func reviewScreen(on device: String) throws -> String? {
 
 func run() throws {
     let arguments = Array(CommandLine.arguments.dropFirst())
-    let deviceTypes = ["iOS": "iPhone", "iPadOS": "iPad"]
+    let deviceTypes = ["iOS": "iPhone", "iPadOS": "iPad", "tvOS": "appleTV"]
     guard arguments.count == 3, let deviceType = deviceTypes[arguments[2]] else {
-        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <pauses.json> <iOS|iPadOS>")
+        throw ReviewError(message: "Usage: ios-review.swift <apps.json> <pauses.json> <iOS|iPadOS|tvOS>")
     }
+    let deviceName = deviceType == "appleTV" ? "Apple TV" : deviceType
     try readSingleKeys()
     let config = URL(fileURLWithPath: arguments[0])
     let pausesFile = URL(fileURLWithPath: arguments[1])
@@ -230,20 +231,23 @@ func run() throws {
         $0.hardwareProperties.deviceType == deviceType && $0.connectionProperties.tunnelState != "unavailable"
     }
     guard matches.count == 1, let device = matches.first?.identifier else {
-        throw ReviewError(message: "Expected one reachable \(deviceType). Found \(matches.count).")
+        throw ReviewError(message: "Expected one reachable \(deviceName). Found \(matches.count).")
     }
     try requireUnlocked(device)
 
-    let systemKey = waitUntilReady(
-        "Software Update", hint: "install any update shown; this waits through the restart",
-        url: "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK", on: device
-    ) { $0.joined(separator: " ").contains("is up to date") }
-    if systemKey == "q" { return }
-    let appsKey = waitUntilReady(
-        "App Store", hint: "tap Update All; this waits for the updates to finish",
-        url: "itms-apps://apps.apple.com/updates", on: device
-    ) { $0.contains("app updates") && !$0.contains("update all") && !$0.contains("update") && !$0.joined(separator: " ").contains("upcoming automatic updates") }
-    if appsKey == "q" { return }
+    // tvOS has no Software Update or App Store updates page to open.
+    if system != "tvOS" {
+        let systemKey = waitUntilReady(
+            "Software Update", hint: "install any update shown; this waits through the restart",
+            url: "settings-navigation://com.apple.Settings.General/SOFTWARE_UPDATE_LINK", on: device
+        ) { $0.joined(separator: " ").contains("is up to date") }
+        if systemKey == "q" { return }
+        let appsKey = waitUntilReady(
+            "App Store", hint: "tap Update All; this waits for the updates to finish",
+            url: "itms-apps://apps.apple.com/updates", on: device
+        ) { $0.contains("app updates") && !$0.contains("update all") && !$0.contains("update") && !$0.joined(separator: " ").contains("upcoming automatic updates") }
+        if appsKey == "q" { return }
+    }
 
     let installed = try JSONDecoder().decode(
         InstalledApps.self,
@@ -310,11 +314,11 @@ func run() throws {
     }
 
     if !failed.isEmpty { print("Not checked: \(failed.joined(separator: ", ")).") }
-    let restart = choose("R restart the \(deviceType), closing every app · Q quit", from: ["r", "q"])
+    let restart = choose("R restart the \(deviceName), closing every app · Q quit", from: ["r", "q"])
     print()
     guard restart == "r" else { return }
     try deviceControl(["device", "reboot", "--device", device])
-    print("Restart requested for the \(deviceType).")
+    print("Restart requested for the \(deviceName).")
 }
 
 setbuf(stdout, nil)
