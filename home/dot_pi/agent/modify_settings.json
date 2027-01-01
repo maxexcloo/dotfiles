@@ -11,9 +11,9 @@
     // renovate: datasource=npm depName=@juicesharp/rpiv-ask-user-question
     "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
     // renovate: datasource=npm depName=@narumitw/pi-goal
-    "npm:@narumitw/pi-goal@0.59.0",
+    "npm:@narumitw/pi-goal@0.59.1",
     // renovate: datasource=npm depName=@narumitw/pi-plan-mode
-    "npm:@narumitw/pi-plan-mode@0.68.1",
+    "npm:@narumitw/pi-plan-mode@0.69.0",
     // renovate: datasource=npm depName=billion-context
     "npm:billion-context@0.1.219",
     // renovate: datasource=npm depName=pi-compact-tools
